@@ -51,7 +51,7 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
     if (!found) return;
     setActualViews(Math.round(found.pred_high * 1.06));
     setActualEr(Number((found.avg_engagement_rate + 0.9).toFixed(1)));
-    setActualConv(Math.round((found.pred_high * 0.0009)));
+    setActualConv(Math.round(found.pred_high * 0.0009));
     setActualSpend(found.simulated_cost_inr);
     setNotes('Outperformed central ML forecast on student saves and link clicks.');
   };
@@ -93,38 +93,37 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl font-semibold text-white">Performance Tracking</h1>
-        <p className="text-sm text-slate-400 mt-0.5">
+        <p className="text-sm text-[#9ca3af] mt-0.5">
           Record actual test-post outcomes to compute ML prediction error and update campaign spend.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Log Form */}
-        <form onSubmit={handleSubmit} className="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+        <form onSubmit={handleSubmit} className="lg:col-span-5 surface-card rounded-2xl p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-semibold text-white">
-              <PlusCircle className="w-4 h-4 text-cyan-400" />
+              <PlusCircle className="w-4 h-4 text-green-400" />
               <span>Log Test-Post Result</span>
             </div>
             <button
               type="button"
               onClick={fillOutperformSample}
-              className="text-[11px] px-2.5 py-1 rounded-lg bg-purple-600/20 border border-purple-500/30 text-purple-200 hover:bg-purple-600/35 flex items-center gap-1"
+              className="text-[11px] px-2.5 py-1 rounded-lg btn-secondary inline-flex items-center gap-1"
             >
-              <Wand2 className="w-3 h-3" /> Demo Fill
+              <Wand2 className="w-3 h-3 text-green-400" /> Demo Fill
             </button>
           </div>
 
           <div>
-            <label className="block text-xs text-slate-400 mb-1.5">Creator</label>
+            <label className="block text-xs text-[#9ca3af] mb-1.5">Creator</label>
             <select
               value={creatorId}
               onChange={(e) => handleCreatorChange(e.target.value)}
-              className="w-full rounded-xl bg-slate-950/80 border border-white/10 px-3 py-2.5 text-xs text-white"
+              className="w-full input-dark rounded-xl px-3 py-2.5 text-xs"
             >
               {testableCreators.map((c) => (
                 <option key={c.creator_id} value={c.creator_id}>
-                  {c.handle_anon} ({c.allocation_tier}) — ML Pred: {formatCompact(c.pred_central)}
+                  {c.display_name} ({c.allocation_tier}) — ML Pred: {formatCompact(c.pred_central)}
                 </option>
               ))}
             </select>
@@ -132,18 +131,18 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
 
           <div className="grid grid-cols-2 gap-3 tabular-nums">
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Actual Views</label>
+              <label className="block text-xs text-[#9ca3af] mb-1">Actual Views</label>
               <input
                 type="number"
                 min={0}
                 required
                 value={actualViews}
                 onChange={(e) => setActualViews(Number(e.target.value))}
-                className="w-full rounded-xl bg-slate-950/80 border border-white/10 px-3 py-2 text-xs text-white"
+                className="w-full input-dark rounded-xl px-3 py-2 text-xs"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Actual ER (%)</label>
+              <label className="block text-xs text-[#9ca3af] mb-1">Actual ER (%)</label>
               <input
                 type="number"
                 step="0.1"
@@ -152,44 +151,44 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
                 required
                 value={actualEr}
                 onChange={(e) => setActualEr(Number(e.target.value))}
-                className="w-full rounded-xl bg-slate-950/80 border border-white/10 px-3 py-2 text-xs text-white"
+                className="w-full input-dark rounded-xl px-3 py-2 text-xs"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Conversions</label>
+              <label className="block text-xs text-[#9ca3af] mb-1">Conversions</label>
               <input
                 type="number"
                 min={0}
                 required
                 value={actualConv}
                 onChange={(e) => setActualConv(Number(e.target.value))}
-                className="w-full rounded-xl bg-slate-950/80 border border-white/10 px-3 py-2 text-xs text-white"
+                className="w-full input-dark rounded-xl px-3 py-2 text-xs"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Actual Spend (INR)</label>
+              <label className="block text-xs text-[#9ca3af] mb-1">Actual Spend (INR)</label>
               <input
                 type="number"
                 min={0}
                 required
                 value={actualSpend}
                 onChange={(e) => setActualSpend(Number(e.target.value))}
-                className="w-full rounded-xl bg-slate-950/80 border border-white/10 px-3 py-2 text-xs text-white"
+                className="w-full input-dark rounded-xl px-3 py-2 text-xs"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Observation Notes</label>
+            <label className="block text-xs text-[#9ca3af] mb-1">Observation Notes</label>
             <input
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full rounded-xl bg-slate-950/80 border border-white/10 px-3 py-2 text-xs text-white"
+              className="w-full input-dark rounded-xl px-3 py-2 text-xs"
             />
           </div>
 
           {successMsg && (
-            <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-300 flex items-center gap-2">
+            <div className="p-2.5 rounded-xl bg-green-500/10 border border-green-500/25 text-xs text-green-400 flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>{successMsg}</span>
             </div>
@@ -198,18 +197,17 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
           <button
             type="submit"
             disabled={submitting || !creatorId}
-            className="w-full py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-cyan-500 text-white flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full py-2.5 rounded-xl text-xs btn-primary flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
             Record Actual Performance
           </button>
         </form>
 
-        {/* Comparison Chart */}
-        <div className="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col">
+        <div className="lg:col-span-7 surface-card rounded-2xl p-5 flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4 text-purple-400" />
+              <Activity className="w-4 h-4 text-green-400" />
               <h2 className="font-display text-base font-semibold text-white">
                 Predicted vs Actual vs Historical Average
               </h2>
@@ -224,37 +222,37 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
             <div className="flex-1 min-h-[260px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.08)" />
-                  <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} />
-                  <YAxis stroke="#94a3b8" fontSize={11} tickFormatter={(v) => formatCompact(v)} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#232936" />
+                  <XAxis dataKey="name" stroke="#9ca3af" fontSize={12} />
+                  <YAxis stroke="#9ca3af" fontSize={11} tickFormatter={(v) => formatCompact(v)} />
                   <Tooltip
-                    contentStyle={{ backgroundColor: '#070b1c', borderColor: 'rgba(139,92,246,0.4)', borderRadius: '12px', fontSize: '12px' }}
+                    contentStyle={{ backgroundColor: '#131720', borderColor: '#232936', borderRadius: '12px', fontSize: '12px' }}
                   />
                   <Legend wrapperStyle={{ fontSize: '12px' }} />
-                  <Bar dataKey="Historical" fill="#475569" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="Predicted" fill="#8b5cf6" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="Actual" fill="#06b6d4" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="Historical" fill="#374151" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="Predicted" fill="#6b7280" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="Actual" fill="#22c55e" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           ) : (
-            <div className="flex-1 min-h-[260px] flex items-center justify-center text-sm text-slate-400 text-center px-6">
-              No test-post results logged yet. Submit a creator's actual test-post metrics on the left to compare against ML forecasts.
+            <div className="flex-1 min-h-[260px] flex items-center justify-center text-sm text-[#9ca3af] text-center px-6">
+              No test-post results logged yet. Submit a creator's actual test-post metrics on the left.
             </div>
           )}
         </div>
       </div>
 
       {/* Logged Results Table */}
-      <div className="glass-card rounded-2xl overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-white/[0.07] flex items-center justify-between">
+      <div className="surface-card rounded-2xl overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-[#232936] flex items-center justify-between">
           <span className="text-sm font-semibold text-white">Logged Test-Post Results ({performanceLogs.length})</span>
           <ProvenanceBadge kind="actual" />
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-white/[0.07] text-[10px] uppercase text-slate-400 bg-white/[0.02]">
+              <tr className="border-b border-[#232936] text-[10px] uppercase text-[#9ca3af] bg-[#0f131a]">
                 <th className="py-3 px-4">Creator</th>
                 <th className="py-3 px-3">Historical Avg</th>
                 <th className="py-3 px-3">ML Predicted</th>
@@ -264,39 +262,39 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
                 <th className="py-3 px-4">Notes</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.05] tabular-nums">
+            <tbody className="divide-y divide-[#232936] tabular-nums">
               {performanceLogs.map((l) => (
-                <tr key={l.id} className="hover:bg-white/[0.025]">
+                <tr key={l.id} className="hover:bg-[#181d28]">
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-2.5">
                       <CreatorAvatar name={l.display_name} photoUrl={l.photo_url} size="sm" />
                       <span className="font-semibold text-white">{l.display_name}</span>
                     </div>
                   </td>
-                  <td className="py-3 px-3 text-slate-300">{l.historical_avg_views.toLocaleString()}</td>
-                  <td className="py-3 px-3 text-purple-300">{l.predicted_central.toLocaleString()}</td>
-                  <td className="py-3 px-3 font-semibold text-cyan-300">{l.actual_views.toLocaleString()}</td>
+                  <td className="py-3 px-3 text-[#9ca3af]">{l.historical_avg_views.toLocaleString()}</td>
+                  <td className="py-3 px-3 text-[#d1d5db]">{l.predicted_central.toLocaleString()}</td>
+                  <td className="py-3 px-3 font-semibold text-green-400">{l.actual_views.toLocaleString()}</td>
                   <td className="py-3 px-3">
                     <span
                       className={`px-2 py-0.5 rounded-md font-semibold ${
                         l.prediction_error_pct >= 0
-                          ? 'bg-emerald-500/15 text-emerald-300'
-                          : 'bg-amber-500/15 text-amber-300'
+                          ? 'bg-green-500/12 text-green-400'
+                          : 'bg-rose-500/12 text-rose-300'
                       }`}
                     >
                       {l.prediction_error_pct >= 0 ? '+' : ''}
                       {l.prediction_error_pct}%
                     </span>
                   </td>
-                  <td className="py-3 px-3 text-slate-300">
+                  <td className="py-3 px-3 text-[#9ca3af]">
                     {formatINR(l.actual_spend_inr)} • {l.actual_conversions} conv
                   </td>
-                  <td className="py-3 px-4 text-slate-400">{l.notes || '—'}</td>
+                  <td className="py-3 px-4 text-[#9ca3af]">{l.notes || '—'}</td>
                 </tr>
               ))}
               {performanceLogs.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-slate-500">
+                  <td colSpan={7} className="py-8 text-center text-[#6b7280]">
                     No performance logs recorded yet.
                   </td>
                 </tr>

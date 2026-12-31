@@ -34,16 +34,16 @@ const BudgetRingScene: React.FC<BudgetVisualisation3DProps> = ({
 
   return (
     <group ref={groupRef}>
-      {/* Initial Testing Arc (Cyan) */}
+      {/* Initial Testing Arc (Green) */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[1.45, 0.2, 20, 48, testingArc - 0.08]} />
-        <meshStandardMaterial color="#06b6d4" emissive="#0891b2" emissiveIntensity={0.7} metalness={0.5} roughness={0.25} />
+        <meshStandardMaterial color="#22c55e" emissive="#16a34a" emissiveIntensity={0.65} metalness={0.5} roughness={0.25} />
       </mesh>
 
-      {/* Reserved Tranche Arc (Electric Purple) */}
+      {/* Reserved Tranche Arc (Slate) */}
       <mesh rotation={[Math.PI / 2, 0, testingArc]}>
         <torusGeometry args={[1.45, 0.2, 20, 48, reservedArc - 0.08]} />
-        <meshStandardMaterial color="#8b5cf6" emissive="#6d28d9" emissiveIntensity={0.6} metalness={0.5} roughness={0.25} />
+        <meshStandardMaterial color="#4b5563" emissive="#374151" emissiveIntensity={0.45} metalness={0.5} roughness={0.25} />
       </mesh>
 
       {/* Inner Actual Spent Ring (Emerald) */}
@@ -105,10 +105,10 @@ export const BudgetVisualisation3D: React.FC<BudgetVisualisation3DProps> = (prop
   return (
     <WebGLGuard fallback={<FallbackBudget2D {...props} />}>
       <Canvas camera={{ position: [0, 2.2, 4.7], fov: 42 }} dpr={[1, 1.5]}>
-        <color attach="background" args={['#04060f']} />
+        <color attach="background" args={['#0c0f14']} />
         <ambientLight intensity={0.7} />
-        <pointLight position={[4, 5, 4]} intensity={1.3} color="#06b6d4" />
-        <pointLight position={[-4, -2, 3]} intensity={1.1} color="#8b5cf6" />
+        <pointLight position={[4, 5, 4]} intensity={1.3} color="#22c55e" />
+        <pointLight position={[-4, -2, 3]} intensity={1.0} color="#4ade80" />
         <BudgetRingScene {...props} />
         <OrbitControls enableZoom={false} enablePan={false} />
       </Canvas>

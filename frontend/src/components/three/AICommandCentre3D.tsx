@@ -16,10 +16,10 @@ const AGENTS: { key: string; label: string; pos: [number, number, number]; phase
 ];
 
 function statusColor(status: AgentStatus): string {
-  if (status === 'analyzing') return '#06b6d4';
+  if (status === 'analyzing') return '#22c55e';
   if (status === 'completed') return '#10b981';
   if (status === 'error') return '#f43f5e';
-  return '#64748b';
+  return '#6b7280';
 }
 
 const CentralSphere: React.FC<{ anyAnalyzing: boolean }> = ({ anyAnalyzing }) => {
@@ -68,11 +68,11 @@ const CentralSphere: React.FC<{ anyAnalyzing: boolean }> = ({ anyAnalyzing }) =>
       </mesh>
       <mesh ref={ring1Ref}>
         <torusGeometry args={[1.32, 0.022, 16, 64]} />
-        <meshStandardMaterial color="#06b6d4" emissive="#06b6d4" emissiveIntensity={0.85} />
+        <meshStandardMaterial color="#22c55e" emissive="#22c55e" emissiveIntensity={0.85} />
       </mesh>
       <mesh ref={ring2Ref}>
         <torusGeometry args={[1.52, 0.014, 16, 64]} />
-        <meshStandardMaterial color="#a855f7" emissive="#a855f7" emissiveIntensity={0.65} />
+        <meshStandardMaterial color="#4ade80" emissive="#4ade80" emissiveIntensity={0.55} />
       </mesh>
       <Html position={[0, 1.32, 0]} center>
         <div className="px-2.5 py-1 rounded-full bg-slate-950/90 border border-purple-500/40 text-[10px] font-semibold text-purple-200 whitespace-nowrap shadow-lg">
@@ -174,10 +174,10 @@ export const AICommandCentre3D: React.FC<AICommandCentre3DProps> = ({ statuses }
   return (
     <WebGLGuard fallback={<FallbackCommand2D statuses={statuses} />}>
       <Canvas camera={{ position: [0, 0.4, 6.2], fov: 45 }} dpr={[1, 1.5]}>
-        <color attach="background" args={['#04060f']} />
+        <color attach="background" args={['#0c0f14']} />
         <ambientLight intensity={0.65} />
-        <pointLight position={[5, 5, 5]} intensity={1.4} color="#a855f7" />
-        <pointLight position={[-5, -3, 4]} intensity={1.1} color="#06b6d4" />
+        <pointLight position={[5, 5, 5]} intensity={1.4} color="#22c55e" />
+        <pointLight position={[-5, -3, 4]} intensity={1.1} color="#10b981" />
         <CentralSphere anyAnalyzing={anyAnalyzing} />
         {AGENTS.map((a) => (
           <AgentNode

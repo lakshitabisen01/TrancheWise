@@ -21,6 +21,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
   const [tierFilter, setTierFilter] = useState<'all' | 'testing' | 'reserved' | 'rejected'>('all');
   const [riskFilter, setRiskFilter] = useState<'all' | 'low' | 'medium' | 'high'>('all');
   const [selected, setSelected] = useState<CreatorRecommendation | null>(recommendations[0] || null);
+  const [inspectorTab, setInspectorTab] = useState<'summary' | 'history' | 'controls'>('summary');
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [posts, setPosts] = useState<{ post_date: string; views: number; engagement_rate: number; roas: number }[]>([]);
   const [overriding, setOverriding] = useState(false);
@@ -73,15 +74,15 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
     .filter(Boolean) as CreatorRecommendation[];
 
   const riskBadge = (level: string) => {
-    if (level === 'low') return 'bg-emerald-500/12 text-emerald-300 border-emerald-500/30';
-    if (level === 'medium') return 'bg-amber-500/12 text-amber-300 border-amber-500/30';
-    return 'bg-rose-500/12 text-rose-300 border-rose-500/30';
+    if (level === 'low') return 'bg-green-500/10 text-green-400 border-green-500/25';
+    if (level === 'medium') return 'bg-amber-500/10 text-amber-300 border-amber-500/25';
+    return 'bg-rose-500/10 text-rose-300 border-rose-500/25';
   };
 
   const tierBadge = (tier: string) => {
-    if (tier === 'testing') return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
-    if (tier === 'reserved') return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
-    return 'bg-slate-700/40 text-slate-400 border-slate-600/40';
+    if (tier === 'testing') return 'bg-green-500/12 text-green-400 border-green-500/30';
+    if (tier === 'reserved') return 'bg-slate-800 text-slate-200 border-[#333c4f]';
+    return 'bg-rose-500/10 text-rose-300 border-rose-500/25';
   };
 
   return (
@@ -89,27 +90,27 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold text-white">Creator Intelligence</h1>
-          <p className="text-sm text-slate-400 mt-0.5">
-            Inspect creator profiles, 12-post historical trends, ML prediction intervals, and override allocations interactively.
+          <p className="text-sm text-[#9ca3af] mt-0.5">
+            Compare ML forecasts, inspect historical performance, and adjust creator tiers.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#6b7280] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search creator or category..."
-              className="bg-slate-900/90 border border-white/10 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+              placeholder="Search creator..."
+              className="input-dark rounded-xl pl-8 pr-3 py-1.5 text-xs placeholder-[#6b7280]"
             />
           </div>
 
-          <Filter className="w-4 h-4 text-slate-400 ml-1" />
+          <Filter className="w-4 h-4 text-[#6b7280] ml-1" />
           <select
             value={tierFilter}
             onChange={(e) => setTierFilter(e.target.value as any)}
-            className="bg-slate-900 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-slate-200"
+            className="input-dark rounded-xl px-3 py-1.5 text-xs"
           >
             <option value="all">All Tiers ({recommendations.length})</option>
             <option value="testing">Tranche 1 Testing</option>
@@ -120,7 +121,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
           <select
             value={riskFilter}
             onChange={(e) => setRiskFilter(e.target.value as any)}
-            className="bg-slate-900 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-slate-200"
+            className="input-dark rounded-xl px-3 py-1.5 text-xs"
           >
             <option value="all">All Risk Levels</option>
             <option value="low">Low Risk Only</option>
@@ -132,28 +133,30 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
 
       {/* Side-by-Side Comparison Strip */}
       {compared.length > 0 && (
-        <div className="glass-card rounded-2xl p-4 border-emerald-500/30">
+        <div className="surface-card rounded-2xl p-4 border-green-500/30">
           <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
+            <div className="flex items-center gap-2 text-xs font-semibold text-green-400">
               <GitCompare className="w-4 h-4" />
-              <span>Side-by-Side Creator Comparison ({compared.length}/2 selected)</span>
+              <span>Side-by-Side Comparison ({compared.length}/2 selected)</span>
             </div>
             <button
               onClick={() => setCompareIds([])}
-              className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
+              className="text-xs text-[#9ca3af] hover:text-white flex items-center gap-1"
             >
               <X className="w-3.5 h-3.5" /> Clear
             </button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {compared.map((c) => (
-              <div key={c.creator_id} className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-3 text-xs">
+              <div key={c.creator_id} className="p-3.5 rounded-xl bg-[#0c0f14] border border-[#232936] flex items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-3">
                   <CreatorAvatar name={c.display_name} photoUrl={c.photo_url} size="md" />
                   <div>
-                    <div className="font-semibold text-white">{c.display_name} <span className="text-slate-400 font-normal">({c.creator_id})</span></div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">
-                      ML: {formatCompact(c.pred_low)}–<span className="text-emerald-300 font-semibold">{formatCompact(c.pred_central)}</span>–{formatCompact(c.pred_high)} • Conf {Math.round(c.model_confidence * 100)}%
+                    <div className="font-semibold text-white">
+                      {c.display_name} <span className="text-[#6b7280] font-normal">({c.creator_id})</span>
+                    </div>
+                    <div className="text-[11px] text-[#9ca3af] mt-0.5">
+                      ML: {formatCompact(c.pred_low)}–<span className="text-green-400 font-semibold">{formatCompact(c.pred_central)}</span>–{formatCompact(c.pred_high)} • Conf {Math.round(c.model_confidence * 100)}%
                     </div>
                   </div>
                 </div>
@@ -169,14 +172,13 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         {/* Table */}
-        <div className="xl:col-span-8 glass-card rounded-2xl overflow-hidden">
+        <div className="xl:col-span-8 surface-card rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-white/[0.08] text-[10px] uppercase tracking-wider text-slate-400 bg-white/[0.02]">
+                <tr className="border-b border-[#232936] text-[10px] uppercase tracking-wider text-[#9ca3af] bg-[#0f131a]">
                   <th className="py-3.5 px-3 w-10">Cmp</th>
                   <th className="py-3.5 px-3">Creator</th>
-                  <th className="py-3.5 px-3">Fit</th>
                   <th className="py-3.5 px-3">Hist. Avg</th>
                   <th className="py-3.5 px-3">ML Forecast</th>
                   <th className="py-3.5 px-3">Cost (Sim.)</th>
@@ -184,7 +186,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                   <th className="py-3.5 px-4 text-right">Score / Tier</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.05] text-xs">
+              <tbody className="divide-y divide-[#232936] text-xs">
                 {filtered.map((r) => {
                   const isSel = selected?.creator_id === r.creator_id;
                   const isCmp = compareIds.includes(r.creator_id);
@@ -193,7 +195,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                       key={r.creator_id}
                       onClick={() => setSelected(r)}
                       className={`cursor-pointer transition ${
-                        isSel ? 'bg-emerald-500/10' : 'hover:bg-white/[0.03]'
+                        isSel ? 'bg-green-500/[0.08]' : 'hover:bg-[#181d28]'
                       }`}
                     >
                       <td className="py-3.5 px-3">
@@ -202,8 +204,8 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                           title="Compare creator"
                           className={`w-5 h-5 rounded border flex items-center justify-center transition ${
                             isCmp
-                              ? 'bg-emerald-500 border-emerald-400 text-slate-950'
-                              : 'border-slate-600 text-transparent hover:border-emerald-400'
+                              ? 'bg-green-500 border-green-400 text-[#07120b]'
+                              : 'border-[#333c4f] text-transparent hover:border-green-400'
                           }`}
                         >
                           ✓
@@ -214,34 +216,30 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                           <CreatorAvatar name={r.display_name} photoUrl={r.photo_url} size="sm" />
                           <div>
                             <div className="font-semibold text-white">{r.display_name}</div>
-                            <div className="text-[11px] text-slate-400">
-                              {r.creator_id} • {r.category} • {r.platform}
+                            <div className="text-[11px] text-[#9ca3af]">
+                              {r.creator_id} • {r.platform} • {Math.round(r.audience_relevance * 100)}% fit
                             </div>
                           </div>
                         </div>
                       </td>
                       <td className="py-3.5 px-3 tabular-nums">
-                        <div className="text-slate-200 font-medium">{Math.round(r.audience_relevance * 100)}%</div>
-                        <div className="text-[10px] text-slate-500">Brand {Math.round(r.brand_suitability * 100)}%</div>
+                        <div className="text-[#f3f4f6]">{formatCompact(r.avg_views)}</div>
+                        <div className="text-[10px] text-[#6b7280]">{r.avg_engagement_rate}% ER</div>
                       </td>
                       <td className="py-3.5 px-3 tabular-nums">
-                        <div className="text-slate-200">{formatCompact(r.avg_views)}</div>
-                        <div className="text-[10px] text-slate-500">{r.avg_engagement_rate}% ER</div>
-                      </td>
-                      <td className="py-3.5 px-3 tabular-nums">
-                        <div className="font-semibold text-emerald-300">
+                        <div className="font-semibold text-green-400">
                           {formatCompact(r.pred_central)} views
                         </div>
-                        <div className="text-[10px] text-slate-400">
-                          {formatCompact(r.pred_low)} – {formatCompact(r.pred_high)} (±{r.uncertainty_pct}%)
+                        <div className="text-[10px] text-[#9ca3af]">
+                          {formatCompact(r.pred_low)} – {formatCompact(r.pred_high)}
                         </div>
                       </td>
                       <td className="py-3.5 px-3 tabular-nums">
-                        <div className="text-slate-200">{formatINR(r.simulated_cost_inr)}</div>
-                        <ProvenanceBadge kind="simulated" text="SIM. FEE" />
+                        <div className="text-[#f3f4f6]">{formatINR(r.simulated_cost_inr)}</div>
+                        <span className="text-[10px] text-amber-300/80">Simulated</span>
                       </td>
                       <td className="py-3.5 px-3">
-                        <span className={`inline-block px-2 py-0.5 rounded-md border text-[10px] font-semibold capitalize ${riskBadge(r.risk_level)}`}>
+                        <span className={`inline-block px-2 py-0.5 rounded-md border text-[10px] font-medium capitalize ${riskBadge(r.risk_level)}`}>
                           {r.risk_level}
                         </span>
                       </td>
@@ -256,7 +254,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                 })}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="py-10 text-center text-slate-400">
+                    <td colSpan={7} className="py-10 text-center text-[#9ca3af]">
                       No creators match the selected filters.
                     </td>
                   </tr>
@@ -266,127 +264,189 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
           </div>
         </div>
 
-        {/* Detail Drawer */}
-        <div className="xl:col-span-4 glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        {/* Clean Tabbed Detail Drawer */}
+        <div className="xl:col-span-4 surface-card rounded-2xl p-5 space-y-4">
           {selected ? (
-            <div className="space-y-4">
+            <>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <CreatorAvatar name={selected.display_name} photoUrl={selected.photo_url} size="lg" ringClass="ring-emerald-400/40" />
+                  <CreatorAvatar name={selected.display_name} photoUrl={selected.photo_url} size="lg" ringClass="ring-green-500/40" />
                   <div>
                     <span className={`inline-block px-2 py-0.5 rounded-md border text-[10px] font-semibold uppercase mb-1 ${tierBadge(selected.allocation_tier)}`}>
                       {selected.allocation_tier}
                     </span>
-                    <h2 className="font-display text-lg font-semibold text-white leading-tight">
+                    <h2 className="font-display text-base font-semibold text-white leading-tight">
                       {selected.display_name}
                     </h2>
-                    <p className="text-xs text-slate-400">
-                      {selected.handle_anon} • {selected.location_focus}
+                    <p className="text-xs text-[#9ca3af]">
+                      {selected.category} • {selected.location_focus}
                     </p>
                   </div>
                 </div>
                 <div className="text-right tabular-nums shrink-0">
-                  <div className="text-2xl font-display font-bold text-emerald-300">
+                  <div className="text-xl font-display font-bold text-green-400">
                     {selected.decision_score}
                   </div>
-                  <div className="text-[10px] text-slate-400 uppercase">Score</div>
+                  <div className="text-[10px] text-[#6b7280] uppercase">Score</div>
                 </div>
               </div>
 
-              {/* Historical 12-post Sparkline */}
-              {posts.length > 0 && (
-                <div className="p-3 rounded-xl bg-white/[0.025] border border-white/[0.07]">
-                  <div className="flex items-center justify-between text-[11px] mb-1.5">
-                    <span className="flex items-center gap-1 font-semibold text-slate-200">
-                      <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
-                      Last 12 Posts (Actual Views)
-                    </span>
-                    <ProvenanceBadge kind="actual" text="SQLITE" />
+              {/* Inspector Tabs */}
+              <div className="grid grid-cols-3 gap-1 bg-[#0c0f14] border border-[#232936] rounded-xl p-1 text-[11px]">
+                {(['summary', 'history', 'controls'] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    onClick={() => setInspectorTab(tab)}
+                    className={`py-1.5 rounded-lg font-medium capitalize transition ${
+                      inspectorTab === tab
+                        ? 'bg-green-500/15 text-green-400'
+                        : 'text-[#9ca3af] hover:text-white'
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                ))}
+              </div>
+
+              {inspectorTab === 'summary' && (
+                <div className="space-y-3">
+                  <div className="p-3.5 rounded-xl bg-[#0c0f14] border border-[#232936] space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-white">ML View Interval</span>
+                      <ProvenanceBadge kind="ml" />
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-[#9ca3af] tabular-nums">
+                      <span>Low: {formatCompact(selected.pred_low)}</span>
+                      <span className="text-green-400 font-semibold">Central: {formatCompact(selected.pred_central)}</span>
+                      <span>High: {formatCompact(selected.pred_high)}</span>
+                    </div>
+                    <div className="relative h-2 rounded-full bg-[#1e2432] overflow-hidden">
+                      <div className="absolute inset-y-0 left-[15%] right-[15%] bg-green-500/75 rounded-full" />
+                    </div>
                   </div>
-                  <div className="h-20">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={posts}>
-                        <Tooltip
-                          formatter={(v: any) => `${Number(v).toLocaleString()} views`}
-                          contentStyle={{ backgroundColor: '#070b12', borderColor: 'rgba(16,185,129,0.35)', borderRadius: '8px', fontSize: '11px' }}
-                        />
-                        <Area type="monotone" dataKey="views" stroke="#10b981" fill="#10b981" fillOpacity={0.2} strokeWidth={2} />
-                      </AreaChart>
-                    </ResponsiveContainer>
+
+                  <div className="p-3.5 rounded-xl bg-[#0c0f14] border border-[#232936] space-y-1.5 text-xs">
+                    <div className="flex items-center gap-1.5 font-semibold text-white">
+                      <Info className="w-4 h-4 text-green-400" />
+                      <span>AI Decision Explanation</span>
+                    </div>
+                    <p className="text-[#9ca3af] leading-relaxed">{selected.reasoning}</p>
+                  </div>
+
+                  {selected.risk_flags.length > 0 ? (
+                    <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-300">
+                        <AlertTriangle className="w-4 h-4" />
+                        <span>Auditor Risk Flags</span>
+                      </div>
+                      <ul className="list-disc list-inside text-xs text-amber-200/90 space-y-1">
+                        {selected.risk_flags.map((f, i) => (
+                          <li key={i}>{f}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : (
+                    <div className="p-3 rounded-xl bg-green-500/10 border border-green-500/25 flex items-center gap-2 text-xs text-green-400">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>Passed Campaign Auditor checks.</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {inspectorTab === 'history' && (
+                <div className="space-y-3">
+                  {posts.length > 0 && (
+                    <div className="p-3.5 rounded-xl bg-[#0c0f14] border border-[#232936]">
+                      <div className="flex items-center justify-between text-[11px] mb-2">
+                        <span className="flex items-center gap-1 font-semibold text-white">
+                          <TrendingUp className="w-3.5 h-3.5 text-green-400" />
+                          Last 12 Posts (Actual Views)
+                        </span>
+                        <ProvenanceBadge kind="actual" text="SQLite" />
+                      </div>
+                      <div className="h-28">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <AreaChart data={posts}>
+                            <Tooltip
+                              formatter={(v: any) => `${Number(v).toLocaleString()} views`}
+                              contentStyle={{ backgroundColor: '#131720', borderColor: '#232936', borderRadius: '8px', fontSize: '11px' }}
+                            />
+                            <Area type="monotone" dataKey="views" stroke="#22c55e" fill="#22c55e" fillOpacity={0.18} strokeWidth={2} />
+                          </AreaChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-2.5 text-xs tabular-nums">
+                    <div className="p-3 rounded-xl bg-[#0c0f14] border border-[#232936]">
+                      <div className="text-[#9ca3af]">Model Confidence</div>
+                      <div className="text-base font-semibold text-white mt-0.5">
+                        {Math.round(selected.model_confidence * 100)}%
+                      </div>
+                      <div className="text-[10px] text-[#6b7280]">±{selected.uncertainty_pct}% spread</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-[#0c0f14] border border-[#232936]">
+                      <div className="text-[#9ca3af]">Trend Relevance</div>
+                      <div className="text-base font-semibold text-white mt-0.5">
+                        {Math.round(selected.trend_relevance * 100)}%
+                      </div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-[#0c0f14] border border-[#232936]">
+                      <div className="text-[#9ca3af]">Hist. Reliability</div>
+                      <div className="text-base font-semibold text-green-400 mt-0.5">
+                        {Math.round(selected.historical_reliability * 100)}%
+                      </div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-[#0c0f14] border border-[#232936]">
+                      <div className="text-[#9ca3af]">Brand Suitability</div>
+                      <div className="text-base font-semibold text-white mt-0.5">
+                        {Math.round(selected.brand_suitability * 100)}%
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
 
-              {/* Prediction Interval Visual */}
-              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-200">ML View Interval</span>
-                  <ProvenanceBadge kind="ml" />
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
-                  <span>Low: {formatCompact(selected.pred_low)}</span>
-                  <span className="text-emerald-300 font-semibold">Central: {formatCompact(selected.pred_central)}</span>
-                  <span>High: {formatCompact(selected.pred_high)}</span>
-                </div>
-                <div className="relative h-2 rounded-full bg-slate-800 overflow-hidden">
-                  <div className="absolute inset-y-0 left-[15%] right-[15%] bg-gradient-to-r from-emerald-500/60 via-amber-400 to-emerald-500/60 rounded-full" />
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5 text-xs">
-                <div className="flex items-center gap-1.5 font-semibold text-slate-200">
-                  <Info className="w-4 h-4 text-emerald-400" />
-                  <span>AI Decision Explanation</span>
-                </div>
-                <p className="text-slate-300 leading-relaxed">{selected.reasoning}</p>
-              </div>
-
-              {/* Interactive Manager Tier Override */}
-              <div className="p-3 rounded-xl bg-white/[0.025] border border-white/[0.08] space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-semibold text-slate-300">
-                  <span>Manager Tier Override</span>
-                  {overriding && <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />}
-                </div>
-                <div className="grid grid-cols-3 gap-1.5 text-[11px]">
-                  {(['testing', 'reserved', 'rejected'] as const).map((t) => (
-                    <button
-                      key={t}
-                      disabled={overriding || selected.allocation_tier === t}
-                      onClick={() => handleOverride(t)}
-                      className={`py-1.5 rounded-lg font-medium capitalize border transition ${
-                        selected.allocation_tier === t
-                          ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
-                          : 'bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.08]'
-                      }`}
-                    >
-                      {t}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {selected.risk_flags.length > 0 ? (
-                <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-300">
-                    <AlertTriangle className="w-4 h-4" />
-                    <span>Auditor Risk Flags</span>
+              {inspectorTab === 'controls' && (
+                <div className="space-y-3">
+                  <div className="p-3.5 rounded-xl bg-[#0c0f14] border border-[#232936] space-y-2.5">
+                    <div className="flex items-center justify-between text-xs font-semibold text-white">
+                      <span>Manager Tier Override</span>
+                      {overriding && <Loader2 className="w-3.5 h-3.5 animate-spin text-green-400" />}
+                    </div>
+                    <p className="text-[11px] text-[#9ca3af]">
+                      Manually move this creator between Testing, Reserved, or Rejected tiers. Saved directly to SQLite.
+                    </p>
+                    <div className="grid grid-cols-3 gap-1.5 text-[11px]">
+                      {(['testing', 'reserved', 'rejected'] as const).map((t) => (
+                        <button
+                          key={t}
+                          disabled={overriding || selected.allocation_tier === t}
+                          onClick={() => handleOverride(t)}
+                          className={`py-2 rounded-lg font-medium capitalize border transition ${
+                            selected.allocation_tier === t
+                              ? 'bg-green-500/15 border-green-500/40 text-green-400'
+                              : 'bg-[#131720] border-[#232936] text-[#9ca3af] hover:text-white'
+                          }`}
+                        >
+                          {t}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  <ul className="list-disc list-inside text-xs text-amber-200/90 space-y-1">
-                    {selected.risk_flags.map((f, i) => (
-                      <li key={i}>{f}</li>
-                    ))}
-                  </ul>
-                </div>
-              ) : (
-                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center gap-2 text-xs text-emerald-300">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>Passed Campaign Auditor statistical & brand suitability checks.</span>
+
+                  <div className="p-3.5 rounded-xl bg-[#0c0f14] border border-[#232936] text-xs tabular-nums flex items-center justify-between">
+                    <span className="text-[#9ca3af]">Tranche 1 Allocation</span>
+                    <span className="font-semibold text-green-400">{formatINR(selected.initial_allocation_inr)}</span>
+                  </div>
                 </div>
               )}
-            </div>
+            </>
           ) : (
-            <div className="text-sm text-slate-400 text-center py-12">
-              Select a creator row to inspect AI reasoning and risk flags.
+            <div className="text-sm text-[#9ca3af] text-center py-12">
+              Select a creator row to inspect details.
             </div>
           )}
         </div>

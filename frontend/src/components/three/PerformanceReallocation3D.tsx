@@ -93,10 +93,10 @@ export const PerformanceReallocation3D: React.FC<PerformanceReallocation3DProps>
       }
     >
       <Canvas camera={{ position: [0, 1.2, 6.2], fov: 42 }} dpr={[1, 1.5]}>
-        <color attach="background" args={['#040712']} />
+        <color attach="background" args={['#0c0f14']} />
         <ambientLight intensity={0.65} />
-        <pointLight position={[4, 5, 5]} intensity={1.2} color="#06b6d4" />
-        <pointLight position={[-4, 3, 4]} intensity={1.0} color="#8b5cf6" />
+        <pointLight position={[4, 5, 5]} intensity={1.2} color="#22c55e" />
+        <pointLight position={[-4, 3, 4]} intensity={1.0} color="#10b981" />
 
         <gridHelper args={[9, 12, '#1e293b', '#0f172a']} position={[0, -1.0, 0]} />
 
