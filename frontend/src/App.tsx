@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useState, useCallback } from 'react';
-import { Loader2, AlertTriangle, RefreshCw } from 'lucide-react';
+import { Loader2, AlertTriangle, RefreshCw, PlusCircle, Database } from 'lucide-react';
 import type { Campaign, CampaignDashboardData, NavSection } from './types';
 import { api } from './api';
 import { HomePage } from './components/HomePage';
@@ -66,6 +66,11 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [copilotOpen, setCopilotOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [includeSample, setIncludeSample] = useState(false);
+  const [samplePromptOpen, setSamplePromptOpen] = useState(false);
+  const [sampleToken, setSampleToken] = useState('');
+  const [sampleLoading, setSampleLoading] = useState(false);
+  const [sampleError, setSampleError] = useState<string | null>(null);
 
   const navigateToDashboard = (section: NavSection = 'overview') => {
     setView('dashboard');
@@ -101,18 +106,20 @@ export function App() {
   }, [mobileNavOpen, copilotOpen]);
 
   const loadAll = useCallback(
-    async (targetId?: number) => {
+    async (targetId?: number, sampleOverride?: boolean) => {
+      const useSample = sampleOverride ?? includeSample;
       setLoading(true);
       setError(null);
       try {
-        const list = await api.listCampaigns();
+        const list = await api.listCampaigns(useSample);
         setCampaigns(list);
-        const cid = targetId ?? selectedCampaignId ?? list[0]?.id ?? null;
+        const cid = targetId ?? (list.some((c) => c.id === selectedCampaignId) ? selectedCampaignId : null) ?? list[0]?.id ?? null;
         if (cid !== null) {
           setSelectedCampaignId(cid);
-          const dash = await api.getDashboard(cid);
+          const dash = await api.getDashboard(cid, useSample);
           setDashboard(dash);
         } else {
+          setSelectedCampaignId(null);
           setDashboard(null);
         }
       } catch (err: any) {
@@ -121,8 +128,34 @@ export function App() {
         setLoading(false);
       }
     },
-    [selectedCampaignId]
+    [selectedCampaignId, includeSample]
   );
+
+  const handleToggleSample = async (enable: boolean) => {
+    if (!sampleToken.trim()) {
+      setSampleError('Enter the Admin Token to load or clear sample data.');
+      return;
+    }
+    setSampleLoading(true);
+    setSampleError(null);
+    try {
+      if (enable) {
+        const res = await api.loadSampleData(sampleToken.trim());
+        setIncludeSample(true);
+        setSamplePromptOpen(false);
+        await loadAll(res.campaign_id, true);
+      } else {
+        await api.clearSampleData(sampleToken.trim());
+        setIncludeSample(false);
+        setSamplePromptOpen(false);
+        await loadAll(undefined, false);
+      }
+    } catch (err: any) {
+      setSampleError(err.message || 'Failed to update sample data.');
+    } finally {
+      setSampleLoading(false);
+    }
+  };
 
   useEffect(() => {
     loadAll();
@@ -132,7 +165,7 @@ export function App() {
     setSelectedCampaignId(id);
     setLoading(true);
     try {
-      const dash = await api.getDashboard(id);
+      const dash = await api.getDashboard(id, includeSample);
       setDashboard(dash);
     } catch (err: any) {
       setError(err.message);
@@ -216,6 +249,11 @@ export function App() {
           onToggleCopilot={() => setCopilotOpen((v) => !v)}
           copilotOpen={copilotOpen}
           onToggleMobileNav={() => setMobileNavOpen((v) => !v)}
+          includeSample={includeSample}
+          onOpenSampleModal={() => {
+            setSampleError(null);
+            setSamplePromptOpen((v) => !v);
+          }}
         />
 
         <div className="flex-1 flex overflow-hidden">
@@ -239,6 +277,40 @@ export function App() {
               </div>
             ) : (
               <div className="max-w-7xl mx-auto">
+                {samplePromptOpen && (
+                  <div className="mb-6 surface-card rounded-2xl p-4 border-green-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                        <Database className="w-4 h-4 text-green-400" />
+                        <span>Sample data (off by default)</span>
+                      </div>
+                      <p className="text-[11px] text-[#9ca3af]">
+                        {includeSample
+                          ? 'Sample data is currently shown. Clearing removes only sample data and keeps your real imported/manual creators.'
+                          : 'Load the demo Sunscreen campaign and sample creators for exploration.'}
+                      </p>
+                      {sampleError && <p className="text-[11px] text-rose-300">{sampleError}</p>}
+                    </div>
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                      <input
+                        type="password"
+                        value={sampleToken}
+                        onChange={(e) => setSampleToken(e.target.value)}
+                        placeholder="Admin token"
+                        autoComplete="off"
+                        className="input-dark rounded-xl px-3 py-1.5 text-xs sm:w-44"
+                      />
+                      <button
+                        onClick={() => handleToggleSample(!includeSample)}
+                        disabled={sampleLoading}
+                        className="px-3.5 py-1.5 rounded-xl text-xs btn-primary whitespace-nowrap disabled:opacity-50"
+                      >
+                        {sampleLoading ? 'Updating...' : includeSample ? 'Clear Sample Data' : 'Load Sample Data'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 {activeSection === 'create' && (
                   <CreateCampaignSection
                     onCampaignCreated={(newId) => {
@@ -246,6 +318,31 @@ export function App() {
                       navigateToDashboard('overview');
                     }}
                   />
+                )}
+
+                {!dashboard && activeSection !== 'create' && (
+                  <div className="surface-card rounded-2xl p-8 text-center max-w-lg mx-auto my-10 space-y-4">
+                    <h2 className="font-display text-xl font-semibold text-white">No active campaigns yet</h2>
+                    <p className="text-xs text-[#9ca3af] leading-relaxed">
+                      Create your first real campaign to start finding YouTube creators, adding Instagram creators manually, and planning tranche budgets.
+                    </p>
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+                      <button
+                        onClick={() => navigateToDashboard('create')}
+                        className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs btn-primary inline-flex items-center justify-center gap-2"
+                      >
+                        <PlusCircle className="w-4 h-4" />
+                        <span>Create campaign</span>
+                      </button>
+                      <button
+                        onClick={() => setSamplePromptOpen(true)}
+                        className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs btn-secondary inline-flex items-center justify-center gap-2"
+                      >
+                        <Database className="w-4 h-4 text-green-400" />
+                        <span>Sample data</span>
+                      </button>
+                    </div>
+                  </div>
                 )}
 
                 {dashboard && activeSection === 'overview' && (

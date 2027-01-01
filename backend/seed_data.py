@@ -251,18 +251,18 @@ CREATORS_SEED: List[Dict] = [
 ]
 
 
-def seed_database_if_empty() -> None:
-    init_db()
+def load_sample_data() -> Dict[str, int]:
+    """Explicitly load demo creators and sample campaign (never called automatically on startup)."""
     conn = get_connection()
-    count = conn.execute("SELECT COUNT(*) FROM creators").fetchone()[0]
-    if count > 0:
-        conn.close()
-        return
-
     rng = random.Random(42)
     np_rng = np.random.default_rng(42)
+    creators_added = 0
 
     for c in CREATORS_SEED:
+        exists = conn.execute("SELECT id FROM creators WHERE id = ?", (c["id"],)).fetchone()
+        if exists:
+            continue
+        creators_added += 1
         conn.execute(
             """
             INSERT INTO creators (
@@ -270,15 +270,16 @@ def seed_database_if_empty() -> None:
                 avg_engagement_rate, avg_views, historical_ctr, historical_roi,
                 audience_demographics, location_focus, simulated_cost_inr,
                 historical_reliability, brand_safety_score, engagement_volatility,
-                is_flagged_anomaly
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                is_flagged_anomaly, source
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 c["id"], c["handle_anon"], c["display_name"], c["photo_url"], c["category"], c["platform"],
                 c["followers"], c["avg_engagement_rate"], c["avg_views"],
                 c["historical_ctr"], c["historical_roi"], c["audience_demographics"],
                 c["location_focus"], c["simulated_cost_inr"], c["historical_reliability"],
-                c["brand_safety_score"], c["engagement_volatility"], c["is_flagged_anomaly"]
+                c["brand_safety_score"], c["engagement_volatility"], c["is_flagged_anomaly"],
+                "sample",
             ),
         )
 
@@ -327,3 +328,23 @@ def seed_database_if_empty() -> None:
 
     conn.commit()
     conn.close()
+    return {"creators_added": creators_added}
+
+
+def clear_sample_data() -> Dict[str, int]:
+    """Delete ONLY sample campaigns and sample creators; never touch real YouTube/manual data."""
+    conn = get_connection()
+    sample_camps = conn.execute("SELECT COUNT(*) AS cnt FROM campaigns WHERE is_sample = 1").fetchone()
+    sample_creators = conn.execute("SELECT COUNT(*) AS cnt FROM creators WHERE source = 'sample'").fetchone()
+    camps_count = sample_camps["cnt"] if isinstance(sample_camps, dict) else sample_camps[0]
+    creators_count = sample_creators["cnt"] if isinstance(sample_creators, dict) else sample_creators[0]
+
+    conn.execute("DELETE FROM creator_recommendations WHERE creator_id IN (SELECT id FROM creators WHERE source = 'sample')")
+    conn.execute("DELETE FROM performance_logs WHERE creator_id IN (SELECT id FROM creators WHERE source = 'sample')")
+    conn.execute("DELETE FROM historical_posts WHERE creator_id IN (SELECT id FROM creators WHERE source = 'sample')")
+    conn.execute("DELETE FROM creators WHERE source = 'sample'")
+    conn.execute("DELETE FROM activity_logs WHERE campaign_id IN (SELECT id FROM campaigns WHERE is_sample = 1)")
+    conn.execute("DELETE FROM campaigns WHERE is_sample = 1")
+    conn.commit()
+    conn.close()
+    return {"campaigns_removed": int(camps_count), "creators_removed": int(creators_count)}

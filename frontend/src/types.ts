@@ -77,6 +77,8 @@ export interface CreatorRecommendation {
   initial_allocation_inr: number;
   reserved_allocation_inr: number;
   reasoning: string;
+  source?: string;
+  has_enough_data?: boolean;
 }
 
 export interface PerformanceLog {
@@ -152,4 +154,21 @@ export interface CampaignDashboardData {
   reallocation_proposals: ReallocationProposal[];
   activity_logs: ActivityLog[];
   ml_metrics: MLMetrics;
+}
+
+export interface YouTubeChannelResult {
+  channel_id: string;
+  title: string;
+  handle: string | null;
+  country: string | null;
+  thumbnail_url: string;
+  subscribers: number | null;
+  total_views: number | null;
+  video_count: number | null;
+  estimated_avg_views: number | null;
+  estimated_engagement_rate: number | null;
+  price_inr: number | null;
+  historical_ctr: number | null;
+  conversions: number | null;
+  provenance: string;
 }

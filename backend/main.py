@@ -2,7 +2,7 @@ import json
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -10,7 +10,15 @@ from agents import compute_reallocation_proposal, execute_full_agent_pipeline
 from database import get_connection, init_db, log_activity, row_to_dict
 from ml_model import ml_engine
 from nl_parser import handle_copilot_query, parse_natural_language_campaign
-from seed_data import seed_database_if_empty
+from seed_data import clear_sample_data, load_sample_data
+from youtube_service import (
+    check_rate_limit,
+    fetch_youtube_thumbnail,
+    get_client_ip,
+    get_youtube_channel_details,
+    search_youtube_channels,
+    verify_admin_token,
+)
 
 app = FastAPI(title="TrancheWise AI Investment Platform", version="1.0.0")
 
@@ -67,45 +75,7 @@ class CopilotRequest(BaseModel):
 @app.on_event("startup")
 def startup_event() -> None:
     init_db()
-    seed_database_if_empty()
     ml_engine.ensure_loaded()
-
-    # Ensure at least one realistic demo campaign exists on first launch
-    conn = get_connection()
-    count = conn.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0]
-    if count == 0:
-        cur = conn.execute(
-            """
-            INSERT INTO campaigns (
-                name, brand, objective, target_audience, category, target_location,
-                total_budget, duration_days, platforms, initial_tranche_pct,
-                reserved_tranche_pct, spent_budget, status, raw_prompt, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                "Sunscreen Campus Launch",
-                "SunShield Labs",
-                "Product Launch Awareness & Trial",
-                "College Students (18–24)",
-                "Skincare & Beauty",
-                "Pan-India Metro & Tier-1 Campuses",
-                1000000.0,
-                30,
-                json.dumps(["Instagram", "YouTube"]),
-                30.0,
-                70.0,
-                0.0,
-                "active",
-                "We are launching a sunscreen product for college students with a budget of ₹10 lakh.",
-                _now_iso(),
-            ),
-        )
-        demo_id = cur.lastrowid
-        conn.commit()
-        conn.close()
-        execute_full_agent_pipeline(demo_id)
-    else:
-        conn.close()
 
 
 @app.get("/api/health")
@@ -126,9 +96,12 @@ def retrain_ml_model() -> Dict[str, Any]:
 
 
 @app.get("/api/creators")
-def list_creators() -> List[Dict[str, Any]]:
+def list_creators(include_sample: bool = Query(False)) -> List[Dict[str, Any]]:
     conn = get_connection()
-    rows = [row_to_dict(r) for r in conn.execute("SELECT * FROM creators ORDER BY id").fetchall()]
+    if include_sample:
+        rows = [row_to_dict(r) for r in conn.execute("SELECT * FROM creators ORDER BY id").fetchall()]
+    else:
+        rows = [row_to_dict(r) for r in conn.execute("SELECT * FROM creators WHERE source != 'sample' ORDER BY id").fetchall()]
     conn.close()
     for r in rows:
         r["audience_demographics"] = json.loads(r["audience_demographics"])
@@ -136,9 +109,12 @@ def list_creators() -> List[Dict[str, Any]]:
 
 
 @app.get("/api/campaigns")
-def list_campaigns() -> List[Dict[str, Any]]:
+def list_campaigns(include_sample: bool = Query(False)) -> List[Dict[str, Any]]:
     conn = get_connection()
-    rows = [row_to_dict(r) for r in conn.execute("SELECT * FROM campaigns ORDER BY id DESC").fetchall()]
+    if include_sample:
+        rows = [row_to_dict(r) for r in conn.execute("SELECT * FROM campaigns ORDER BY id DESC").fetchall()]
+    else:
+        rows = [row_to_dict(r) for r in conn.execute("SELECT * FROM campaigns WHERE is_sample = 0 ORDER BY id DESC").fetchall()]
     conn.close()
     for r in rows:
         r["platforms"] = json.loads(r["platforms"])
@@ -254,7 +230,7 @@ def get_campaign_dashboard(campaign_id: int) -> Dict[str, Any]:
             SELECT cr.*, c.handle_anon, c.display_name, c.photo_url, c.category, c.platform,
                    c.followers, c.avg_engagement_rate, c.avg_views, c.historical_ctr,
                    c.historical_roi, c.location_focus, c.simulated_cost_inr,
-                   c.historical_reliability, c.brand_safety_score
+                   c.historical_reliability, c.brand_safety_score, c.source
             FROM creator_recommendations cr
             JOIN creators c ON cr.creator_id = c.id
             WHERE cr.campaign_id = ?
@@ -263,8 +239,57 @@ def get_campaign_dashboard(campaign_id: int) -> Dict[str, Any]:
             (campaign_id,),
         ).fetchall()
     ]
+    seen_ids = set()
     for rec in recommendations:
         rec["risk_flags"] = json.loads(rec["risk_flags"])
+        rec["has_enough_data"] = bool(rec["followers"] > 0 and rec["avg_views"] > 0)
+        seen_ids.add(rec["creator_id"])
+
+    # Also include real imported/manual creators that haven't been scored by AI agents yet
+    extra_filter = "" if campaign.get("is_sample") else "WHERE source != 'sample'"
+    all_creators = [row_to_dict(c) for c in conn.execute(f"SELECT * FROM creators {extra_filter} ORDER BY id DESC").fetchall()]
+    for c in all_creators:
+        if c["id"] in seen_ids:
+            continue
+        recommendations.append({
+            "id": 0,
+            "campaign_id": campaign_id,
+            "creator_id": c["id"],
+            "handle_anon": c["handle_anon"],
+            "display_name": c["display_name"],
+            "photo_url": c["photo_url"],
+            "category": c["category"],
+            "platform": c["platform"],
+            "followers": c["followers"],
+            "avg_engagement_rate": c["avg_engagement_rate"],
+            "avg_views": c["avg_views"],
+            "historical_ctr": c["historical_ctr"],
+            "historical_roi": c["historical_roi"],
+            "location_focus": c["location_focus"],
+            "simulated_cost_inr": c["simulated_cost_inr"],
+            "historical_reliability": c["historical_reliability"],
+            "brand_safety_score": c["brand_safety_score"],
+            "source": c.get("source", "manual"),
+            "predicted_views": 0,
+            "pred_low": 0,
+            "pred_central": 0,
+            "pred_high": 0,
+            "uncertainty_pct": 0.0,
+            "model_confidence": 0.0,
+            "trend_relevance": 0.0,
+            "brand_suitability": c["brand_safety_score"],
+            "audience_relevance": 0.0,
+            "risk_level": "medium",
+            "risk_flags": ["Not scored yet — run AI Agents to compute estimates"],
+            "decision_score": 0.0,
+            "recommended": 0,
+            "allocation_tier": "reserved",
+            "initial_allocation_inr": 0.0,
+            "reserved_allocation_inr": 0.0,
+            "reasoning": "Creator imported. Run AI Agents in the AI Agent Centre when ready to score.",
+            "created_at": _now_iso(),
+            "has_enough_data": False,
+        })
 
     perf_logs = [
         row_to_dict(p)
@@ -471,6 +496,13 @@ def override_creator_tier(campaign_id: int, creator_id: str, req: OverrideCreato
         conn.close()
         raise HTTPException(status_code=404, detail="Creator recommendation not found")
 
+    if req.allocation_tier == "testing" and float(rec["simulated_cost_inr"]) <= 0:
+        conn.close()
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot fund creator in Tranche 1 without a price quote.",
+        )
+
     new_init = float(rec["simulated_cost_inr"]) if req.allocation_tier == "testing" else 0.0
     recommended = 0 if req.allocation_tier == "rejected" else 1
     conn.execute(
@@ -486,6 +518,305 @@ def override_creator_tier(campaign_id: int, creator_id: str, req: OverrideCreato
         _now_iso(),
     )
     return {"status": "updated", "allocation_tier": req.allocation_tier, "initial_allocation_inr": new_init}
+
+
+class ImportYouTubeRequest(BaseModel):
+    channel_id: str = Field(min_length=10, max_length=64)
+    category: str = Field(default="Skincare & Beauty", min_length=2, max_length=80)
+    location_focus: str = Field(default="Pan-India", min_length=2, max_length=100)
+    quoted_cost_inr: Optional[float] = Field(default=None, ge=0)
+    campaign_id: Optional[int] = None
+
+
+@app.get("/api/youtube/thumbnail")
+def youtube_thumbnail(url: str = Query(..., min_length=12, max_length=512)) -> Response:
+    data, ctype = fetch_youtube_thumbnail(url)
+    return Response(
+        content=data,
+        media_type=ctype,
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
+
+
+@app.get("/api/youtube/search")
+def youtube_search(
+    request: Request,
+    q: str = Query(..., min_length=2, max_length=80),
+    max_results: int = Query(5, ge=1, le=5),
+) -> Dict[str, Any]:
+    client_ip = get_client_ip(request)
+    check_rate_limit(client_ip, "yt_search", max_requests=10, window_sec=60)
+    results = search_youtube_channels(q, max_results=max_results)
+    return {"query": q.strip(), "results": results, "cached_ttl_sec": 900}
+
+
+@app.post("/api/youtube/import", status_code=201)
+def youtube_import(request: Request, req: ImportYouTubeRequest) -> Dict[str, Any]:
+    verify_admin_token(request)
+    client_ip = get_client_ip(request)
+    check_rate_limit(client_ip, "yt_import", max_requests=5, window_sec=60)
+
+    channel_id = req.channel_id.strip()
+    creator_id = f"YT-{channel_id}"
+
+    conn = get_connection()
+    existing = conn.execute("SELECT id FROM creators WHERE id = ?", (creator_id,)).fetchone()
+    if existing:
+        conn.close()
+        raise HTTPException(status_code=409, detail="This YouTube creator is already imported.")
+
+    details = get_youtube_channel_details(channel_id)
+    followers = details["subscribers"] if details["subscribers"] is not None else 0
+    avg_views = details["estimated_avg_views"] if details["estimated_avg_views"] is not None else 0
+    avg_er = details["estimated_engagement_rate"] if details["estimated_engagement_rate"] is not None else 0.0
+    cost_inr = float(req.quoted_cost_inr) if req.quoted_cost_inr is not None else 0.0
+
+    # Compute dispersion from real recent videos if available
+    vid_views = [v["views"] for v in details["recent_videos"] if v.get("views") is not None and v["views"] > 0]
+    if len(vid_views) >= 2:
+        mean_v = sum(vid_views) / len(vid_views)
+        variance = sum((x - mean_v) ** 2 for x in vid_views) / len(vid_views)
+        volatility = round(min(0.95, (variance ** 0.5) / max(1.0, mean_v)), 2)
+    else:
+        volatility = 0.25
+
+    handle_label = details["handle"] or details["channel_id"]
+    conn.execute(
+        """
+        INSERT INTO creators (
+            id, handle_anon, display_name, photo_url, category, platform,
+            followers, avg_engagement_rate, avg_views, historical_ctr, historical_roi,
+            audience_demographics, location_focus, simulated_cost_inr,
+            historical_reliability, brand_safety_score, engagement_volatility, is_flagged_anomaly
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            creator_id,
+            f"{handle_label} (YouTube API)",
+            details["title"],
+            details["thumbnail_url"] or "",
+            req.category.strip(),
+            "YouTube",
+            followers,
+            avg_er,
+            avg_views,
+            0.0,  # Private CTR not available from YouTube Data API
+            0.0,  # Private ROI not available from YouTube Data API
+            json.dumps({"age_18_24": 50, "age_25_34": 35, "female_pct": 50, "student_pct": 40}),
+            req.location_focus.strip(),
+            cost_inr,
+            0.85,
+            0.90,
+            volatility,
+            0,
+        ),
+    )
+
+    for v in details["recent_videos"]:
+        views = v.get("views") or 0
+        likes = v.get("likes") or 0
+        comments = v.get("comments") or 0
+        er = round(((likes + comments) / views) * 100.0, 2) if views > 0 else 0.0
+        pub = (v.get("published_at") or _now_iso())[:10]
+        conn.execute(
+            """
+            INSERT INTO historical_posts (
+                creator_id, post_date, category, platform, followers_at_post,
+                engagement_rate, impressions, views, clicks, conversions,
+                revenue_inr, cost_inr, roas, day_of_week, has_video, trend_alignment
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                creator_id,
+                pub,
+                req.category.strip(),
+                "YouTube",
+                followers,
+                er,
+                views,
+                views,
+                0,
+                0,
+                0.0,
+                0.0,
+                0.0,
+                4,
+                1,
+                0.75,
+            ),
+        )
+
+    conn.commit()
+    conn.close()
+
+    if req.campaign_id is not None:
+        log_activity(
+            req.campaign_id,
+            "youtube_import",
+            f"Imported real YouTube channel {details['title']} ({creator_id}) via YouTube Data API. Re-run AI Agents to score.",
+            _now_iso(),
+        )
+
+    return {
+        "status": "imported",
+        "creator_id": creator_id,
+        "title": details["title"],
+        "agent_pipeline_ran": False,
+        "channel": details,
+    }
+
+
+class ManualCreatorRequest(BaseModel):
+    display_name: str = Field(min_length=2, max_length=80)
+    handle: str = Field(min_length=2, max_length=60)
+    platform: str = Field(default="Instagram", pattern="^(Instagram|YouTube)$")
+    category: str = Field(default="Skincare & Beauty", min_length=2, max_length=80)
+    location_focus: str = Field(default="Pan-India", min_length=2, max_length=100)
+    followers: int = Field(ge=0)
+    avg_views: int = Field(ge=0)
+    avg_engagement_rate: float = Field(ge=0, le=100)
+    quoted_cost_inr: Optional[float] = Field(default=None, ge=0)
+
+
+class UpdateCreatorPriceRequest(BaseModel):
+    quoted_cost_inr: Optional[float] = Field(default=None, ge=0)
+
+
+@app.get("/api/sample-data/status")
+def sample_data_status() -> Dict[str, Any]:
+    conn = get_connection()
+    c_row = conn.execute("SELECT COUNT(*) AS cnt FROM campaigns WHERE is_sample = 1").fetchone()
+    cr_row = conn.execute("SELECT COUNT(*) AS cnt FROM creators WHERE source = 'sample'").fetchone()
+    conn.close()
+    c_cnt = c_row["cnt"] if isinstance(c_row, dict) else c_row[0]
+    cr_cnt = cr_row["cnt"] if isinstance(cr_row, dict) else cr_row[0]
+    return {"has_sample_data": (c_cnt > 0 or cr_cnt > 0), "sample_campaigns": c_cnt, "sample_creators": cr_cnt}
+
+
+@app.post("/api/sample-data/load")
+def api_load_sample_data(request: Request) -> Dict[str, Any]:
+    verify_admin_token(request)
+    res = load_sample_data()
+    conn = get_connection()
+    existing_camp = conn.execute("SELECT id FROM campaigns WHERE is_sample = 1 ORDER BY id DESC LIMIT 1").fetchone()
+    if existing_camp:
+        demo_id = existing_camp["id"] if isinstance(existing_camp, dict) else existing_camp[0]
+        conn.close()
+    else:
+        cur = conn.execute(
+            """
+            INSERT INTO campaigns (
+                name, brand, objective, target_audience, category, target_location,
+                total_budget, duration_days, platforms, initial_tranche_pct,
+                reserved_tranche_pct, spent_budget, status, raw_prompt, is_sample, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                "Sunscreen Campus Launch",
+                "SunShield Labs",
+                "Product Launch Awareness & Trial",
+                "College Students (18–24)",
+                "Skincare & Beauty",
+                "Pan-India Metro & Tier-1 Campuses",
+                1000000.0,
+                30,
+                json.dumps(["Instagram", "YouTube"]),
+                30.0,
+                70.0,
+                0.0,
+                "active",
+                "We are launching a sunscreen product for college students with a budget of ₹10 lakh.",
+                1,
+                _now_iso(),
+            ),
+        )
+        demo_id = cur.lastrowid
+        conn.commit()
+        conn.close()
+        execute_full_agent_pipeline(demo_id)
+    return {"status": "loaded", "campaign_id": demo_id, **res}
+
+
+@app.post("/api/sample-data/clear")
+def api_clear_sample_data(request: Request) -> Dict[str, Any]:
+    verify_admin_token(request)
+    res = clear_sample_data()
+    return {"status": "cleared", **res}
+
+
+@app.post("/api/creators/manual", status_code=201)
+def create_manual_creator(request: Request, req: ManualCreatorRequest) -> Dict[str, Any]:
+    verify_admin_token(request)
+    client_ip = get_client_ip(request)
+    check_rate_limit(client_ip, "manual_creator", max_requests=20, window_sec=60)
+
+    clean_handle = req.handle.strip().lstrip("@")
+    creator_id = f"MAN-{req.platform[:2].upper()}-{clean_handle[:24]}"
+    conn = get_connection()
+    if conn.execute("SELECT id FROM creators WHERE id = ?", (creator_id,)).fetchone():
+        conn.close()
+        raise HTTPException(status_code=409, detail="This manual creator is already added.")
+
+    cost = float(req.quoted_cost_inr) if req.quoted_cost_inr is not None else 0.0
+    conn.execute(
+        """
+        INSERT INTO creators (
+            id, handle_anon, display_name, photo_url, category, platform,
+            followers, avg_engagement_rate, avg_views, historical_ctr, historical_roi,
+            audience_demographics, location_focus, simulated_cost_inr,
+            historical_reliability, brand_safety_score, engagement_volatility, is_flagged_anomaly, source
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            creator_id,
+            f"@{clean_handle} (Entered manually)",
+            req.display_name.strip(),
+            "",
+            req.category.strip(),
+            req.platform,
+            req.followers,
+            req.avg_engagement_rate,
+            req.avg_views,
+            0.0,
+            0.0,
+            json.dumps({"age_18_24": 50, "age_25_34": 35, "female_pct": 50, "student_pct": 40}),
+            req.location_focus.strip(),
+            cost,
+            0.85,
+            0.90,
+            0.20,
+            0,
+            "manual",
+        ),
+    )
+    conn.commit()
+    conn.close()
+    return {"status": "created", "creator_id": creator_id, "source": "manual"}
+
+
+@app.patch("/api/creators/{creator_id}/price")
+def update_creator_price(request: Request, creator_id: str, req: UpdateCreatorPriceRequest) -> Dict[str, Any]:
+    verify_admin_token(request)
+    cost = float(req.quoted_cost_inr) if req.quoted_cost_inr is not None else 0.0
+    conn = get_connection()
+    row = conn.execute("SELECT id FROM creators WHERE id = ?", (creator_id,)).fetchone()
+    if not row:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Creator not found.")
+    conn.execute("UPDATE creators SET simulated_cost_inr = ? WHERE id = ?", (cost, creator_id))
+    if cost <= 0:
+        conn.execute(
+            "UPDATE creator_recommendations SET allocation_tier = 'reserved', initial_allocation_inr = 0.0, recommended = 0 WHERE creator_id = ? AND allocation_tier = 'testing'",
+            (creator_id,),
+        )
+    else:
+        conn.execute(
+            "UPDATE creator_recommendations SET initial_allocation_inr = ? WHERE creator_id = ? AND allocation_tier = 'testing'",
+            (cost, creator_id),
+        )
+    conn.commit()
+    conn.close()
+    return {"status": "updated", "creator_id": creator_id, "quoted_cost_inr": cost}
 
 
 @app.post("/api/copilot")

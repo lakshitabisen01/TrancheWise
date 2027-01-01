@@ -160,11 +160,14 @@ class CreatorPerformanceModel:
         self.ensure_loaded()
         assert self.central_model is not None and self.low_model is not None and self.high_model is not None
 
+        missing_ctr = float(creator.get("historical_ctr") or 0.0) <= 0.0
+        effective_ctr = 2.4 if missing_ctr else float(creator["historical_ctr"])
+
         row = pd.DataFrame([{
             "followers_at_post": creator["followers"],
             "engagement_rate": creator["avg_engagement_rate"],
             "creator_avg_views": creator["avg_views"],
-            "historical_ctr": creator["historical_ctr"],
+            "historical_ctr": effective_ctr,
             "historical_reliability": creator["historical_reliability"],
             "engagement_volatility": creator["engagement_volatility"],
             "has_video": has_video,
@@ -184,6 +187,10 @@ class CreatorPerformanceModel:
         spread_ratio = (pred_h - pred_l) / max(1.0, float(pred_c))
         uncertainty_pct = round(min(65.0, max(10.0, spread_ratio * 50.0)), 1)
         confidence = round(max(0.35, min(0.95, 1.0 - (uncertainty_pct / 100.0) * 0.85)), 2)
+
+        if missing_ctr:
+            uncertainty_pct = round(min(65.0, uncertainty_pct + 10.0), 1)
+            confidence = round(max(0.35, confidence - 0.12), 2)
 
         return pred_l, pred_c, pred_h, uncertainty_pct, confidence
 

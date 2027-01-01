@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { youtubeThumbnailUrl } from '../api';
 
 interface CreatorAvatarProps {
   name: string;
@@ -29,7 +30,9 @@ export const CreatorAvatar: React.FC<CreatorAvatarProps> = ({
     .map((n) => n[0]?.toUpperCase())
     .join('');
 
-  if (!photoUrl || failed) {
+  const resolvedUrl = youtubeThumbnailUrl(photoUrl);
+
+  if (!resolvedUrl || failed) {
     return (
       <div
         className={`${dims} rounded-full shrink-0 flex items-center justify-center font-semibold text-green-300 bg-green-500/15 ring-1 ${ringClass}`}
@@ -41,8 +44,9 @@ export const CreatorAvatar: React.FC<CreatorAvatarProps> = ({
 
   return (
     <img
-      src={photoUrl}
+      src={resolvedUrl}
       alt={name}
+      referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={`${dims} rounded-full object-cover shrink-0 ring-1 ${ringClass} bg-[#0c0f14]`}
       loading="lazy"

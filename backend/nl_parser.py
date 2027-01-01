@@ -195,7 +195,7 @@ def handle_copilot_query(campaign_id: Optional[int], message: str) -> Dict[str, 
             affordable = []
             rem = new_init
             for r in recs:
-                if r["risk_level"] != "high" and r["decision_score"] >= 55.0 and rem >= r["simulated_cost_inr"]:
+                if r["simulated_cost_inr"] > 0 and r["risk_level"] != "high" and r["decision_score"] >= 55.0 and rem >= r["simulated_cost_inr"]:
                     affordable.append(r["handle_anon"])
                     rem -= r["simulated_cost_inr"]
 

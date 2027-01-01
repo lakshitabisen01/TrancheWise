@@ -191,7 +191,10 @@ def run_campaign_auditor(
         if c["brand_safety_score"] < 0.80:
             flags.append("Brand suitability below enterprise threshold (0.80)")
             risk_score += 0.30
-        if c["historical_ctr"] < 1.5:
+        if c["historical_ctr"] <= 0:
+            flags.append("Historical CTR unavailable — ML prediction is less reliable")
+            risk_score += 0.10
+        elif c["historical_ctr"] < 1.5:
             flags.append(f"Weak historical click-through rate ({c['historical_ctr']}%) despite reach")
             risk_score += 0.15
 
@@ -243,9 +246,12 @@ def run_central_decision_engine(
         a = audit_out["audits"][cid]
         aud_rel = _compute_audience_relevance(c, campaign)
 
-        # Cost efficiency: expected views per ₹1,000
-        views_per_1k = (p["pred_central"] / max(1.0, c["simulated_cost_inr"])) * 1000.0
-        efficiency_norm = min(1.0, views_per_1k / 1400.0)
+        # Cost efficiency: expected views per ₹1,000 (neutral 0.5 when price is unavailable)
+        if c["simulated_cost_inr"] > 0:
+            views_per_1k = (p["pred_central"] / c["simulated_cost_inr"]) * 1000.0
+            efficiency_norm = min(1.0, views_per_1k / 1400.0)
+        else:
+            efficiency_norm = 0.5
 
         # Composite investment score (0 to 100)
         composite = (
@@ -302,6 +308,15 @@ def run_central_decision_engine(
                 f"Not recommended: low campaign alignment (Audience Relevance {int(aud_rel*100)}%, "
                 f"Trend Relevance {int(t['trend_relevance']*100)}%). Better suited for other product categories."
             )
+        elif cost <= 0:
+            recommended = False
+            tier = "reserved"
+            init_alloc = 0.0
+            res_alloc = 0.0
+            reason = (
+                f"Price quote unavailable: cannot allocate Tranche 1 funds until creator pricing is provided (not treated as free). "
+                f"ML predicts {p['pred_low']:,}–{p['pred_high']:,} views (central {p['pred_central']:,}) with {int(p['model_confidence']*100)}% confidence."
+            )
         elif remaining_testing >= cost:
             recommended = True
             tier = "testing"
@@ -355,7 +370,10 @@ def execute_full_agent_pipeline(campaign_id: int) -> Dict[str, Any]:
         conn.close()
         raise ValueError(f"Campaign {campaign_id} not found")
     campaign = row_to_dict(camp_row)
-    creators = [row_to_dict(r) for r in conn.execute("SELECT * FROM creators").fetchall()]
+    if campaign.get("is_sample"):
+        creators = [row_to_dict(r) for r in conn.execute("SELECT * FROM creators").fetchall()]
+    else:
+        creators = [row_to_dict(r) for r in conn.execute("SELECT * FROM creators WHERE source != 'sample'").fetchall()]
 
     # Clear previous agent runs & recommendations for this campaign
     conn.execute("DELETE FROM agent_runs WHERE campaign_id = ?", (campaign_id,))
@@ -410,10 +428,10 @@ def execute_full_agent_pipeline(campaign_id: int) -> Dict[str, Any]:
     # Preserve actual logged spend in spent_budget (testing_committed is returned separately)
     testing_committed = sum(r["initial_allocation_inr"] for r in recs)
     actual_spent_row = conn.execute(
-        "SELECT COALESCE(SUM(actual_spend_inr), 0) FROM performance_logs WHERE campaign_id = ?",
+        "SELECT COALESCE(SUM(actual_spend_inr), 0) AS total FROM performance_logs WHERE campaign_id = ?",
         (campaign_id,),
     ).fetchone()
-    actual_spent = float(actual_spent_row[0] or 0.0)
+    actual_spent = float((actual_spent_row["total"] if isinstance(actual_spent_row, dict) else actual_spent_row[0]) or 0.0)
     conn.execute("UPDATE campaigns SET spent_budget = ? WHERE id = ?", (actual_spent, campaign_id))
     conn.commit()
     conn.close()

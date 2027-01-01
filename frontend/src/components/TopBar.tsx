@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, RefreshCw, Menu, CheckCircle2 } from 'lucide-react';
+import { Sparkles, RefreshCw, Menu, CheckCircle2, Database } from 'lucide-react';
 import type { Campaign, CampaignDashboardData, NavSection } from '../types';
 import { formatINR } from '../api';
 
@@ -14,6 +14,8 @@ interface TopBarProps {
   onToggleCopilot: () => void;
   copilotOpen: boolean;
   onToggleMobileNav: () => void;
+  includeSample?: boolean;
+  onOpenSampleModal?: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -27,6 +29,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   onToggleCopilot,
   copilotOpen,
   onToggleMobileNav,
+  includeSample = false,
+  onOpenSampleModal,
 }) => {
   const hasAgents = (dashboard?.agent_runs.length ?? 0) >= 3;
   const hasPerf = (dashboard?.performance_logs.length ?? 0) > 0;
@@ -92,6 +96,20 @@ export const TopBar: React.FC<TopBarProps> = ({
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
+        {onOpenSampleModal && (
+          <button
+            onClick={onOpenSampleModal}
+            title="Toggle Sample data"
+            className={`hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs border transition whitespace-nowrap shrink-0 ${
+              includeSample
+                ? 'bg-green-500/15 text-green-400 border-green-500/30'
+                : 'bg-[#131720] text-[#9ca3af] border-[#232936] hover:text-white'
+            }`}
+          >
+            <Database className="w-3.5 h-3.5" />
+            <span>Sample data</span>
+          </button>
+        )}
         <button
           onClick={onRefresh}
           disabled={loading}

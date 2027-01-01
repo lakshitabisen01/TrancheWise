@@ -39,7 +39,7 @@ export const BudgetAllocationSection: React.FC<BudgetAllocationSectionProps> = (
     let rem = initialAmt;
     let count = 0;
     for (const r of recommendations) {
-      if (r.risk_level !== 'high' && r.decision_score >= 55 && rem >= r.simulated_cost_inr) {
+      if (r.simulated_cost_inr > 0 && r.risk_level !== 'high' && r.decision_score >= 55 && rem >= r.simulated_cost_inr) {
         rem -= r.simulated_cost_inr;
         count++;
       }

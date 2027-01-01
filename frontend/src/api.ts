@@ -1,4 +1,4 @@
-import type { Campaign, CampaignDashboardData } from './types';
+import type { Campaign, CampaignDashboardData, YouTubeChannelResult } from './types';
 
 const API_BASE = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : '/api';
 
@@ -23,8 +23,10 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
 export const api = {
   health: () => request<{ status: string; model_loaded: boolean }>('/health'),
-  listCampaigns: () => request<Campaign[]>('/campaigns'),
-  getDashboard: (campaignId: number) => request<CampaignDashboardData>(`/campaigns/${campaignId}/dashboard`),
+  listCampaigns: (includeSample = false) =>
+    request<Campaign[]>(`/campaigns?include_sample=${includeSample}`),
+  getDashboard: (campaignId: number, includeSample = false) =>
+    request<CampaignDashboardData>(`/campaigns/${campaignId}/dashboard?include_sample=${includeSample}`),
   parsePrompt: (prompt: string) =>
     request<{
       name: string;
@@ -116,6 +118,73 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ campaign_id: campaignId, message }),
     }),
+  searchYouTube: (q: string, maxResults = 5) =>
+    request<{ query: string; results: YouTubeChannelResult[]; cached_ttl_sec: number }>(
+      `/youtube/search?q=${encodeURIComponent(q)}&max_results=${maxResults}`
+    ),
+  importYouTubeCreator: (
+    payload: {
+      channel_id: string;
+      category: string;
+      location_focus: string;
+      quoted_cost_inr?: number;
+      campaign_id?: number;
+    },
+    adminToken: string
+  ) =>
+    request<{ status: string; creator_id: string; title: string; agent_pipeline_ran: boolean }>(
+      '/youtube/import',
+      {
+        method: 'POST',
+        headers: adminToken ? { 'X-Admin-Token': adminToken } : {},
+        body: JSON.stringify(payload),
+      }
+    ),
+  createManualCreator: (
+    payload: {
+      display_name: string;
+      handle: string;
+      platform: 'Instagram' | 'YouTube';
+      category: string;
+      location_focus: string;
+      followers: number;
+      avg_views: number;
+      avg_engagement_rate: number;
+      quoted_cost_inr?: number;
+    },
+    adminToken: string
+  ) =>
+    request<{ status: string; creator_id: string; source: string }>('/creators/manual', {
+      method: 'POST',
+      headers: adminToken ? { 'X-Admin-Token': adminToken } : {},
+      body: JSON.stringify(payload),
+    }),
+  updateCreatorPrice: (creatorId: string, quotedCostInr: number | null, adminToken: string) =>
+    request<{ status: string; creator_id: string; quoted_cost_inr: number }>(
+      `/creators/${encodeURIComponent(creatorId)}/price`,
+      {
+        method: 'PATCH',
+        headers: adminToken ? { 'X-Admin-Token': adminToken } : {},
+        body: JSON.stringify({ quoted_cost_inr: quotedCostInr }),
+      }
+    ),
+  getSampleDataStatus: () =>
+    request<{ has_sample_data: boolean; sample_campaigns: number; sample_creators: number }>(
+      '/sample-data/status'
+    ),
+  loadSampleData: (adminToken: string) =>
+    request<{ status: string; campaign_id: number }>('/sample-data/load', {
+      method: 'POST',
+      headers: adminToken ? { 'X-Admin-Token': adminToken } : {},
+    }),
+  clearSampleData: (adminToken: string) =>
+    request<{ status: string; campaigns_removed: number; creators_removed: number }>(
+      '/sample-data/clear',
+      {
+        method: 'POST',
+        headers: adminToken ? { 'X-Admin-Token': adminToken } : {},
+      }
+    ),
 };
 
 export function formatINR(amount: number): string {
@@ -127,7 +196,20 @@ export function formatINR(amount: number): string {
 }
 
 export function formatCompact(num: number): string {
+  if (num >= 1_000_000_000) return `${(num / 1_000_000_000).toFixed(2)}B`;
   if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(2)}M`;
   if (num >= 1_000) return `${(num / 1_000).toFixed(1)}K`;
   return num.toString();
+}
+
+export function youtubeThumbnailUrl(rawUrl?: string): string {
+  if (!rawUrl) return '';
+  if (
+    rawUrl.startsWith('https://yt3.ggpht.com/') ||
+    rawUrl.startsWith('https://yt3.googleusercontent.com/') ||
+    rawUrl.startsWith('https://lh3.googleusercontent.com/')
+  ) {
+    return `${API_BASE}/youtube/thumbnail?url=${encodeURIComponent(rawUrl)}`;
+  }
+  return rawUrl;
 }
