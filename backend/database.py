@@ -80,7 +80,11 @@ class _PgConnectionWrapper:
         )
         if needs_id:
             pg_sql = pg_sql.rstrip(";") + " RETURNING id"
-        cur.execute(pg_sql, tuple(params))
+        params_tuple = tuple(params)
+        if params_tuple:
+            cur.execute(pg_sql, params_tuple)
+        else:
+            cur.execute(pg_sql)
         last_id = None
         if needs_id:
             row = cur.fetchone()
@@ -273,19 +277,26 @@ def init_db() -> None:
     conn.executescript(schema)
 
     # Safe additive migrations for existing SQLite/Postgres databases
-    for alter_sql in [
-        "ALTER TABLE campaigns ADD COLUMN is_sample INTEGER NOT NULL DEFAULT 0",
-        "ALTER TABLE creators ADD COLUMN source TEXT NOT NULL DEFAULT 'manual'",
-    ]:
-        try:
-            conn.execute(alter_sql)
-        except Exception:
-            pass
+    if pg:
+        conn.execute("ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS is_sample INTEGER NOT NULL DEFAULT 0")
+        conn.execute("ALTER TABLE creators ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'manual'")
+    else:
+        for alter_sql in [
+            "ALTER TABLE campaigns ADD COLUMN is_sample INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE creators ADD COLUMN source TEXT NOT NULL DEFAULT 'manual'",
+        ]:
+            try:
+                conn.execute(alter_sql)
+            except Exception:
+                pass
 
     # Tag existing seeded creators/campaigns as sample if they match known demo IDs
-    conn.execute("UPDATE creators SET source = 'sample' WHERE id LIKE 'CR-%'")
-    conn.execute("UPDATE creators SET source = 'youtube_api' WHERE id LIKE 'YT-%'")
-    conn.execute("UPDATE campaigns SET is_sample = 1 WHERE name = 'Sunscreen Campus Launch' AND brand = 'SunShield Labs'")
+    conn.execute("UPDATE creators SET source = 'sample' WHERE id LIKE ?", ("CR-%",))
+    conn.execute("UPDATE creators SET source = 'youtube_api' WHERE id LIKE ?", ("YT-%",))
+    conn.execute(
+        "UPDATE campaigns SET is_sample = 1 WHERE name = ? AND brand = ?",
+        ("Sunscreen Campus Launch", "SunShield Labs"),
+    )
 
     conn.commit()
     conn.close()
