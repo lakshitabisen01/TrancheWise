@@ -171,9 +171,80 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
       )}
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        {/* Table */}
+        {/* Mobile Cards (360px) & Desktop Table */}
         <div className="xl:col-span-8 surface-card rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="sm:hidden divide-y divide-[#232936]">
+            {filtered.map((r) => {
+              const isSel = selected?.creator_id === r.creator_id;
+              const isCmp = compareIds.includes(r.creator_id);
+              return (
+                <div
+                  key={r.creator_id}
+                  onClick={() => setSelected(r)}
+                  className={`p-4 space-y-3 cursor-pointer transition ${
+                    isSel ? 'bg-green-500/[0.08]' : 'hover:bg-[#181d28]'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <CreatorAvatar name={r.display_name} photoUrl={r.photo_url} size="sm" />
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-white truncate">{r.display_name}</div>
+                        <div className="text-[11px] text-[#9ca3af] truncate">
+                          {r.creator_id} • {r.platform} • {Math.round(r.audience_relevance * 100)}% fit
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      onClick={(e) => toggleCompare(r.creator_id, e)}
+                      title="Compare creator"
+                      className={`px-2 py-1 rounded-lg border text-[10px] font-medium shrink-0 transition ${
+                        isCmp
+                          ? 'bg-green-500 border-green-400 text-[#07120b]'
+                          : 'border-[#333c4f] text-[#9ca3af] hover:border-green-400'
+                      }`}
+                    >
+                      {isCmp ? '✓ Cmp' : '+ Cmp'}
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 text-[11px] tabular-nums">
+                    <div>
+                      <div className="text-[#6b7280] text-[10px]">Hist. Avg</div>
+                      <div className="text-[#f3f4f6] font-medium">{formatCompact(r.avg_views)}</div>
+                    </div>
+                    <div>
+                      <div className="text-[#6b7280] text-[10px]">ML Forecast</div>
+                      <div className="text-green-400 font-semibold">{formatCompact(r.pred_central)}</div>
+                    </div>
+                    <div>
+                      <div className="text-[#6b7280] text-[10px]">Cost (Sim.)</div>
+                      <div className="text-[#f3f4f6] font-medium">{formatINR(r.simulated_cost_inr)}</div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className={`inline-block px-2 py-0.5 rounded-md border text-[10px] font-medium capitalize ${riskBadge(r.risk_level)}`}>
+                        {r.risk_level} risk
+                      </span>
+                      <span className={`inline-block px-2 py-0.5 rounded-md border text-[9px] font-semibold uppercase ${tierBadge(r.allocation_tier)}`}>
+                        {r.allocation_tier}
+                      </span>
+                    </div>
+                    <span className="text-xs font-semibold text-white tabular-nums">{r.decision_score}/100</span>
+                  </div>
+                </div>
+              );
+            })}
+            {filtered.length === 0 && (
+              <div className="py-10 text-center text-xs text-[#9ca3af]">
+                No creators match the selected filters.
+              </div>
+            )}
+          </div>
+
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-[#232936] text-[10px] uppercase tracking-wider text-[#9ca3af] bg-[#0f131a]">

@@ -99,7 +99,7 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
         <button
           onClick={handleRunPipeline}
           disabled={running}
-          className="px-4 py-2.5 rounded-xl text-xs btn-primary inline-flex items-center gap-2 disabled:opacity-50"
+          className="px-4 py-2.5 rounded-xl text-xs btn-primary inline-flex items-center justify-center gap-2 disabled:opacity-50 whitespace-nowrap shrink-0 self-start sm:self-auto"
         >
           {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
           {running ? 'Executing Pipeline...' : 'Re-Run All AI Agents'}

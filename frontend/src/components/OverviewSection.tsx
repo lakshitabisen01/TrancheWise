@@ -204,12 +204,12 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
 
           {viewMode === 'forecast' ? (
             chartData.length > 0 ? (
-              <div className="h-64">
+              <div className="h-64 min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
+                  <BarChart data={chartData} margin={{ top: 10, right: 8, left: -12, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#232936" />
-                    <XAxis dataKey="name" stroke="#9ca3af" fontSize={12} />
-                    <YAxis stroke="#9ca3af" fontSize={11} tickFormatter={(v) => formatCompact(v)} />
+                    <XAxis dataKey="name" stroke="#9ca3af" fontSize={11} interval={0} tick={{ fontSize: 10 }} />
+                    <YAxis stroke="#9ca3af" fontSize={11} width={44} tickFormatter={(v) => formatCompact(v)} />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: '#131720',
@@ -280,13 +280,13 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
 
       {/* Collapsible Recent Campaign Activity */}
       <div className="surface-card rounded-2xl p-5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <h2 className="font-display text-sm font-semibold text-white">Recent Activity</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="font-display text-sm font-semibold text-white whitespace-nowrap">Recent Activity</h2>
             <ProvenanceBadge kind="actual" text="SQLite Log" />
           </div>
-          <div className="flex items-center gap-3">
-            <button onClick={() => onNavigate('history')} className="text-xs text-green-400 hover:underline">
+          <div className="flex items-center gap-3 shrink-0">
+            <button onClick={() => onNavigate('history')} className="text-xs text-green-400 hover:underline whitespace-nowrap">
               Full History
             </button>
             <button

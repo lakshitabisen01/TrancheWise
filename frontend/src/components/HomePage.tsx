@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ShieldCheck,
   ArrowRight,
@@ -11,6 +11,8 @@ import {
   History,
   LayoutDashboard,
   CheckCircle2,
+  Menu,
+  X,
 } from 'lucide-react';
 import type { NavSection } from '../types';
 
@@ -85,12 +87,33 @@ const STEPS = [
 ];
 
 export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCount }) => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    const onClickOutside = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onClickOutside);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onClickOutside);
+    };
+  }, [mobileMenuOpen]);
+
   return (
     <div className="min-h-screen bg-[#0c0f14] text-[#f3f4f6] flex flex-col">
       {/* Branded Navbar */}
-      <header className="sticky top-0 z-30 border-b border-[#232936] bg-[#0c0f14]/90 backdrop-blur-md">
+      <header ref={headerRef} className="sticky top-0 z-30 border-b border-[#232936] bg-[#0c0f14]/90 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 shrink-0">
             <div className="w-8 h-8 rounded-lg bg-green-500/15 border border-green-500/30 flex items-center justify-center">
               <ShieldCheck className="w-4 h-4 text-green-400" />
             </div>
@@ -99,96 +122,167 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCou
             </span>
           </div>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm text-[#9ca3af]">
-            <a href="#features" className="hover:text-white transition">
+          <nav className="hidden lg:flex items-center gap-6 text-sm text-[#9ca3af]">
+            <a href="#features" className="hover:text-white transition whitespace-nowrap">
               Features
             </a>
-            <a href="#how-it-works" className="hover:text-white transition">
+            <a href="#how-it-works" className="hover:text-white transition whitespace-nowrap">
               How It Works
             </a>
             <button
               onClick={() => onOpenDashboard('history')}
-              className="hover:text-white transition"
+              className="hover:text-white transition whitespace-nowrap"
             >
               Campaigns ({campaignCount})
             </button>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
             <button
               onClick={() => onOpenDashboard('create')}
-              className="hidden sm:inline-flex px-3.5 py-2 rounded-xl text-xs btn-secondary"
+              className="px-3.5 py-2 rounded-xl text-xs btn-secondary whitespace-nowrap"
             >
               New Campaign
             </button>
             <button
               onClick={() => onOpenDashboard('overview')}
-              className="px-4 py-2 rounded-xl text-xs btn-primary inline-flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl text-xs btn-primary inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <span>Open Dashboard</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
+
+          <div className="flex lg:hidden items-center gap-2">
+            <button
+              onClick={() => onOpenDashboard('overview')}
+              className="px-3 py-2 rounded-xl text-xs btn-primary inline-flex items-center gap-1 whitespace-nowrap"
+            >
+              <span>Dashboard</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              className="p-2 rounded-xl border border-[#232936] bg-[#131720] text-[#d1d5db] hover:text-white hover:border-[#333c4f] transition"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
+
+        {/* Mobile / Tablet Dropdown Menu */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-t border-[#232936] bg-[#0c0f14]/98 px-4 py-4 space-y-2 animate-fade-up">
+            <a
+              href="#features"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2.5 rounded-xl text-sm text-[#d1d5db] hover:text-white hover:bg-[#131720] transition"
+            >
+              Features
+            </a>
+            <a
+              href="#how-it-works"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2.5 rounded-xl text-sm text-[#d1d5db] hover:text-white hover:bg-[#131720] transition"
+            >
+              How It Works
+            </a>
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenDashboard('history');
+              }}
+              className="w-full text-left px-3 py-2.5 rounded-xl text-sm text-[#d1d5db] hover:text-white hover:bg-[#131720] transition"
+            >
+              Campaigns ({campaignCount})
+            </button>
+            <div className="pt-2 border-t border-[#232936] flex flex-col sm:flex-row gap-2">
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenDashboard('create');
+                }}
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs btn-secondary text-center"
+              >
+                New Campaign
+              </button>
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenDashboard('overview');
+                }}
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs btn-primary inline-flex items-center justify-center gap-1.5"
+              >
+                <span>Open Dashboard</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Hero Section */}
       <main className="flex-1">
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-16 pb-14 lg:pt-24 lg:pb-20">
-          <div className="max-w-3xl space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#131720] border border-[#232936] text-xs text-[#9ca3af]">
-              <span className="w-2 h-2 rounded-full bg-green-500" />
-              <span>Evidence-Gated Influencer Capital Allocation</span>
-            </div>
+        <section className="relative overflow-hidden">
+          <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[620px] h-[300px] rounded-full bg-green-500/8 blur-3xl" />
+          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-14 lg:pt-24 lg:pb-20">
+            <div className="max-w-3xl space-y-6">
+              <div className="animate-fade-up inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#131720] border border-[#232936] text-xs text-[#d1d5db]">
+                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                <span>Evidence-Gated Influencer Capital Allocation</span>
+              </div>
 
-            <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-white leading-[1.15]">
-              Invest creator budgets in{' '}
-              <span className="text-green-400">verified tranches</span>, not guesswork.
-            </h1>
+              <h1 className="animate-fade-up-delay-1 font-display text-3xl sm:text-5xl lg:text-[3.25rem] font-semibold tracking-tight text-white leading-[1.12]">
+                Invest creator budgets in{' '}
+                <span className="text-green-400">verified tranches</span>, not guesswork.
+              </h1>
 
-            <p className="text-base sm:text-lg text-[#9ca3af] leading-relaxed max-w-2xl">
-              TrancheWise pairs a trained Scikit-Learn performance model with three specialized AI
-              agents to vet creators, deploy a controlled initial testing tranche, and reallocate
-              reserved capital only after real post results arrive.
-            </p>
+              <p className="animate-fade-up-delay-2 text-base sm:text-lg text-[#9ca3af] leading-relaxed max-w-2xl">
+                TrancheWise pairs a trained Scikit-Learn performance model with three specialized AI
+                agents to vet creators, deploy a controlled initial testing tranche, and reallocate
+                reserved capital only after real post results arrive.
+              </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                onClick={() => onOpenDashboard('overview')}
-                className="px-5 py-3 rounded-xl text-sm btn-primary inline-flex items-center gap-2"
-              >
-                <span>Launch Dashboard</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => onOpenDashboard('create')}
-                className="px-5 py-3 rounded-xl text-sm btn-secondary inline-flex items-center gap-2"
-              >
-                <PlusCircle className="w-4 h-4 text-green-400" />
-                <span>Create Campaign Brief</span>
-              </button>
-              <button
-                onClick={() => onOpenDashboard('reallocation')}
-                className="px-4 py-3 rounded-xl text-sm text-[#9ca3af] hover:text-white transition inline-flex items-center gap-1.5"
-              >
-                <Activity className="w-4 h-4 text-green-400" />
-                <span>Review Adaptive Reallocation</span>
-              </button>
-            </div>
+              <div className="animate-fade-up-delay-2 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 pt-2">
+                <button
+                  onClick={() => onOpenDashboard('overview')}
+                  className="px-6 py-3.5 rounded-xl text-sm btn-primary inline-flex items-center justify-center gap-2 shadow-lg shadow-green-500/15"
+                >
+                  <span>Launch Dashboard</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => onOpenDashboard('create')}
+                  className="px-5 py-3.5 rounded-xl text-sm btn-secondary inline-flex items-center justify-center gap-2"
+                >
+                  <PlusCircle className="w-4 h-4 text-green-400" />
+                  <span>Create Campaign Brief</span>
+                </button>
+                <button
+                  onClick={() => onOpenDashboard('reallocation')}
+                  className="px-4 py-3 rounded-xl text-sm text-[#9ca3af] hover:text-white transition inline-flex items-center justify-center gap-1.5"
+                >
+                  <Activity className="w-4 h-4 text-green-400" />
+                  <span>Review Adaptive Reallocation</span>
+                </button>
+              </div>
 
-            <div className="pt-4 flex flex-wrap items-center gap-6 text-xs text-[#9ca3af]">
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-green-400" />
-                Real ML quantile intervals (Low / Central / High)
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-green-400" />
-                Clear Actual vs ML vs Simulated labels
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-green-400" />
-                Manager-approved reallocations
-              </span>
+              <div className="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs text-[#9ca3af]">
+                <span className="flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-green-400 shrink-0" />
+                  Real ML quantile intervals (Low / Central / High)
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-green-400 shrink-0" />
+                  Clear Actual vs ML vs Simulated labels
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-green-400 shrink-0" />
+                  Manager-approved reallocations
+                </span>
+              </div>
             </div>
           </div>
         </section>

@@ -81,7 +81,7 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
         <button
           onClick={handlePropose}
           disabled={loading || performanceLogs.length === 0}
-          className="px-4 py-2.5 rounded-xl text-xs btn-primary inline-flex items-center gap-2 disabled:opacity-45"
+          className="px-4 py-2.5 rounded-xl text-xs btn-primary inline-flex items-center justify-center gap-2 disabled:opacity-45 whitespace-nowrap shrink-0 self-start sm:self-auto"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
           Generate Reallocation Proposal
@@ -167,12 +167,14 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
       {/* Tabbed Visualisation: Score Shift vs 3D Flow */}
       <div className="surface-card rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <GitBranch className="w-4 h-4 text-green-400" />
+          <div className="flex flex-wrap items-center gap-2">
+            <GitBranch className="w-4 h-4 text-green-400 shrink-0" />
             <h2 className="font-display text-sm font-semibold text-white">
               {visualTab === 'scores' ? 'Before vs After Confidence Score' : '3D Performance & Reallocation Flow'}
             </h2>
-            <ProvenanceBadge kind="ml" text="Evidence-Weighted" />
+            <span className="shrink-0 whitespace-nowrap">
+              <ProvenanceBadge kind="ml" text="Evidence-Weighted" />
+            </span>
           </div>
 
           <div className="flex items-center gap-1 bg-[#0c0f14] border border-[#232936] rounded-xl p-1 text-xs">

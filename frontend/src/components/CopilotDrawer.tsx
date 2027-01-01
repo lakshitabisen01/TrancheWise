@@ -67,7 +67,7 @@ export const CopilotDrawer: React.FC<CopilotDrawerProps> = ({
   };
 
   return (
-    <aside className="w-full sm:w-96 border-l border-[#232936] bg-[#0a0d12] flex flex-col h-full shrink-0 z-30">
+    <aside className="fixed inset-0 sm:static sm:w-96 border-l border-[#232936] bg-[#0a0d12] flex flex-col h-full shrink-0 z-40">
       <div className="px-4 py-3.5 border-b border-[#232936] flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-green-400" />
@@ -75,7 +75,8 @@ export const CopilotDrawer: React.FC<CopilotDrawerProps> = ({
         </div>
         <button
           onClick={onClose}
-          className="p-1.5 rounded-lg text-[#9ca3af] hover:text-white hover:bg-[#131720]"
+          aria-label="Close Co-Pilot"
+          className="p-2 rounded-lg text-[#9ca3af] hover:text-white hover:bg-[#131720]"
         >
           <X className="w-4 h-4" />
         </button>

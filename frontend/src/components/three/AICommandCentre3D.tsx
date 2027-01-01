@@ -10,9 +10,9 @@ interface AICommandCentre3DProps {
 }
 
 const AGENTS: { key: string; label: string; pos: [number, number, number]; phase: number }[] = [
-  { key: 'trend_scout', label: 'Trend Scout', pos: [-2.65, 0.95, 0.4], phase: 0 },
-  { key: 'influencer_intel', label: 'Influencer Intel (ML)', pos: [2.65, 0.95, 0.4], phase: 2.1 },
-  { key: 'campaign_auditor', label: 'Campaign Auditor', pos: [0, -1.85, 1.0], phase: 4.2 },
+  { key: 'trend_scout', label: 'Trend Scout', pos: [-2.35, 0.85, 0.3], phase: 0 },
+  { key: 'influencer_intel', label: 'Influencer Intel (ML)', pos: [2.35, 0.85, 0.3], phase: 2.1 },
+  { key: 'campaign_auditor', label: 'Campaign Auditor', pos: [0, -1.15, 0.6], phase: 4.2 },
 ];
 
 function statusColor(status: AgentStatus): string {
@@ -173,7 +173,7 @@ export const AICommandCentre3D: React.FC<AICommandCentre3DProps> = ({ statuses }
 
   return (
     <WebGLGuard fallback={<FallbackCommand2D statuses={statuses} />}>
-      <Canvas camera={{ position: [0, 0.4, 6.2], fov: 45 }} dpr={[1, 1.5]}>
+      <Canvas camera={{ position: [0, 0.1, 7.0], fov: 45 }} dpr={[1, 1.5]}>
         <color attach="background" args={['#0c0f14']} />
         <ambientLight intensity={0.65} />
         <pointLight position={[5, 5, 5]} intensity={1.4} color="#22c55e" />

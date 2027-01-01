@@ -243,13 +243,56 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
         </div>
       </div>
 
-      {/* Logged Results Table */}
+      {/* Logged Results */}
       <div className="surface-card rounded-2xl overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#232936] flex items-center justify-between">
+        <div className="px-5 py-3.5 border-b border-[#232936] flex items-center justify-between gap-2">
           <span className="text-sm font-semibold text-white">Logged Test-Post Results ({performanceLogs.length})</span>
           <ProvenanceBadge kind="actual" />
         </div>
-        <div className="overflow-x-auto">
+        <div className="sm:hidden divide-y divide-[#232936]">
+          {performanceLogs.map((l) => (
+            <div key={l.id} className="p-4 space-y-2.5 text-xs tabular-nums">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <CreatorAvatar name={l.display_name} photoUrl={l.photo_url} size="sm" />
+                  <span className="font-semibold text-white truncate">{l.display_name}</span>
+                </div>
+                <span
+                  className={`px-2 py-0.5 rounded-md font-semibold shrink-0 text-[11px] ${
+                    l.prediction_error_pct >= 0
+                      ? 'bg-green-500/12 text-green-400'
+                      : 'bg-rose-500/12 text-rose-300'
+                  }`}
+                >
+                  {l.prediction_error_pct >= 0 ? '+' : ''}
+                  {l.prediction_error_pct}%
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-[11px]">
+                <div>
+                  <div className="text-[#6b7280] text-[10px]">Hist. Avg</div>
+                  <div className="text-[#9ca3af]">{l.historical_avg_views.toLocaleString()}</div>
+                </div>
+                <div>
+                  <div className="text-[#6b7280] text-[10px]">ML Pred.</div>
+                  <div className="text-[#d1d5db]">{l.predicted_central.toLocaleString()}</div>
+                </div>
+                <div>
+                  <div className="text-[#6b7280] text-[10px]">Actual</div>
+                  <div className="text-green-400 font-semibold">{l.actual_views.toLocaleString()}</div>
+                </div>
+              </div>
+              <div className="text-[11px] text-[#9ca3af]">
+                {formatINR(l.actual_spend_inr)} • {l.actual_conversions} conv
+              </div>
+              {l.notes && <p className="text-[11px] text-[#9ca3af] leading-relaxed">{l.notes}</p>}
+            </div>
+          ))}
+          {performanceLogs.length === 0 && (
+            <div className="py-8 text-center text-xs text-[#6b7280]">No performance logs recorded yet.</div>
+          )}
+        </div>
+        <div className="hidden sm:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-[#232936] text-[10px] uppercase text-[#9ca3af] bg-[#0f131a]">

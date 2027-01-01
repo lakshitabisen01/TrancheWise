@@ -29,7 +29,33 @@ export const CampaignHistorySection: React.FC<CampaignHistorySectionProps> = ({
         <div className="px-5 py-3.5 border-b border-[#232936] text-sm font-semibold text-white">
           All Campaigns ({campaigns.length})
         </div>
-        <div className="overflow-x-auto">
+        <div className="sm:hidden divide-y divide-[#232936]">
+          {campaigns.map((c) => (
+            <div key={c.id} className="p-4 space-y-2.5 text-xs tabular-nums">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-semibold text-white truncate">{c.name}</div>
+                  <div className="text-[11px] text-[#9ca3af] truncate">{c.brand}</div>
+                </div>
+                <button
+                  onClick={() => onSelectCampaign(c.id)}
+                  className="px-3 py-1.5 rounded-lg btn-secondary text-xs shrink-0"
+                >
+                  Inspect
+                </button>
+              </div>
+              <div className="text-[11px] text-[#d1d5db]">
+                {c.category} • {c.target_audience}
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-[#9ca3af]">
+                <span className="font-semibold text-green-400">{formatINR(c.total_budget)}</span>
+                <span>{c.initial_tranche_pct}% / {c.reserved_tranche_pct}%</span>
+                <span>{new Date(c.created_at).toLocaleDateString()}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="hidden sm:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-[#232936] text-[10px] uppercase text-[#9ca3af] bg-[#0f131a]">
