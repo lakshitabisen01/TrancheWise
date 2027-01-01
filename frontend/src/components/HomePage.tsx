@@ -365,7 +365,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCou
 
       {/* Footer */}
       <footer className="border-t border-[#232936] py-6">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6b7280]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#9ca3af]">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-green-500" />
             <span>TrancheWise • AI-Powered Influencer Investment Platform</span>
