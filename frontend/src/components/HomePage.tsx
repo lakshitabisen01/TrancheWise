@@ -309,7 +309,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCou
                       Two-Stage Capital Protection
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
+                  <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] whitespace-nowrap shrink-0">
                     Zero Blind Spend
                   </span>
                 </div>

@@ -51,7 +51,7 @@ def run_trend_scout(campaign: Dict[str, Any], creators: List[Dict[str, Any]]) ->
         """
         SELECT category,
                AVG(trend_alignment) AS avg_align,
-               AVG(roas) AS avg_roas,
+               AVG(CASE WHEN roas > 0 THEN roas END) AS avg_roas,
                COUNT(*) AS post_count
         FROM historical_posts
         GROUP BY category
@@ -60,23 +60,43 @@ def run_trend_scout(campaign: Dict[str, Any], creators: List[Dict[str, Any]]) ->
     conn.close()
     cat_perf = {r["category"]: dict(r) for r in cat_stats}
 
-    skincare_roas = cat_perf.get("Skincare & Beauty", {}).get("avg_roas", 3.2)
-    college_roas = cat_perf.get("College & Youth Lifestyle", {}).get("avg_roas", 2.9)
+    skincare_roas = cat_perf.get("Skincare & Beauty", {}).get("avg_roas")
+    college_roas = cat_perf.get("College & Youth Lifestyle", {}).get("avg_roas")
 
     emerging_topics = []
     if any(k in text for k in ["sunscreen", "spf", "skincare", "uv", "beauty"]):
+        skincare_mom = f"+{int(round(skincare_roas * 38))}%" if skincare_roas else "High Fit"
+        skincare_ins = (
+            f"Skincare & Beauty posts average {skincare_roas:.2f}x historical ROAS with strong student reel retention."
+            if skincare_roas
+            else "High-intent category for student creator demos (verified ROAS data not yet recorded)."
+        )
+        college_mom = f"+{int(round(college_roas * 31))}%" if college_roas else "Growing"
+        college_ins = (
+            f"College & Youth Lifestyle creators average {college_roas:.2f}x ROAS on authentic campus routines."
+            if college_roas
+            else "Campus routine formats align well with 18–24 audiences (verified ROAS data not yet recorded)."
+        )
         emerging_topics = [
-            {"topic": "Zero-White-Cast Invisible SPF 50+", "momentum": f"+{int(round(skincare_roas * 38))}%", "relevance": 0.96, "insight": f"Skincare & Beauty posts average {skincare_roas:.2f}x historical ROAS with strong student reel retention."},
-            {"topic": "Campus Morning 2-Step Skincare", "momentum": f"+{int(round(college_roas * 31))}%", "relevance": 0.89, "insight": f"College & Youth Lifestyle creators average {college_roas:.2f}x ROAS on authentic campus routines."},
-            {"topic": "UV Index & Humidity Sweat-Proof Tests", "momentum": "+78%", "relevance": 0.84, "insight": "Outdoor proof-of-performance demos drive high click-through intent."},
-            {"topic": "Dermatologist Ingredient Breakdown", "momentum": "+63%", "relevance": 0.81, "insight": "Credibility-first creators build trust and lower refund/skepticism risk."},
+            {"topic": "Zero-White-Cast Invisible SPF 50+", "momentum": skincare_mom, "relevance": 0.96, "insight": skincare_ins},
+            {"topic": "Campus Morning 2-Step Skincare", "momentum": college_mom, "relevance": 0.89, "insight": college_ins},
+            {"topic": "UV Index & Humidity Sweat-Proof Tests", "momentum": "High Intent", "relevance": 0.84, "insight": "Outdoor proof-of-performance demos drive strong viewer retention."},
+            {"topic": "Dermatologist Ingredient Breakdown", "momentum": "Trust Builder", "relevance": 0.81, "insight": "Credibility-first creators build trust and lower brand-safety risk."},
         ]
     else:
-        cat_roas = cat_perf.get(campaign["category"], {}).get("avg_roas", 2.5)
+        cat_entry = cat_perf.get(campaign["category"], {})
+        cat_roas = cat_entry.get("avg_roas")
+        cat_posts = cat_entry.get("post_count", 0)
+        cat_mom = f"+{int(round(cat_roas * 32))}%" if cat_roas else "High Fit"
+        cat_ins = (
+            f"Category posts average {cat_roas:.2f}x ROAS across {cat_posts} historical posts."
+            if cat_roas
+            else f"Tracked across {cat_posts} recent posts (verified ROAS data not yet recorded)."
+        )
         emerging_topics = [
-            {"topic": f"Authentic {campaign['category']} Day-in-Life", "momentum": f"+{int(round(cat_roas * 32))}%", "relevance": 0.87, "insight": f"Category posts average {cat_roas:.2f}x ROAS across {cat_perf.get(campaign['category'], {}).get('post_count', 36)} historical posts."},
-            {"topic": f"{campaign['target_audience']} Value Comparisons", "momentum": "+71%", "relevance": 0.82, "insight": "Side-by-side utility breakdowns increase purchase intent."},
-            {"topic": "Regional Micro-Community Challenges", "momentum": "+59%", "relevance": 0.76, "insight": "Localized hooks outperform generic national creative."},
+            {"topic": f"Authentic {campaign['category']} Day-in-Life", "momentum": cat_mom, "relevance": 0.87, "insight": cat_ins},
+            {"topic": f"{campaign['target_audience']} Value Comparisons", "momentum": "High Intent", "relevance": 0.82, "insight": "Side-by-side utility breakdowns increase purchase intent."},
+            {"topic": "Regional Micro-Community Challenges", "momentum": "Growing", "relevance": 0.76, "insight": "Localized hooks outperform generic national creative."},
         ]
 
     creator_trends: Dict[str, Dict[str, Any]] = {}

@@ -52,12 +52,14 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
   const predictedLowViews = testingCreators.reduce((sum, r) => sum + r.pred_low, 0);
   const predictedHighViews = testingCreators.reduce((sum, r) => sum + r.pred_high, 0);
 
-  const chartData = testingCreators.map((r) => ({
-    name: r.creator_id,
-    Low: r.pred_low,
-    Central: r.pred_central,
-    High: r.pred_high,
-  }));
+  const chartData = testingCreators
+    .filter((r) => r.pred_central > 0 || r.pred_high > 0)
+    .map((r) => ({
+      name: r.display_name.length > 14 ? `${r.display_name.slice(0, 13)}…` : r.display_name,
+      Low: r.pred_low,
+      Central: r.pred_central,
+      High: r.pred_high,
+    }));
 
   return (
     <div className="space-y-6">
@@ -125,7 +127,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               style={{ width: `${campaign.initial_tranche_pct}%` }}
             />
           </div>
-          <div className="mt-2 flex items-center justify-between text-[11px] text-[#475569] tabular-nums">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-[#475569] tabular-nums">
             <span>Committed: {formatINR(testingCommitted)}</span>
             <span>Reserved: {formatINR(reservedBudget)}</span>
           </div>

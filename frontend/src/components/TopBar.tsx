@@ -67,7 +67,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           <select
             value={selectedCampaignId ?? ''}
             onChange={(e) => onSelectCampaign(Number(e.target.value))}
-            className="input-dark rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-medium w-full sm:w-auto sm:max-w-[240px] min-w-0 truncate"
+            className="input-dark rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-medium w-full min-w-[140px] sm:w-[210px] lg:w-[230px] shrink-0 truncate"
           >
             {campaigns.map((c) => (
               <option key={c.id} value={c.id}>
@@ -78,7 +78,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
 
         {dashboard && (
-          <div className="hidden xl:flex items-center gap-1.5 pl-3 border-l border-[#E2E8F0] shrink-0">
+          <div className="hidden 2xl:flex items-center gap-1.5 pl-3 border-l border-[#E2E8F0] shrink-0">
             {steps.map((st, idx) => (
               <React.Fragment key={st.label}>
                 <button

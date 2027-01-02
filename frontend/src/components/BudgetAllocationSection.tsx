@@ -57,7 +57,7 @@ export const BudgetAllocationSection: React.FC<BudgetAllocationSectionProps> = (
   const creatorAllocData = recommendations
     .filter((r) => r.initial_allocation_inr > 0 || r.reserved_allocation_inr > 0)
     .map((r) => ({
-      name: r.creator_id,
+      name: r.display_name.length > 14 ? `${r.display_name.slice(0, 13)}…` : r.display_name,
       Testing: r.initial_allocation_inr,
       Reserved: r.reserved_allocation_inr,
     }));
@@ -135,7 +135,7 @@ export const BudgetAllocationSection: React.FC<BudgetAllocationSectionProps> = (
               <span>65% Aggressive</span>
             </div>
             <div className="mt-2.5 p-2.5 rounded-xl bg-[#4F46E5]/10 border border-[#4F46E5]/25 text-[11px] text-[#4338CA]">
-              Preview: At <strong>{testingPct}%</strong>, Tranche 1 can fund <strong>{previewFundedCount}</strong> vetted creators.
+              Preview: At <strong>{testingPct}%</strong>, Tranche 1 can fund <strong>{previewFundedCount}</strong> vetted {previewFundedCount === 1 ? 'creator' : 'creators'}.
             </div>
           </div>
 
