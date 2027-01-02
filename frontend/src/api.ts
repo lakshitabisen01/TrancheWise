@@ -50,7 +50,8 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const token = getSessionToken();
   const authHeader: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
   const method = (options?.method || 'GET').toUpperCase();
-  const maxAttempts = method === 'GET' ? 4 : 2;
+  const isIdempotent = method === 'GET' || method === 'HEAD';
+  const maxAttempts = isIdempotent ? 4 : 1;
   const backoffMs = [1200, 2500, 4000];
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
