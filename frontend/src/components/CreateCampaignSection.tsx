@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Sparkles, Rocket, Loader2, CheckCircle2, Layers } from 'lucide-react';
 import { api, formatINR } from '../api';
 
@@ -92,8 +92,8 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold text-white">Create Campaign</h1>
-        <p className="text-sm text-[#9ca3af] mt-1">
+        <h1 className="font-display text-2xl font-semibold text-[#172B4D]">Create Campaign</h1>
+        <p className="text-sm text-[#4A5B78] mt-1">
           Extract details from a plain-English brief or fill out the structured fields below.
         </p>
       </div>
@@ -101,12 +101,12 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
       {/* Natural Language Extractor */}
       <div className="surface-card rounded-2xl p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <Sparkles className="w-4 h-4 text-green-400" />
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#172B4D]">
+            <Sparkles className="w-4 h-4 text-[#159A8C]" />
             <span>Natural-Language Brief</span>
           </div>
           {parsedBadge && (
-            <span className="inline-flex items-center gap-1 text-xs text-green-400 bg-green-500/10 px-2.5 py-0.5 rounded-full border border-green-500/25">
+            <span className="inline-flex items-center gap-1 text-xs text-[#159A8C] bg-[#159A8C]/10 px-2.5 py-0.5 rounded-full border border-[#159A8C]/30">
               <CheckCircle2 className="w-3.5 h-3.5" /> Extracted into form
             </span>
           )}
@@ -121,7 +121,7 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
                 setNlPrompt(b);
                 handleParse(b);
               }}
-              className="text-[11px] px-2.5 py-1 rounded-lg bg-[#0c0f14] hover:border-green-500/40 border border-[#232936] text-[#9ca3af] hover:text-white transition text-left"
+              className="text-[11px] px-2.5 py-1 rounded-lg bg-[#F7F5F0] hover:border-[#159A8C]/40 border border-[#E2DDD2] text-[#4A5B78] hover:text-[#172B4D] transition text-left"
             >
               Preset {i + 1}: {b.slice(0, 46)}...
             </button>
@@ -139,7 +139,7 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
           className="w-full input-dark rounded-xl p-3 text-sm placeholder-[#6b7280]"
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs text-[#6b7280]">
+          <span className="text-xs text-[#76859E]">
             Extracts budget, audience, category, location, duration & platforms.
           </span>
           <button
@@ -148,7 +148,7 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
             disabled={parsing}
             className="px-4 py-2 rounded-xl text-xs btn-secondary inline-flex items-center gap-2"
           >
-            {parsing ? <Loader2 className="w-3.5 h-3.5 animate-spin text-green-400" /> : <Sparkles className="w-3.5 h-3.5 text-green-400" />}
+            {parsing ? <Loader2 className="w-3.5 h-3.5 animate-spin text-[#159A8C]" /> : <Sparkles className="w-3.5 h-3.5 text-[#159A8C]" />}
             Extract Details
           </button>
         </div>
@@ -159,7 +159,7 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
         <form onSubmit={handleSubmit} className="lg:col-span-8 surface-card rounded-2xl p-6 space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#9ca3af] mb-1.5">Campaign Name</label>
+              <label className="block text-xs font-medium text-[#4A5B78] mb-1.5">Campaign Name</label>
               <input
                 required
                 value={form.name}
@@ -168,7 +168,7 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9ca3af] mb-1.5">Product / Brand</label>
+              <label className="block text-xs font-medium text-[#4A5B78] mb-1.5">Product / Brand</label>
               <input
                 required
                 value={form.brand}
@@ -177,7 +177,7 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9ca3af] mb-1.5">Campaign Objective</label>
+              <label className="block text-xs font-medium text-[#4A5B78] mb-1.5">Campaign Objective</label>
               <select
                 value={form.objective}
                 onChange={(e) => setForm({ ...form, objective: e.target.value })}
@@ -189,7 +189,7 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9ca3af] mb-1.5">Campaign Category</label>
+              <label className="block text-xs font-medium text-[#4A5B78] mb-1.5">Campaign Category</label>
               <select
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
@@ -202,7 +202,7 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9ca3af] mb-1.5">Target Audience</label>
+              <label className="block text-xs font-medium text-[#4A5B78] mb-1.5">Target Audience</label>
               <input
                 required
                 value={form.target_audience}
@@ -211,7 +211,7 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9ca3af] mb-1.5">Target Location</label>
+              <label className="block text-xs font-medium text-[#4A5B78] mb-1.5">Target Location</label>
               <input
                 required
                 value={form.target_location}
@@ -220,7 +220,7 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9ca3af] mb-1.5">Total Budget (INR)</label>
+              <label className="block text-xs font-medium text-[#4A5B78] mb-1.5">Total Budget (INR)</label>
               <input
                 type="number"
                 min={50000}
@@ -232,7 +232,7 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9ca3af] mb-1.5">Duration (Days)</label>
+              <label className="block text-xs font-medium text-[#4A5B78] mb-1.5">Duration (Days)</label>
               <input
                 type="number"
                 min={7}
@@ -245,9 +245,9 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-[#232936]">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-[#E2DDD2]">
             <div>
-              <label className="block text-xs font-medium text-[#9ca3af] mb-2">Platform Preferences</label>
+              <label className="block text-xs font-medium text-[#4A5B78] mb-2">Platform Preferences</label>
               <div className="flex gap-2">
                 {['Instagram', 'YouTube'].map((p) => {
                   const active = form.platforms.includes(p);
@@ -258,8 +258,8 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
                       onClick={() => togglePlatform(p)}
                       className={`px-4 py-2 rounded-xl text-xs font-medium border transition ${
                         active
-                          ? 'bg-green-500/15 border-green-500/40 text-green-400'
-                          : 'bg-[#0c0f14] border-[#232936] text-[#9ca3af]'
+                          ? 'bg-[#159A8C]/12 border-[#159A8C]/40 text-[#159A8C]'
+                          : 'bg-[#F7F5F0] border-[#E2DDD2] text-[#4A5B78]'
                       }`}
                     >
                       {p}
@@ -270,8 +270,8 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#9ca3af] mb-2">
-                Initial Testing Tranche: <span className="text-green-400 font-semibold">{form.initial_tranche_pct}%</span>
+              <label className="block text-xs font-medium text-[#4A5B78] mb-2">
+                Initial Testing Tranche: <span className="text-[#159A8C] font-semibold">{form.initial_tranche_pct}%</span>
               </label>
               <input
                 type="range"
@@ -280,13 +280,13 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
                 step={5}
                 value={form.initial_tranche_pct}
                 onChange={(e) => setForm({ ...form, initial_tranche_pct: Number(e.target.value) })}
-                className="w-full accent-green-500"
+                className="w-full accent-[#159A8C]"
               />
             </div>
           </div>
 
           {error && (
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+            <div className="p-3 rounded-xl bg-[#F08A72]/12 border border-[#F08A72]/45 text-xs text-[#B5472E]">
               {error}
             </div>
           )}
@@ -305,35 +305,35 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
 
         <div className="lg:col-span-4 surface-card rounded-2xl p-6 flex flex-col justify-between space-y-5">
           <div className="space-y-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Layers className="w-4 h-4 text-green-400" />
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#172B4D]">
+              <Layers className="w-4 h-4 text-[#159A8C]" />
               <span>Capital Structure Preview</span>
             </div>
-            <div className="p-4 rounded-xl bg-[#0c0f14] border border-[#232936]">
-              <div className="text-[11px] text-[#9ca3af] uppercase tracking-wider">Total Capital</div>
-              <div className="text-2xl font-display font-bold text-white tabular-nums mt-1">
+            <div className="p-4 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2]">
+              <div className="text-[11px] text-[#4A5B78] uppercase tracking-wider">Total Capital</div>
+              <div className="text-2xl font-display font-bold text-[#172B4D] tabular-nums mt-1">
                 {formatINR(form.total_budget)}
               </div>
             </div>
             <div className="space-y-2.5 text-xs">
-              <div className="p-3.5 rounded-xl bg-green-500/10 border border-green-500/25 flex items-center justify-between">
+              <div className="p-3.5 rounded-xl bg-[#159A8C]/10 border border-[#159A8C]/30 flex items-center justify-between">
                 <div>
-                  <div className="font-semibold text-green-400">Tranche 1: Initial Testing</div>
-                  <div className="text-[11px] text-[#9ca3af]">{form.initial_tranche_pct}% deployed upfront</div>
+                  <div className="font-semibold text-[#159A8C]">Tranche 1: Initial Testing</div>
+                  <div className="text-[11px] text-[#4A5B78]">{form.initial_tranche_pct}% deployed upfront</div>
                 </div>
-                <div className="text-sm font-bold text-white tabular-nums">{formatINR(initAmt)}</div>
+                <div className="text-sm font-bold text-[#172B4D] tabular-nums">{formatINR(initAmt)}</div>
               </div>
-              <div className="p-3.5 rounded-xl bg-[#0c0f14] border border-[#232936] flex items-center justify-between">
+              <div className="p-3.5 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] flex items-center justify-between">
                 <div>
-                  <div className="font-semibold text-[#f3f4f6]">Tranche 2: Reserved Pool</div>
-                  <div className="text-[11px] text-[#9ca3af]">{100 - form.initial_tranche_pct}% gated by results</div>
+                  <div className="font-semibold text-[#172B4D]">Tranche 2: Reserved Pool</div>
+                  <div className="text-[11px] text-[#4A5B78]">{100 - form.initial_tranche_pct}% gated by results</div>
                 </div>
-                <div className="text-sm font-bold text-white tabular-nums">{formatINR(resAmt)}</div>
+                <div className="text-sm font-bold text-[#172B4D] tabular-nums">{formatINR(resAmt)}</div>
               </div>
             </div>
           </div>
 
-          <div className="text-[11px] text-[#9ca3af] leading-relaxed border-t border-[#232936] pt-4">
+          <div className="text-[11px] text-[#4A5B78] leading-relaxed border-t border-[#E2DDD2] pt-4">
             {100 - form.initial_tranche_pct}% of capital stays in reserve until creators prove traction in Tranche 1.
           </div>
         </div>

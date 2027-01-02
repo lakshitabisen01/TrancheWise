@@ -12,7 +12,7 @@ export const CreatorAvatar: React.FC<CreatorAvatarProps> = ({
   name,
   photoUrl,
   size = 'md',
-  ringClass = 'ring-[#232936]',
+  ringClass = 'ring-[#E2DDD2]',
 }) => {
   const [failed, setFailed] = useState(false);
 
@@ -35,7 +35,7 @@ export const CreatorAvatar: React.FC<CreatorAvatarProps> = ({
   if (!resolvedUrl || failed) {
     return (
       <div
-        className={`${dims} rounded-full shrink-0 flex items-center justify-center font-semibold text-green-300 bg-green-500/15 ring-1 ${ringClass}`}
+        className={`${dims} rounded-full shrink-0 flex items-center justify-center font-semibold text-[#159A8C] bg-[#159A8C]/12 ring-1 ${ringClass}`}
       >
         {initials || 'CR'}
       </div>
@@ -48,7 +48,7 @@ export const CreatorAvatar: React.FC<CreatorAvatarProps> = ({
       alt={name}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className={`${dims} rounded-full object-cover shrink-0 ring-1 ${ringClass} bg-[#0c0f14]`}
+      className={`${dims} rounded-full object-cover shrink-0 ring-1 ${ringClass} bg-[#F7F5F0]`}
       loading="lazy"
     />
   );

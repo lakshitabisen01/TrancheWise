@@ -29,8 +29,8 @@ const PerformanceReallocation3D = lazy(() =>
 );
 
 const ThreeFallback = (
-  <div className="w-full h-full flex items-center justify-center text-xs text-[#9ca3af] gap-2">
-    <Loader2 className="w-4 h-4 animate-spin text-green-400" />
+  <div className="w-full h-full flex items-center justify-center text-xs text-[#4A5B78] gap-2 bg-[#172B4D] text-[#F7F5F0]">
+    <Loader2 className="w-4 h-4 animate-spin text-[#159A8C]" />
     <span>Loading 3D view...</span>
   </div>
 );
@@ -215,7 +215,7 @@ export function App() {
   ) : null;
 
   return (
-    <div className="h-screen w-screen overflow-hidden flex bg-[#0c0f14] text-[#f3f4f6]">
+    <div className="h-screen w-screen overflow-hidden flex bg-[#F7F5F0] text-[#172B4D]">
       {/* Desktop Sidebar */}
       <div className="hidden lg:flex">
         <Sidebar
@@ -246,7 +246,7 @@ export function App() {
             />
           </div>
           <div
-            className="flex-1 bg-black/60 backdrop-blur-sm"
+            className="flex-1 bg-[#172B4D]/40 backdrop-blur-sm"
             onClick={() => setMobileNavOpen(false)}
           />
         </div>
@@ -277,15 +277,15 @@ export function App() {
         <div className="flex-1 flex overflow-hidden">
           <main className="flex-1 overflow-y-auto p-4 lg:p-6">
             {loading && !dashboard ? (
-              <div className="h-full flex flex-col items-center justify-center gap-3 text-[#9ca3af]">
-                <Loader2 className="w-7 h-7 animate-spin text-green-400" />
-                <p className="text-sm">Loading TrancheWise intelligence & ML models...</p>
+              <div className="h-full flex flex-col items-center justify-center gap-3 text-[#4A5B78]">
+                <Loader2 className="w-7 h-7 animate-spin text-[#159A8C]" />
+                <p className="text-sm">Loading your TrancheWise workspace...</p>
               </div>
             ) : error && !dashboard ? (
               <div className="h-full flex flex-col items-center justify-center gap-4 text-center max-w-md mx-auto">
-                <AlertTriangle className="w-10 h-10 text-amber-400" />
-                <div className="text-base font-semibold text-white">Backend Connection Error</div>
-                <p className="text-xs text-[#9ca3af]">{error}</p>
+                <AlertTriangle className="w-10 h-10 text-[#F08A72]" />
+                <div className="text-base font-semibold text-[#172B4D]">Unable to Reach Backend</div>
+                <p className="text-xs text-[#4A5B78]">{error}</p>
                 <button
                   onClick={() => loadAll()}
                   className="px-4 py-2 rounded-xl btn-primary text-xs inline-flex items-center gap-2"
@@ -296,18 +296,18 @@ export function App() {
             ) : (
               <div className="max-w-7xl mx-auto">
                 {samplePromptOpen && (
-                  <div className="mb-6 surface-card rounded-2xl p-4 border-green-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="mb-6 surface-card rounded-2xl p-4 border-[#E7B85B]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-1">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                        <Database className="w-4 h-4 text-green-400" />
+                      <div className="flex items-center gap-2 text-xs font-semibold text-[#172B4D]">
+                        <Database className="w-4 h-4 text-[#159A8C]" />
                         <span>Sample data (off by default)</span>
                       </div>
-                      <p className="text-[11px] text-[#9ca3af]">
+                      <p className="text-[11px] text-[#4A5B78]">
                         {includeSample
                           ? 'Sample data is currently shown. Clearing removes only sample data and keeps your real imported/manual creators.'
-                          : 'Load the demo Sunscreen campaign and sample creators for exploration.'}
+                          : 'Load the sample Sunscreen campaign and creators to explore the workflow.'}
                       </p>
-                      {sampleError && <p className="text-[11px] text-rose-300">{sampleError}</p>}
+                      {sampleError && <p className="text-[11px] text-[#B5472E]">{sampleError}</p>}
                     </div>
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
                       <button
@@ -338,9 +338,9 @@ export function App() {
 
                 {!dashboard && activeSection !== 'create' && (
                   <div className="surface-card rounded-2xl p-8 text-center max-w-lg mx-auto my-10 space-y-4">
-                    <h2 className="font-display text-xl font-semibold text-white">No active campaigns yet</h2>
-                    <p className="text-xs text-[#9ca3af] leading-relaxed">
-                      Create your first real campaign to start finding YouTube creators, adding Instagram creators manually, and planning tranche budgets.
+                    <h2 className="font-display text-xl font-semibold text-[#172B4D]">No active campaigns yet</h2>
+                    <p className="text-xs text-[#4A5B78] leading-relaxed">
+                      Create your first campaign to discover YouTube creators, add Instagram creators, and plan your testing & reserved budget tranches.
                     </p>
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
                       <button
@@ -348,13 +348,13 @@ export function App() {
                         className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs btn-primary inline-flex items-center justify-center gap-2"
                       >
                         <PlusCircle className="w-4 h-4" />
-                        <span>Create campaign</span>
+                        <span>Create Campaign</span>
                       </button>
                       <button
                         onClick={() => setSamplePromptOpen(true)}
                         className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs btn-secondary inline-flex items-center justify-center gap-2"
                       >
-                        <Database className="w-4 h-4 text-green-400" />
+                        <Database className="w-4 h-4 text-[#159A8C]" />
                         <span>Sample data</span>
                       </button>
                     </div>

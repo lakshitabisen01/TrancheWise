@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Info, Filter, AlertTriangle, Search, GitCompare, CheckCircle2, X, TrendingUp, Loader2, Video, UserPlus } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, Tooltip } from 'recharts';
 import type { CreatorRecommendation, YouTubeChannelResult } from '../types';
@@ -241,15 +241,15 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
     .filter(Boolean) as CreatorRecommendation[];
 
   const riskBadge = (level: string) => {
-    if (level === 'low') return 'bg-green-500/10 text-green-400 border-green-500/25';
-    if (level === 'medium') return 'bg-amber-500/10 text-amber-300 border-amber-500/25';
-    return 'bg-rose-500/10 text-rose-300 border-rose-500/25';
+    if (level === 'low') return 'bg-[#159A8C]/10 text-[#159A8C] border-[#159A8C]/30';
+    if (level === 'medium') return 'bg-[#E7B85B]/15 text-[#8A6112] border-[#E7B85B]/45';
+    return 'bg-[#F08A72]/12 text-[#B5472E] border-[#F08A72]/40';
   };
 
   const tierBadge = (tier: string) => {
-    if (tier === 'testing') return 'bg-green-500/12 text-green-400 border-green-500/30';
-    if (tier === 'reserved') return 'bg-slate-800 text-slate-200 border-[#333c4f]';
-    return 'bg-rose-500/10 text-rose-300 border-rose-500/25';
+    if (tier === 'testing') return 'bg-[#159A8C]/12 text-[#0F766B] border-[#159A8C]/35';
+    if (tier === 'reserved') return 'bg-[#172B4D]/8 text-[#172B4D] border-[#172B4D]/20';
+    return 'bg-[#F08A72]/12 text-[#B5472E] border-[#F08A72]/40';
   };
 
   const hasEnoughData = (r: CreatorRecommendation) =>
@@ -266,15 +266,15 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-white">Creator Intelligence</h1>
-          <p className="text-sm text-[#9ca3af] mt-0.5">
+          <h1 className="font-display text-2xl font-semibold text-[#172B4D]">Creator Intelligence</h1>
+          <p className="text-sm text-[#4A5B78] mt-0.5">
             Compare ML forecasts, inspect historical performance, and adjust creator tiers.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-[#6b7280] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#76859E] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -283,7 +283,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
             />
           </div>
 
-          <Filter className="w-4 h-4 text-[#6b7280] ml-1" />
+          <Filter className="w-4 h-4 text-[#76859E] ml-1" />
           <select
             value={tierFilter}
             onChange={(e) => setTierFilter(e.target.value as any)}
@@ -311,7 +311,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
             onClick={() => setYtOpen((v) => !v)}
             className="px-3 py-1.5 rounded-xl text-xs btn-secondary inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Video className="w-3.5 h-3.5 text-green-400" />
+            <Video className="w-3.5 h-3.5 text-[#159A8C]" />
             <span>{ytOpen ? 'Hide YouTube Search' : 'Find YouTube Creators'}</span>
           </button>
 
@@ -320,7 +320,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
             onClick={() => setManualOpen((v) => !v)}
             className="px-3 py-1.5 rounded-xl text-xs btn-secondary inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <UserPlus className="w-3.5 h-3.5 text-green-400" />
+            <UserPlus className="w-3.5 h-3.5 text-[#159A8C]" />
             <span>{manualOpen ? 'Hide Manual Form' : 'Add Instagram Creator'}</span>
           </button>
         </div>
@@ -328,13 +328,13 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
 
       {/* Simpler Find YouTube Creators Panel (no API wording; password box only on import) */}
       {ytOpen && (
-        <div className="surface-card rounded-2xl p-5 space-y-4 border-green-500/25">
+        <div className="surface-card rounded-2xl p-5 space-y-4 border-[#159A8C]/30">
           <div>
-            <div className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Video className="w-4 h-4 text-green-400" />
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#172B4D]">
+              <Video className="w-4 h-4 text-[#159A8C]" />
               <span>Find YouTube Creators</span>
             </div>
-            <p className="text-xs text-[#9ca3af] mt-0.5">
+            <p className="text-xs text-[#4A5B78] mt-0.5">
               Search live YouTube channels and review real subscriber counts and recent video view estimates.
             </p>
           </div>
@@ -358,14 +358,14 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
           </form>
 
           {ytError && (
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+            <div className="p-3 rounded-xl bg-[#F08A72]/12 border border-[#F08A72]/45 text-xs text-[#B5472E]">
               {ytError}
             </div>
           )}
 
           {ytImportMsg && (
-            <div className="p-3 rounded-xl bg-green-500/10 border border-green-500/30 text-xs text-green-300 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-green-400" />
+            <div className="p-3 rounded-xl bg-[#159A8C]/10 border border-[#159A8C]/35 text-xs text-[#0F766B] flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#159A8C]" />
               <span>{ytImportMsg}</span>
             </div>
           )}
@@ -375,7 +375,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
               {ytResults.map((ch) => (
                 <div
                   key={ch.channel_id}
-                  className="p-4 rounded-xl bg-[#0c0f14] border border-[#232936] space-y-3"
+                  className="p-4 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
@@ -384,14 +384,14 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                           src={youtubeThumbnailUrl(ch.thumbnail_url)}
                           alt={ch.title}
                           referrerPolicy="no-referrer"
-                          className="w-10 h-10 rounded-full object-cover border border-[#232936] shrink-0 bg-[#181d28]"
+                          className="w-10 h-10 rounded-full object-cover border border-[#E2DDD2] shrink-0 bg-[#EFECE4]"
                         />
                       ) : (
-                        <div className="w-10 h-10 rounded-full bg-[#181d28] border border-[#232936] shrink-0" />
+                        <div className="w-10 h-10 rounded-full bg-[#EFECE4] border border-[#E2DDD2] shrink-0" />
                       )}
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-white truncate">{ch.title}</div>
-                        <div className="text-[11px] text-[#9ca3af] truncate">
+                        <div className="text-xs font-semibold text-[#172B4D] truncate">{ch.title}</div>
+                        <div className="text-[11px] text-[#4A5B78] truncate">
                           {ch.handle || ch.channel_id} {ch.country ? `• ${ch.country}` : ''}
                         </div>
                       </div>
@@ -400,36 +400,36 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] tabular-nums">
                     <div>
-                      <div className="text-[#6b7280] text-[10px]">Subscribers</div>
-                      <div className="text-white font-medium">
+                      <div className="text-[#76859E] text-[10px]">Subscribers</div>
+                      <div className="text-[#172B4D] font-medium">
                         {ch.subscribers !== null ? formatCompact(ch.subscribers) : 'Not available'}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[#6b7280] text-[10px]">Est. Avg Views</div>
-                      <div className="text-green-400 font-semibold">
+                      <div className="text-[#76859E] text-[10px]">Est. Avg Views</div>
+                      <div className="text-[#159A8C] font-semibold">
                         {ch.estimated_avg_views !== null ? formatCompact(ch.estimated_avg_views) : 'Not available'}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[#6b7280] text-[10px]">Est. Engagement</div>
-                      <div className="text-white font-medium">
+                      <div className="text-[#76859E] text-[10px]">Est. Engagement</div>
+                      <div className="text-[#172B4D] font-medium">
                         {ch.estimated_engagement_rate !== null ? `${ch.estimated_engagement_rate}%` : 'Not available'}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[#6b7280] text-[10px]">Total Channel Views</div>
-                      <div className="text-[#d1d5db]">
+                      <div className="text-[#76859E] text-[10px]">Total Channel Views</div>
+                      <div className="text-[#172B4D]">
                         {ch.total_views !== null ? formatCompact(ch.total_views) : 'Not available'}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[#6b7280] text-[10px]">CTR / Conversions</div>
-                      <div className="text-[#9ca3af]">Not available</div>
+                      <div className="text-[#76859E] text-[10px]">CTR / Conversions</div>
+                      <div className="text-[#4A5B78]">Not available</div>
                     </div>
                     <div>
-                      <div className="text-[#6b7280] text-[10px]">Price</div>
-                      <div className="text-[#9ca3af]">Not available</div>
+                      <div className="text-[#76859E] text-[10px]">Price</div>
+                      <div className="text-[#4A5B78]">Not available</div>
                     </div>
                   </div>
 
@@ -469,13 +469,13 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
 
       {/* Manual Instagram Creator Form */}
       {manualOpen && (
-        <form onSubmit={handleManualSubmit} className="surface-card rounded-2xl p-5 space-y-4 border-green-500/25">
+        <form onSubmit={handleManualSubmit} className="surface-card rounded-2xl p-5 space-y-4 border-[#159A8C]/30">
           <div>
-            <div className="flex items-center gap-2 text-sm font-semibold text-white">
-              <UserPlus className="w-4 h-4 text-green-400" />
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#172B4D]">
+              <UserPlus className="w-4 h-4 text-[#159A8C]" />
               <span>Add Instagram Creator (Entered manually)</span>
             </div>
-            <p className="text-xs text-[#9ca3af] mt-0.5">
+            <p className="text-xs text-[#4A5B78] mt-0.5">
               Enter only verified numbers you have for this Instagram creator. Missing price will show as &quot;Not available&quot;.
             </p>
           </div>
@@ -547,12 +547,12 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
           </div>
 
           {manualError && (
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+            <div className="p-3 rounded-xl bg-[#F08A72]/12 border border-[#F08A72]/45 text-xs text-[#B5472E]">
               {manualError}
             </div>
           )}
           {manualMsg && (
-            <div className="p-3 rounded-xl bg-green-500/10 border border-green-500/30 text-xs text-green-300">
+            <div className="p-3 rounded-xl bg-[#159A8C]/10 border border-[#159A8C]/35 text-xs text-[#0F766B]">
               {manualMsg}
             </div>
           )}
@@ -571,15 +571,15 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
 
       {/* Side-by-Side Comparison Strip */}
       {compared.length > 0 && (
-        <div className="surface-card rounded-2xl p-4 border-green-500/30">
+        <div className="surface-card rounded-2xl p-4 border-[#159A8C]/35">
           <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2 text-xs font-semibold text-green-400">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#159A8C]">
               <GitCompare className="w-4 h-4" />
               <span>Side-by-Side Comparison ({compared.length}/2 selected)</span>
             </div>
             <button
               onClick={() => setCompareIds([])}
-              className="text-xs text-[#9ca3af] hover:text-white flex items-center gap-1"
+              className="text-xs text-[#4A5B78] hover:text-[#172B4D] flex items-center gap-1"
             >
               <X className="w-3.5 h-3.5" /> Clear
             </button>
@@ -588,14 +588,14 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
             {compared.map((c) => {
               const ready = hasEnoughData(c);
               return (
-                <div key={c.creator_id} className="p-3.5 rounded-xl bg-[#0c0f14] border border-[#232936] flex items-center justify-between gap-3 text-xs">
+                <div key={c.creator_id} className="p-3.5 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] flex items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-3">
                     <CreatorAvatar name={c.display_name} photoUrl={c.photo_url} size="md" />
                     <div>
-                      <div className="font-semibold text-white">
-                        {c.display_name} <span className="text-[#6b7280] font-normal">({c.creator_id})</span>
+                      <div className="font-semibold text-[#172B4D]">
+                        {c.display_name} <span className="text-[#76859E] font-normal">({c.creator_id})</span>
                       </div>
-                      <div className="text-[11px] text-[#9ca3af] mt-0.5">
+                      <div className="text-[11px] text-[#4A5B78] mt-0.5">
                         {ready
                           ? `ML (Est., sample-trained): ${formatCompact(c.pred_low)}–${formatCompact(c.pred_central)}–${formatCompact(c.pred_high)} • Conf ${Math.round(c.model_confidence * 100)}%`
                           : 'ML Forecast: Not enough data'}
@@ -603,8 +603,8 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                     </div>
                   </div>
                   <div className="text-right tabular-nums">
-                    <div className="font-bold text-white">{ready ? `${c.decision_score}/100 (Est.)` : 'Not enough data'}</div>
-                    <div className="text-[11px] text-amber-300">
+                    <div className="font-bold text-[#172B4D]">{ready ? `${c.decision_score}/100 (Est.)` : 'Not enough data'}</div>
+                    <div className="text-[11px] text-[#8A6112]">
                       {c.simulated_cost_inr > 0 ? formatINR(c.simulated_cost_inr) : 'Price: Not available'}
                     </div>
                   </div>
@@ -617,8 +617,8 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
 
       {recommendations.length === 0 ? (
         <div className="surface-card rounded-2xl p-8 text-center space-y-4">
-          <h2 className="font-display text-lg font-semibold text-white">No creators added yet</h2>
-          <p className="text-xs text-[#9ca3af] max-w-md mx-auto leading-relaxed">
+          <h2 className="font-display text-lg font-semibold text-[#172B4D]">No creators added yet</h2>
+          <p className="text-xs text-[#4A5B78] max-w-md mx-auto leading-relaxed">
             Search live YouTube channels to import real creator stats, or add an Instagram creator manually.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -635,7 +635,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
               onClick={() => setManualOpen(true)}
               className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs btn-secondary inline-flex items-center justify-center gap-2"
             >
-              <UserPlus className="w-4 h-4 text-green-400" />
+              <UserPlus className="w-4 h-4 text-[#159A8C]" />
               <span>Add Instagram Creator</span>
             </button>
           </div>
@@ -644,7 +644,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         {/* Mobile Cards (360px) & Desktop Table */}
         <div className="xl:col-span-8 surface-card rounded-2xl overflow-hidden">
-          <div className="sm:hidden divide-y divide-[#232936]">
+          <div className="sm:hidden divide-y divide-[#E2DDD2]">
             {filtered.map((r) => {
               const isSel = selected?.creator_id === r.creator_id;
               const isCmp = compareIds.includes(r.creator_id);
@@ -655,7 +655,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                   key={r.creator_id}
                   onClick={() => setSelected(r)}
                   className={`p-4 space-y-3 cursor-pointer transition ${
-                    isSel ? 'bg-green-500/[0.08]' : 'hover:bg-[#181d28]'
+                    isSel ? 'bg-[#159A8C]/[0.08]' : 'hover:bg-[#EFECE4]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -663,14 +663,14 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                       <CreatorAvatar name={r.display_name} photoUrl={r.photo_url} size="sm" />
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-xs font-semibold text-white truncate">{r.display_name}</span>
+                          <span className="text-xs font-semibold text-[#172B4D] truncate">{r.display_name}</span>
                           {srcLabel && (
-                            <span className="px-1.5 py-0.5 rounded bg-[#181d28] border border-[#232936] text-[9px] text-[#9ca3af]">
+                            <span className="px-1.5 py-0.5 rounded bg-[#EFECE4] border border-[#E2DDD2] text-[9px] text-[#4A5B78]">
                               {srcLabel}
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-[#9ca3af] truncate">
+                        <div className="text-[11px] text-[#4A5B78] truncate">
                           {r.platform} • {ready ? `${Math.round(r.audience_relevance * 100)}% fit (Est.)` : 'Fit: Not enough data'}
                         </div>
                       </div>
@@ -680,8 +680,8 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                       title="Compare creator"
                       className={`px-2 py-1 rounded-lg border text-[10px] font-medium shrink-0 transition ${
                         isCmp
-                          ? 'bg-green-500 border-green-400 text-[#07120b]'
-                          : 'border-[#333c4f] text-[#9ca3af] hover:border-green-400'
+                          ? 'bg-[#159A8C] border-green-400 text-[#07120b]'
+                          : 'border-[#333c4f] text-[#4A5B78] hover:border-green-400'
                       }`}
                     >
                       {isCmp ? '✓ Cmp' : '+ Cmp'}
@@ -690,20 +690,20 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
 
                   <div className="grid grid-cols-3 gap-2 text-[11px] tabular-nums">
                     <div>
-                      <div className="text-[#6b7280] text-[10px]">Avg Views</div>
-                      <div className="text-[#f3f4f6] font-medium">
+                      <div className="text-[#76859E] text-[10px]">Avg Views</div>
+                      <div className="text-[#172B4D] font-medium">
                         {r.avg_views > 0 ? formatCompact(r.avg_views) : 'Not available'}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[#6b7280] text-[10px]">ML Est. (Sample)</div>
-                      <div className={ready ? 'text-green-400 font-semibold' : 'text-[#9ca3af]'}>
+                      <div className="text-[#76859E] text-[10px]">ML Est. (Sample)</div>
+                      <div className={ready ? 'text-[#159A8C] font-semibold' : 'text-[#4A5B78]'}>
                         {ready ? `${formatCompact(r.pred_central)} (Est.)` : 'Not enough data'}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[#6b7280] text-[10px]">Price</div>
-                      <div className="text-[#f3f4f6] font-medium">
+                      <div className="text-[#76859E] text-[10px]">Price</div>
+                      <div className="text-[#172B4D] font-medium">
                         {r.simulated_cost_inr > 0 ? formatINR(r.simulated_cost_inr) : 'Not available'}
                       </div>
                     </div>
@@ -718,7 +718,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                         {r.allocation_tier}
                       </span>
                     </div>
-                    <span className="text-xs font-semibold text-white tabular-nums">
+                    <span className="text-xs font-semibold text-[#172B4D] tabular-nums">
                       {ready ? `${r.decision_score}/100 (Est.)` : 'Not enough data'}
                     </span>
                   </div>
@@ -726,7 +726,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
               );
             })}
             {filtered.length === 0 && (
-              <div className="py-10 text-center text-xs text-[#9ca3af]">
+              <div className="py-10 text-center text-xs text-[#4A5B78]">
                 No creators match the selected filters.
               </div>
             )}
@@ -735,7 +735,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
           <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#232936] text-[10px] uppercase tracking-wider text-[#9ca3af] bg-[#0f131a]">
+                <tr className="border-b border-[#E2DDD2] text-[10px] uppercase tracking-wider text-[#4A5B78] bg-[#F7F5F0]">
                   <th className="py-3.5 px-3 w-10">Cmp</th>
                   <th className="py-3.5 px-3">Creator</th>
                   <th className="py-3.5 px-3">Avg Views</th>
@@ -745,7 +745,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                   <th className="py-3.5 px-4 text-right">Score / Tier</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#232936] text-xs">
+              <tbody className="divide-y divide-[#E2DDD2] text-xs">
                 {filtered.map((r) => {
                   const isSel = selected?.creator_id === r.creator_id;
                   const isCmp = compareIds.includes(r.creator_id);
@@ -756,7 +756,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                       key={r.creator_id}
                       onClick={() => setSelected(r)}
                       className={`cursor-pointer transition ${
-                        isSel ? 'bg-green-500/[0.08]' : 'hover:bg-[#181d28]'
+                        isSel ? 'bg-[#159A8C]/[0.08]' : 'hover:bg-[#EFECE4]'
                       }`}
                     >
                       <td className="py-3.5 px-3">
@@ -765,7 +765,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                           title="Compare creator"
                           className={`w-5 h-5 rounded border flex items-center justify-center transition ${
                             isCmp
-                              ? 'bg-green-500 border-green-400 text-[#07120b]'
+                              ? 'bg-[#159A8C] border-green-400 text-[#07120b]'
                               : 'border-[#333c4f] text-transparent hover:border-green-400'
                           }`}
                         >
@@ -777,44 +777,44 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                           <CreatorAvatar name={r.display_name} photoUrl={r.photo_url} size="sm" />
                           <div>
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="font-semibold text-white">{r.display_name}</span>
+                              <span className="font-semibold text-[#172B4D]">{r.display_name}</span>
                               {srcLabel && (
-                                <span className="px-1.5 py-0.5 rounded bg-[#181d28] border border-[#232936] text-[9px] text-[#9ca3af]">
+                                <span className="px-1.5 py-0.5 rounded bg-[#EFECE4] border border-[#E2DDD2] text-[9px] text-[#4A5B78]">
                                   {srcLabel}
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-[#9ca3af]">
+                            <div className="text-[11px] text-[#4A5B78]">
                               {r.platform} • {ready ? `${Math.round(r.audience_relevance * 100)}% fit (Est.)` : 'Fit: Not enough data'}
                             </div>
                           </div>
                         </div>
                       </td>
                       <td className="py-3.5 px-3 tabular-nums">
-                        <div className="text-[#f3f4f6]">{r.avg_views > 0 ? formatCompact(r.avg_views) : 'Not available'}</div>
-                        <div className="text-[10px] text-[#6b7280]">
+                        <div className="text-[#172B4D]">{r.avg_views > 0 ? formatCompact(r.avg_views) : 'Not available'}</div>
+                        <div className="text-[10px] text-[#76859E]">
                           {r.avg_engagement_rate > 0 ? `${r.avg_engagement_rate}% ER` : 'ER: Not available'}
                         </div>
                       </td>
                       <td className="py-3.5 px-3 tabular-nums">
                         {ready ? (
                           <>
-                            <div className="font-semibold text-green-400">
+                            <div className="font-semibold text-[#159A8C]">
                               {formatCompact(r.pred_central)} views (Est.)
                             </div>
-                            <div className="text-[10px] text-[#9ca3af]">
+                            <div className="text-[10px] text-[#4A5B78]">
                               {formatCompact(r.pred_low)} – {formatCompact(r.pred_high)} • Sample-trained ML
                             </div>
                           </>
                         ) : (
-                          <span className="text-[#9ca3af]">Not enough data</span>
+                          <span className="text-[#4A5B78]">Not enough data</span>
                         )}
                       </td>
                       <td className="py-3.5 px-3 tabular-nums">
                         {r.simulated_cost_inr > 0 ? (
-                          <div className="text-[#f3f4f6]">{formatINR(r.simulated_cost_inr)}</div>
+                          <div className="text-[#172B4D]">{formatINR(r.simulated_cost_inr)}</div>
                         ) : (
-                          <span className="text-[#9ca3af]">Not available</span>
+                          <span className="text-[#4A5B78]">Not available</span>
                         )}
                       </td>
                       <td className="py-3.5 px-3">
@@ -823,7 +823,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                         </span>
                       </td>
                       <td className="py-3.5 px-4 text-right tabular-nums">
-                        <div className="font-semibold text-white">
+                        <div className="font-semibold text-[#172B4D]">
                           {ready ? `${r.decision_score}/100 (Est.)` : 'Not enough data'}
                         </div>
                         <span className={`inline-block mt-1 px-2 py-0.5 rounded-md border text-[9px] font-semibold uppercase ${tierBadge(r.allocation_tier)}`}>
@@ -835,7 +835,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                 })}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="py-10 text-center text-[#9ca3af]">
+                    <td colSpan={7} className="py-10 text-center text-[#4A5B78]">
                       No creators match the selected filters.
                     </td>
                   </tr>
@@ -856,34 +856,34 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                     <span className={`inline-block px-2 py-0.5 rounded-md border text-[10px] font-semibold uppercase mb-1 ${tierBadge(selected.allocation_tier)}`}>
                       {selected.allocation_tier}
                     </span>
-                    <h2 className="font-display text-base font-semibold text-white leading-tight">
+                    <h2 className="font-display text-base font-semibold text-[#172B4D] leading-tight">
                       {selected.display_name}
                     </h2>
-                    <p className="text-xs text-[#9ca3af]">
+                    <p className="text-xs text-[#4A5B78]">
                       {selected.category} • {selected.location_focus}
                     </p>
                   </div>
                 </div>
                 <div className="text-right tabular-nums shrink-0">
-                  <div className="text-xl font-display font-bold text-green-400">
+                  <div className="text-xl font-display font-bold text-[#159A8C]">
                     {hasEnoughData(selected) ? selected.decision_score : 'N/A'}
                   </div>
-                  <div className="text-[10px] text-[#6b7280] uppercase">
+                  <div className="text-[10px] text-[#76859E] uppercase">
                     {hasEnoughData(selected) ? 'Score (Est.)' : 'Not enough data'}
                   </div>
                 </div>
               </div>
 
               {/* Inspector Tabs */}
-              <div className="grid grid-cols-3 gap-1 bg-[#0c0f14] border border-[#232936] rounded-xl p-1 text-[11px]">
+              <div className="grid grid-cols-3 gap-1 bg-[#F7F5F0] border border-[#E2DDD2] rounded-xl p-1 text-[11px]">
                 {(['summary', 'history', 'controls'] as const).map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setInspectorTab(tab)}
                     className={`py-1.5 rounded-lg font-medium capitalize transition ${
                       inspectorTab === tab
-                        ? 'bg-green-500/15 text-green-400'
-                        : 'text-[#9ca3af] hover:text-white'
+                        ? 'bg-[#159A8C]/12 text-[#159A8C]'
+                        : 'text-[#4A5B78] hover:text-[#172B4D]'
                     }`}
                   >
                     {tab}
@@ -893,49 +893,49 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
 
               {inspectorTab === 'summary' && (
                 <div className="space-y-3">
-                  <div className="p-3.5 rounded-xl bg-[#0c0f14] border border-[#232936] space-y-2">
+                  <div className="p-3.5 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] space-y-2">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-white">ML View Interval (Est.)</span>
+                      <span className="font-semibold text-[#172B4D]">ML View Interval (Est.)</span>
                       <ProvenanceBadge kind="ml" text="Sample-trained ML" />
                     </div>
                     {hasEnoughData(selected) ? (
                       <>
-                        <div className="flex items-center justify-between text-[11px] text-[#9ca3af] tabular-nums">
+                        <div className="flex items-center justify-between text-[11px] text-[#4A5B78] tabular-nums">
                           <span>Low: {formatCompact(selected.pred_low)}</span>
-                          <span className="text-green-400 font-semibold">Central: {formatCompact(selected.pred_central)}</span>
+                          <span className="text-[#159A8C] font-semibold">Central: {formatCompact(selected.pred_central)}</span>
                           <span>High: {formatCompact(selected.pred_high)}</span>
                         </div>
-                        <div className="relative h-2 rounded-full bg-[#1e2432] overflow-hidden">
-                          <div className="absolute inset-y-0 left-[15%] right-[15%] bg-green-500/75 rounded-full" />
+                        <div className="relative h-2 rounded-full bg-[#E2DDD2] overflow-hidden">
+                          <div className="absolute inset-y-0 left-[15%] right-[15%] bg-[#159A8C]/75 rounded-full" />
                         </div>
                       </>
                     ) : (
-                      <div className="text-xs text-[#9ca3af]">Not enough data — run AI Agents after adding views/followers.</div>
+                      <div className="text-xs text-[#4A5B78]">Not enough data — run AI Agents after adding views/followers.</div>
                     )}
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-[#0c0f14] border border-[#232936] space-y-1.5 text-xs">
-                    <div className="flex items-center gap-1.5 font-semibold text-white">
-                      <Info className="w-4 h-4 text-green-400" />
+                  <div className="p-3.5 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] space-y-1.5 text-xs">
+                    <div className="flex items-center gap-1.5 font-semibold text-[#172B4D]">
+                      <Info className="w-4 h-4 text-[#159A8C]" />
                       <span>AI Decision Explanation</span>
                     </div>
-                    <p className="text-[#9ca3af] leading-relaxed">{selected.reasoning}</p>
+                    <p className="text-[#4A5B78] leading-relaxed">{selected.reasoning}</p>
                   </div>
 
                   {selected.risk_flags.length > 0 ? (
-                    <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-300">
+                    <div className="p-3.5 rounded-xl bg-[#E7B85B]/15 border border-[#E7B85B]/45 space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-[#8A6112]">
                         <AlertTriangle className="w-4 h-4" />
                         <span>Auditor Risk Flags</span>
                       </div>
-                      <ul className="list-disc list-inside text-xs text-amber-200/90 space-y-1">
+                      <ul className="list-disc list-inside text-xs text-[#734F0E]/90 space-y-1">
                         {selected.risk_flags.map((f, i) => (
                           <li key={i}>{f}</li>
                         ))}
                       </ul>
                     </div>
                   ) : (
-                    <div className="p-3 rounded-xl bg-green-500/10 border border-green-500/25 flex items-center gap-2 text-xs text-green-400">
+                    <div className="p-3 rounded-xl bg-[#159A8C]/10 border border-[#159A8C]/30 flex items-center gap-2 text-xs text-[#159A8C]">
                       <CheckCircle2 className="w-4 h-4 shrink-0" />
                       <span>Passed Campaign Auditor checks.</span>
                     </div>
@@ -946,10 +946,10 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
               {inspectorTab === 'history' && (
                 <div className="space-y-3">
                   {posts.length > 0 && (
-                    <div className="p-3.5 rounded-xl bg-[#0c0f14] border border-[#232936]">
+                    <div className="p-3.5 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2]">
                       <div className="flex items-center justify-between text-[11px] mb-2">
-                        <span className="flex items-center gap-1 font-semibold text-white">
-                          <TrendingUp className="w-3.5 h-3.5 text-green-400" />
+                        <span className="flex items-center gap-1 font-semibold text-[#172B4D]">
+                          <TrendingUp className="w-3.5 h-3.5 text-[#159A8C]" />
                           Last 12 Posts (Actual Views)
                         </span>
                         <ProvenanceBadge kind="actual" text="SQLite" />
@@ -959,9 +959,9 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                           <AreaChart data={posts}>
                             <Tooltip
                               formatter={(v: any) => `${Number(v).toLocaleString()} views`}
-                              contentStyle={{ backgroundColor: '#131720', borderColor: '#232936', borderRadius: '8px', fontSize: '11px' }}
+                              contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E2DDD2', color: '#172B4D', borderRadius: '8px', fontSize: '11px' }}
                             />
-                            <Area type="monotone" dataKey="views" stroke="#22c55e" fill="#22c55e" fillOpacity={0.18} strokeWidth={2} />
+                            <Area type="monotone" dataKey="views" stroke="#22c55e" fill="#159A8C" fillOpacity={0.18} strokeWidth={2} />
                           </AreaChart>
                         </ResponsiveContainer>
                       </div>
@@ -969,28 +969,28 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                   )}
 
                   <div className="grid grid-cols-2 gap-2.5 text-xs tabular-nums">
-                    <div className="p-3 rounded-xl bg-[#0c0f14] border border-[#232936]">
-                      <div className="text-[#9ca3af]">Model Confidence</div>
-                      <div className="text-base font-semibold text-white mt-0.5">
+                    <div className="p-3 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2]">
+                      <div className="text-[#4A5B78]">Model Confidence</div>
+                      <div className="text-base font-semibold text-[#172B4D] mt-0.5">
                         {Math.round(selected.model_confidence * 100)}%
                       </div>
-                      <div className="text-[10px] text-[#6b7280]">±{selected.uncertainty_pct}% spread</div>
+                      <div className="text-[10px] text-[#76859E]">±{selected.uncertainty_pct}% spread</div>
                     </div>
-                    <div className="p-3 rounded-xl bg-[#0c0f14] border border-[#232936]">
-                      <div className="text-[#9ca3af]">Trend Relevance</div>
-                      <div className="text-base font-semibold text-white mt-0.5">
+                    <div className="p-3 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2]">
+                      <div className="text-[#4A5B78]">Trend Relevance</div>
+                      <div className="text-base font-semibold text-[#172B4D] mt-0.5">
                         {Math.round(selected.trend_relevance * 100)}%
                       </div>
                     </div>
-                    <div className="p-3 rounded-xl bg-[#0c0f14] border border-[#232936]">
-                      <div className="text-[#9ca3af]">Hist. Reliability</div>
-                      <div className="text-base font-semibold text-green-400 mt-0.5">
+                    <div className="p-3 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2]">
+                      <div className="text-[#4A5B78]">Hist. Reliability</div>
+                      <div className="text-base font-semibold text-[#159A8C] mt-0.5">
                         {Math.round(selected.historical_reliability * 100)}%
                       </div>
                     </div>
-                    <div className="p-3 rounded-xl bg-[#0c0f14] border border-[#232936]">
-                      <div className="text-[#9ca3af]">Brand Suitability</div>
-                      <div className="text-base font-semibold text-white mt-0.5">
+                    <div className="p-3 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2]">
+                      <div className="text-[#4A5B78]">Brand Suitability</div>
+                      <div className="text-base font-semibold text-[#172B4D] mt-0.5">
                         {Math.round(selected.brand_suitability * 100)}%
                       </div>
                     </div>
@@ -1000,9 +1000,9 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
 
               {inspectorTab === 'controls' && (
                 <div className="space-y-3">
-                  <form onSubmit={handleSavePrice} className="p-3.5 rounded-xl bg-[#0c0f14] border border-[#232936] space-y-2.5">
-                    <div className="text-xs font-semibold text-white">Creator Price (INR)</div>
-                    <p className="text-[11px] text-[#9ca3af]">
+                  <form onSubmit={handleSavePrice} className="p-3.5 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] space-y-2.5">
+                    <div className="text-xs font-semibold text-[#172B4D]">Creator Price (INR)</div>
+                    <p className="text-[11px] text-[#4A5B78]">
                       Current: {selected.simulated_cost_inr > 0 ? formatINR(selected.simulated_cost_inr) : 'Not available'}. Creators without a price cannot be funded.
                     </p>
                     <input
@@ -1022,18 +1022,18 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                         {priceSaving ? 'Saving...' : isAuthenticated ? 'Save Price' : 'Sign In & Save Price'}
                       </button>
                     </div>
-                    {priceMsg && <div className="text-[11px] text-green-400">{priceMsg}</div>}
+                    {priceMsg && <div className="text-[11px] text-[#159A8C]">{priceMsg}</div>}
                   </form>
 
-                  <div className="p-3.5 rounded-xl bg-[#0c0f14] border border-[#232936] space-y-2.5">
-                    <div className="flex items-center justify-between text-xs font-semibold text-white">
+                  <div className="p-3.5 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] space-y-2.5">
+                    <div className="flex items-center justify-between text-xs font-semibold text-[#172B4D]">
                       <span>Manager Tier Override</span>
-                      {overriding && <Loader2 className="w-3.5 h-3.5 animate-spin text-green-400" />}
+                      {overriding && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#159A8C]" />}
                     </div>
-                    <p className="text-[11px] text-[#9ca3af]">
+                    <p className="text-[11px] text-[#4A5B78]">
                       Manually move this creator between Testing, Reserved, or Rejected tiers.
                     </p>
-                    {overrideError && <p className="text-[11px] text-rose-300">{overrideError}</p>}
+                    {overrideError && <p className="text-[11px] text-[#B5472E]">{overrideError}</p>}
                     <div className="grid grid-cols-3 gap-1.5 text-[11px]">
                       {(['testing', 'reserved', 'rejected'] as const).map((t) => (
                         <button
@@ -1042,8 +1042,8 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                           onClick={() => handleOverride(t)}
                           className={`py-2 rounded-lg font-medium capitalize border transition ${
                             selected.allocation_tier === t
-                              ? 'bg-green-500/15 border-green-500/40 text-green-400'
-                              : 'bg-[#131720] border-[#232936] text-[#9ca3af] hover:text-white'
+                              ? 'bg-[#159A8C]/12 border-[#159A8C]/40 text-[#159A8C]'
+                              : 'bg-white border-[#E2DDD2] text-[#4A5B78] hover:text-[#172B4D]'
                           }`}
                         >
                           {t}
@@ -1052,9 +1052,9 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-[#0c0f14] border border-[#232936] text-xs tabular-nums flex items-center justify-between">
-                    <span className="text-[#9ca3af]">Tranche 1 Allocation</span>
-                    <span className="font-semibold text-green-400">
+                  <div className="p-3.5 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-xs tabular-nums flex items-center justify-between">
+                    <span className="text-[#4A5B78]">Tranche 1 Allocation</span>
+                    <span className="font-semibold text-[#159A8C]">
                       {selected.initial_allocation_inr > 0 ? formatINR(selected.initial_allocation_inr) : 'Not allocated'}
                     </span>
                   </div>
@@ -1062,7 +1062,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
               )}
             </>
           ) : (
-            <div className="text-sm text-[#9ca3af] text-center py-12">
+            <div className="text-sm text-[#4A5B78] text-center py-12">
               Select a creator row to inspect details.
             </div>
           )}

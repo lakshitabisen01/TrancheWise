@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import {
   Cpu,
   Radar,
@@ -139,24 +139,24 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
   }, [auditRun, auditRiskFilter, auditSort]);
 
   const statusPill = (s: AgentStatus) => {
-    if (s === 'analyzing') return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-    if (s === 'completed') return 'bg-emerald-500/12 text-emerald-400 border-emerald-500/25';
-    if (s === 'error') return 'bg-rose-500/12 text-rose-300 border-rose-500/25';
-    return 'bg-[#181d28] text-[#9ca3af] border-[#232936]';
+    if (s === 'analyzing') return 'bg-[#159A8C]/15 text-[#0F766B] border-[#159A8C]/40';
+    if (s === 'completed') return 'bg-[#159A8C]/12 text-[#159A8C] border-[#159A8C]/30';
+    if (s === 'error') return 'bg-[#F08A72]/15 text-[#B5472E] border-[#F08A72]/40';
+    return 'bg-[#EFECE4] text-[#4A5B78] border-[#E2DDD2]';
   };
 
   const riskBadgeStyle = (level: 'low' | 'medium' | 'high') => {
-    if (level === 'high') return 'bg-rose-500/15 text-rose-300 border-rose-500/35';
-    if (level === 'medium') return 'bg-amber-500/15 text-amber-300 border-amber-500/35';
-    return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+    if (level === 'high') return 'bg-[#F08A72]/20 text-[#B5472E] border-[#F08A72]/50';
+    if (level === 'medium') return 'bg-[#E7B85B]/20 text-[#8A6112] border-[#E7B85B]/55';
+    return 'bg-[#159A8C]/12 text-[#159A8C] border-[#159A8C]/35';
   };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-white">AI Agent Command Centre</h1>
-          <p className="text-sm text-[#9ca3af] mt-0.5">
+          <h1 className="font-display text-2xl font-semibold text-[#172B4D]">AI Agent Command Centre</h1>
+          <p className="text-sm text-[#4A5B78] mt-0.5">
             Three specialized agents feed structured signals into the Central Decision Engine.
           </p>
         </div>
@@ -174,8 +174,8 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
       {/* 3D AI Command Centre */}
       <div className="surface-card rounded-2xl p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <Cpu className="w-4 h-4 text-emerald-400" />
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#172B4D]">
+            <Cpu className="w-4 h-4 text-[#159A8C]" />
             <span>3D AI Intelligence Sphere</span>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
@@ -190,20 +190,20 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
             </span>
           </div>
         </div>
-        <div className="h-[320px] rounded-xl overflow-hidden bg-[#0c0f14] border border-[#232936]">
+        <div className="h-[320px] rounded-xl overflow-hidden bg-[#F7F5F0] border border-[#E2DDD2]">
           {command3D ? command3D(statuses) : null}
         </div>
       </div>
 
       {/* Tabbed Agent Inspector */}
       <div className="surface-card rounded-2xl p-5 space-y-5">
-        <div className="flex flex-wrap items-center gap-2 border-b border-[#232936] pb-3">
+        <div className="flex flex-wrap items-center gap-2 border-b border-[#E2DDD2] pb-3">
           <button
             onClick={() => setActiveAgentTab('trend_scout')}
             className={`px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-2 transition ${
               activeAgentTab === 'trend_scout'
-                ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                : 'text-[#9ca3af] hover:text-white bg-[#0c0f14] border border-[#232936]'
+                ? 'bg-[#159A8C]/12 text-[#159A8C] border border-[#159A8C]/35'
+                : 'text-[#4A5B78] hover:text-[#172B4D] bg-[#F7F5F0] border border-[#E2DDD2]'
             }`}
           >
             <Radar className="w-3.5 h-3.5" /> 1. Trend Scout
@@ -212,8 +212,8 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
             onClick={() => setActiveAgentTab('influencer_intel')}
             className={`px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-2 transition ${
               activeAgentTab === 'influencer_intel'
-                ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                : 'text-[#9ca3af] hover:text-white bg-[#0c0f14] border border-[#232936]'
+                ? 'bg-[#159A8C]/12 text-[#159A8C] border border-[#159A8C]/35'
+                : 'text-[#4A5B78] hover:text-[#172B4D] bg-[#F7F5F0] border border-[#E2DDD2]'
             }`}
           >
             <BrainCircuit className="w-3.5 h-3.5" /> 2. Influencer Intel (ML)
@@ -222,8 +222,8 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
             onClick={() => setActiveAgentTab('campaign_auditor')}
             className={`px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-2 transition ${
               activeAgentTab === 'campaign_auditor'
-                ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                : 'text-[#9ca3af] hover:text-white bg-[#0c0f14] border border-[#232936]'
+                ? 'bg-[#159A8C]/12 text-[#159A8C] border border-[#159A8C]/35'
+                : 'text-[#4A5B78] hover:text-[#172B4D] bg-[#F7F5F0] border border-[#E2DDD2]'
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" /> 3. Campaign Auditor
@@ -232,15 +232,15 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
 
         {activeAgentTab === 'trend_scout' && (
           <div className="space-y-4">
-            <p className="text-xs text-[#9ca3af]">{trendRun?.summary || 'Waiting for agent run.'}</p>
+            <p className="text-xs text-[#4A5B78]">{trendRun?.summary || 'Waiting for agent run.'}</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {(trendRun?.output_json?.emerging_topics || []).map((t: any, i: number) => (
-                <div key={i} className="p-3.5 rounded-xl bg-[#0c0f14] border border-[#232936] text-xs">
-                  <div className="flex items-center justify-between font-semibold text-white">
+                <div key={i} className="p-3.5 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-xs">
+                  <div className="flex items-center justify-between font-semibold text-[#172B4D]">
                     <span>{t.topic}</span>
-                    <span className="text-emerald-400 tabular-nums">{t.momentum}</span>
+                    <span className="text-[#159A8C] tabular-nums">{t.momentum}</span>
                   </div>
-                  <p className="text-[11px] text-[#9ca3af] mt-1">{t.insight}</p>
+                  <p className="text-[11px] text-[#4A5B78] mt-1">{t.insight}</p>
                 </div>
               ))}
             </div>
@@ -250,7 +250,7 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
         {activeAgentTab === 'influencer_intel' && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs text-[#9ca3af]">{intelRun?.summary || 'Waiting for ML model inference.'}</p>
+              <p className="text-xs text-[#4A5B78]">{intelRun?.summary || 'Waiting for ML model inference.'}</p>
               <div className="flex items-center gap-2">
                 <ProvenanceBadge kind="ml" text="Trained GBR" />
                 <button
@@ -258,60 +258,60 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
                   disabled={retraining}
                   className="px-3 py-1.5 rounded-lg text-xs btn-secondary inline-flex items-center gap-1.5"
                 >
-                  <RefreshCw className={`w-3 h-3 ${retraining ? 'animate-spin text-emerald-400' : ''}`} />
+                  <RefreshCw className={`w-3 h-3 ${retraining ? 'animate-spin text-[#159A8C]' : ''}`} />
                   Retrain Model
                 </button>
               </div>
             </div>
 
             {retrainError && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+              <div className="p-3 rounded-xl bg-[#F08A72]/12 border border-[#F08A72]/45 text-xs text-[#B5472E]">
                 {retrainError}
               </div>
             )}
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs tabular-nums">
-              <div className="p-3 rounded-xl bg-[#0c0f14] border border-[#232936]">
-                <div className="text-[#9ca3af]">Holdout R² / CV</div>
-                <div className="text-base font-semibold text-white mt-0.5">
+              <div className="p-3 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2]">
+                <div className="text-[#4A5B78]">Holdout R² / CV</div>
+                <div className="text-base font-semibold text-[#172B4D] mt-0.5">
                   {mlMetrics.r2_score} / {mlMetrics.cv_r2_mean ?? '—'}
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-[#0c0f14] border border-[#232936]">
-                <div className="text-[#9ca3af]">MAE (Views)</div>
-                <div className="text-base font-semibold text-white mt-0.5">
+              <div className="p-3 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2]">
+                <div className="text-[#4A5B78]">MAE (Views)</div>
+                <div className="text-base font-semibold text-[#172B4D] mt-0.5">
                   {mlMetrics.mae_views?.toLocaleString()}
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-[#0c0f14] border border-[#232936]">
-                <div className="text-[#9ca3af]">Historical Posts</div>
-                <div className="text-base font-semibold text-white mt-0.5">
+              <div className="p-3 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2]">
+                <div className="text-[#4A5B78]">Historical Posts</div>
+                <div className="text-base font-semibold text-[#172B4D] mt-0.5">
                   {mlMetrics.total_historical_posts}
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-[#0c0f14] border border-[#232936]">
-                <div className="text-[#9ca3af]">Interval Coverage</div>
-                <div className="text-base font-semibold text-emerald-400 mt-0.5">
+              <div className="p-3 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2]">
+                <div className="text-[#4A5B78]">Interval Coverage</div>
+                <div className="text-base font-semibold text-[#159A8C] mt-0.5">
                   {Math.round((mlMetrics.interval_coverage || 0) * 100)}%
                 </div>
               </div>
             </div>
 
             {importanceData.length > 0 && (
-              <div className="p-4 rounded-xl bg-[#0c0f14] border border-[#232936]">
-                <div className="text-[11px] uppercase tracking-wider text-[#9ca3af] mb-2">
+              <div className="p-4 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2]">
+                <div className="text-[11px] uppercase tracking-wider text-[#4A5B78] mb-2">
                   Top Feature Importances (%)
                 </div>
                 <div className="h-40">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={importanceData} layout="vertical" margin={{ left: 10, right: 16 }}>
                       <XAxis type="number" hide />
-                      <YAxis dataKey="feature" type="category" width={125} stroke="#9ca3af" fontSize={11} />
+                      <YAxis dataKey="feature" type="category" width={125} stroke="#4A5B78" fontSize={11} />
                       <Tooltip
                         formatter={(v: any) => `${v}%`}
-                        contentStyle={{ backgroundColor: '#131720', borderColor: '#232936', borderRadius: '10px', fontSize: '11px' }}
+                        contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E2DDD2', color: '#172B4D', borderRadius: '10px', fontSize: '11px' }}
                       />
-                      <Bar dataKey="weight" fill="#10b981" radius={[0, 4, 4, 0]} />
+                      <Bar dataKey="weight" fill="#159A8C" radius={[0, 4, 4, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -323,18 +323,18 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
         {activeAgentTab === 'campaign_auditor' && (
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-xs text-[#9ca3af]">{auditRun?.summary || 'Waiting for audit.'}</p>
+              <p className="text-xs text-[#4A5B78]">{auditRun?.summary || 'Waiting for audit.'}</p>
 
               <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-1 bg-[#0c0f14] border border-[#232936] rounded-xl p-1 text-[11px]">
+                <div className="flex items-center gap-1 bg-[#F7F5F0] border border-[#E2DDD2] rounded-xl p-1 text-[11px]">
                   {(['all', 'high', 'medium', 'low'] as const).map((lvl) => (
                     <button
                       key={lvl}
                       onClick={() => setAuditRiskFilter(lvl)}
                       className={`px-2.5 py-1 rounded-lg capitalize font-medium transition ${
                         auditRiskFilter === lvl
-                          ? 'bg-emerald-500/15 text-emerald-400'
-                          : 'text-[#9ca3af] hover:text-white'
+                          ? 'bg-[#159A8C]/12 text-[#159A8C]'
+                          : 'text-[#4A5B78] hover:text-[#172B4D]'
                       }`}
                     >
                       {lvl}
@@ -342,24 +342,24 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
                   ))}
                 </div>
 
-                <div className="flex items-center gap-1.5 bg-[#0c0f14] border border-[#232936] rounded-xl px-2.5 py-1 text-[11px]">
-                  <ArrowUpDown className="w-3 h-3 text-[#6b7280]" />
+                <div className="flex items-center gap-1.5 bg-[#F7F5F0] border border-[#E2DDD2] rounded-xl px-2.5 py-1 text-[11px]">
+                  <ArrowUpDown className="w-3 h-3 text-[#76859E]" />
                   <select
                     value={auditSort}
                     onChange={(e) => setAuditSort(e.target.value as AuditSortKey)}
-                    className="bg-transparent text-[#f3f4f6] focus:outline-none"
+                    className="bg-transparent text-[#172B4D] focus:outline-none"
                   >
-                    <option value="risk_score" className="bg-[#131720]">Sort: Risk Score</option>
-                    <option value="brand_suitability" className="bg-[#131720]">Sort: Brand Suitability</option>
-                    <option value="spike_ratio" className="bg-[#131720]">Sort: Spike Ratio</option>
-                    <option value="uncertainty_pct" className="bg-[#131720]">Sort: ML Uncertainty</option>
+                    <option value="risk_score" className="bg-white">Sort: Risk Score</option>
+                    <option value="brand_suitability" className="bg-white">Sort: Brand Suitability</option>
+                    <option value="spike_ratio" className="bg-white">Sort: Spike Ratio</option>
+                    <option value="uncertainty_pct" className="bg-white">Sort: ML Uncertainty</option>
                   </select>
                 </div>
               </div>
             </div>
 
             {auditEntries.length === 0 ? (
-              <div className="p-6 rounded-xl bg-[#0c0f14] border border-[#232936] text-center text-xs text-[#9ca3af]">
+              <div className="p-6 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-center text-xs text-[#4A5B78]">
                 No creator audit records match the selected risk filter.
               </div>
             ) : (
@@ -369,22 +369,22 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
                   return (
                     <div
                       key={item.cid}
-                      className="p-4 rounded-2xl bg-[#0c0f14] border border-[#232936] space-y-3.5"
+                      className="p-4 rounded-2xl bg-[#F7F5F0] border border-[#E2DDD2] space-y-3.5"
                     >
                       {/* Header: Clear Identifier + Separated Risk Level & Risk Score */}
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-sm font-semibold text-white truncate">
+                            <span className="text-sm font-semibold text-[#172B4D] truncate">
                               {item.display_name}
                             </span>
                             {item.platform && (
-                              <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#181d28] text-[#9ca3af] border border-[#232936]">
+                              <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#EFECE4] text-[#4A5B78] border border-[#E2DDD2]">
                                 {item.platform}
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] font-mono text-[#6b7280] mt-0.5 truncate">
+                          <div className="text-[11px] font-mono text-[#76859E] mt-0.5 truncate">
                             ID: {item.cid} {item.handle_anon ? `• ${item.handle_anon}` : ''}
                           </div>
                         </div>
@@ -397,51 +397,51 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
                           >
                             {item.risk_level} risk
                           </span>
-                          <div className="px-2.5 py-1 rounded-lg bg-[#131720] border border-[#232936] text-[11px] tabular-nums">
-                            <span className="text-[#9ca3af]">Score: </span>
-                            <span className="font-semibold text-white">{item.risk_score.toFixed(2)}</span>
+                          <div className="px-2.5 py-1 rounded-lg bg-white border border-[#E2DDD2] text-[11px] tabular-nums">
+                            <span className="text-[#4A5B78]">Score: </span>
+                            <span className="font-semibold text-[#172B4D]">{item.risk_score.toFixed(2)}</span>
                           </div>
                         </div>
                       </div>
 
                       {/* 4-Metric Structured Breakdown */}
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] tabular-nums">
-                        <div className="p-2.5 rounded-xl bg-[#131720] border border-[#232936]">
-                          <div className="text-[#9ca3af]">Spike Ratio</div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#E2DDD2]">
+                          <div className="text-[#4A5B78]">Spike Ratio</div>
                           <div
                             className={`font-semibold mt-0.5 flex items-center gap-1 ${
-                              spikeWarning ? 'text-rose-300' : 'text-white'
+                              spikeWarning ? 'text-[#B5472E]' : 'text-[#172B4D]'
                             }`}
                           >
                             <span>{item.spike_ratio}x</span>
-                            {spikeWarning && <AlertTriangle className="w-3 h-3 text-rose-400" />}
+                            {spikeWarning && <AlertTriangle className="w-3 h-3 text-[#C8553D]" />}
                           </div>
                         </div>
 
-                        <div className="p-2.5 rounded-xl bg-[#131720] border border-[#232936]">
-                          <div className="text-[#9ca3af]">Dispersion</div>
-                          <div className="font-semibold text-white mt-0.5">
+                        <div className="p-2.5 rounded-xl bg-white border border-[#E2DDD2]">
+                          <div className="text-[#4A5B78]">Dispersion</div>
+                          <div className="font-semibold text-[#172B4D] mt-0.5">
                             CV {item.coeff_variation}
                             {item.engagement_volatility != null ? ` • ${Math.round(item.engagement_volatility * 100)}%` : ''}
                           </div>
                         </div>
 
-                        <div className="p-2.5 rounded-xl bg-[#131720] border border-[#232936]">
-                          <div className="text-[#9ca3af]">Historical CTR</div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#E2DDD2]">
+                          <div className="text-[#4A5B78]">Historical CTR</div>
                           <div
                             className={`font-semibold mt-0.5 ${
-                              item.historical_ctr !== null ? 'text-white' : 'text-[#6b7280]'
+                              item.historical_ctr !== null ? 'text-[#172B4D]' : 'text-[#76859E]'
                             }`}
                           >
                             {item.historical_ctr !== null ? `${item.historical_ctr}%` : 'Not available'}
                           </div>
                         </div>
 
-                        <div className="p-2.5 rounded-xl bg-[#131720] border border-[#232936]">
-                          <div className="text-[#9ca3af]">ML Uncertainty</div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#E2DDD2]">
+                          <div className="text-[#4A5B78]">ML Uncertainty</div>
                           <div
                             className={`font-semibold mt-0.5 ${
-                              (item.uncertainty_pct ?? 0) > 35 ? 'text-amber-300' : 'text-emerald-400'
+                              (item.uncertainty_pct ?? 0) > 35 ? 'text-[#8A6112]' : 'text-[#159A8C]'
                             }`}
                           >
                             {item.uncertainty_pct != null ? `±${item.uncertainty_pct}%` : 'Not available'}
@@ -451,25 +451,25 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
 
                       {/* Uncertainty Reliability Context */}
                       {item.uncertainty_explanation && (
-                        <div className="p-2.5 rounded-xl bg-[#131720] border border-[#232936] flex items-start gap-2 text-[11px] text-[#9ca3af]">
-                          <Info className="w-3.5 h-3.5 text-cyan-400 shrink-0 mt-0.5" />
+                        <div className="p-2.5 rounded-xl bg-white border border-[#E2DDD2] flex items-start gap-2 text-[11px] text-[#4A5B78]">
+                          <Info className="w-3.5 h-3.5 text-[#172B4D] shrink-0 mt-0.5" />
                           <span>{item.uncertainty_explanation}</span>
                         </div>
                       )}
 
                       {/* Audit Explanation & Flags */}
                       <div className="space-y-1">
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-[#6b7280]">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-[#76859E]">
                           Audit Findings ({item.risk_flags.length})
                         </div>
                         {item.risk_flags.length > 0 ? (
-                          <ul className="list-disc list-inside text-[11px] text-[#d1d5db] space-y-1">
+                          <ul className="list-disc list-inside text-[11px] text-[#172B4D] space-y-1">
                             {item.risk_flags.map((f, idx) => (
                               <li key={idx}>{f}</li>
                             ))}
                           </ul>
                         ) : (
-                          <p className="text-[11px] text-emerald-400">
+                          <p className="text-[11px] text-[#159A8C]">
                             No anomaly or reliability flags detected. Brand suitability {(item.brand_suitability * 100).toFixed(0)}%.
                           </p>
                         )}

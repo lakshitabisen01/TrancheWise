@@ -16,10 +16,10 @@ const AGENTS: { key: string; label: string; pos: [number, number, number]; phase
 ];
 
 function statusColor(status: AgentStatus): string {
-  if (status === 'analyzing') return '#22c55e';
-  if (status === 'completed') return '#10b981';
-  if (status === 'error') return '#f43f5e';
-  return '#6b7280';
+  if (status === 'analyzing') return '#E7B85B';
+  if (status === 'completed') return '#159A8C';
+  if (status === 'error') return '#F08A72';
+  return '#8FA2C2';
 }
 
 const CentralSphere: React.FC<{ anyAnalyzing: boolean }> = ({ anyAnalyzing }) => {
@@ -50,32 +50,32 @@ const CentralSphere: React.FC<{ anyAnalyzing: boolean }> = ({ anyAnalyzing }) =>
       <mesh ref={meshRef}>
         <icosahedronGeometry args={[0.92, 2]} />
         <meshStandardMaterial
-          color="#7c3aed"
-          emissive={anyAnalyzing ? '#06b6d4' : '#6d28d9'}
-          emissiveIntensity={anyAnalyzing ? 1.15 : 0.65}
+          color="#159A8C"
+          emissive={anyAnalyzing ? '#E7B85B' : '#159A8C'}
+          emissiveIntensity={anyAnalyzing ? 0.95 : 0.45}
           wireframe
         />
       </mesh>
       <mesh>
         <sphereGeometry args={[0.66, 32, 32]} />
         <meshStandardMaterial
-          color="#1e1b4b"
-          emissive="#4c1d95"
-          emissiveIntensity={0.55}
-          roughness={0.22}
-          metalness={0.85}
+          color="#1E3A66"
+          emissive="#12223E"
+          emissiveIntensity={0.45}
+          roughness={0.25}
+          metalness={0.75}
         />
       </mesh>
       <mesh ref={ring1Ref}>
         <torusGeometry args={[1.32, 0.022, 16, 64]} />
-        <meshStandardMaterial color="#22c55e" emissive="#22c55e" emissiveIntensity={0.85} />
+        <meshStandardMaterial color="#159A8C" emissive="#159A8C" emissiveIntensity={0.6} />
       </mesh>
       <mesh ref={ring2Ref}>
         <torusGeometry args={[1.52, 0.014, 16, 64]} />
-        <meshStandardMaterial color="#4ade80" emissive="#4ade80" emissiveIntensity={0.55} />
+        <meshStandardMaterial color="#E7B85B" emissive="#E7B85B" emissiveIntensity={0.45} />
       </mesh>
       <Html position={[0, 1.32, 0]} center>
-        <div className="px-2.5 py-1 rounded-full bg-slate-950/90 border border-purple-500/40 text-[10px] font-semibold text-purple-200 whitespace-nowrap shadow-lg">
+        <div className="px-2.5 py-1 rounded-full bg-[#172B4D]/95 border border-[#159A8C]/50 text-[10px] font-semibold text-[#F7F5F0] whitespace-nowrap shadow-lg">
           Central Decision Engine
         </div>
       </Html>
@@ -174,10 +174,10 @@ export const AICommandCentre3D: React.FC<AICommandCentre3DProps> = ({ statuses }
   return (
     <WebGLGuard fallback={<FallbackCommand2D statuses={statuses} />}>
       <Canvas camera={{ position: [0, 0.1, 7.0], fov: 45 }} dpr={[1, 1.5]}>
-        <color attach="background" args={['#0c0f14']} />
-        <ambientLight intensity={0.65} />
-        <pointLight position={[5, 5, 5]} intensity={1.4} color="#22c55e" />
-        <pointLight position={[-5, -3, 4]} intensity={1.1} color="#10b981" />
+        <color attach="background" args={['#172B4D']} />
+        <ambientLight intensity={0.85} />
+        <pointLight position={[5, 5, 5]} intensity={1.4} color="#159A8C" />
+        <pointLight position={[-5, -3, 4]} intensity={1.1} color="#E7B85B" />
         <CentralSphere anyAnalyzing={anyAnalyzing} />
         {AGENTS.map((a) => (
           <AgentNode

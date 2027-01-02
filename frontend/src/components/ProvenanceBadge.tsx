@@ -4,16 +4,16 @@ export type ProvenanceKind = 'actual' | 'ml' | 'simulated';
 
 const STYLES: Record<ProvenanceKind, { label: string; cls: string }> = {
   actual: {
-    label: 'Actual',
-    cls: 'bg-green-500/10 text-green-400 border-green-500/25',
+    label: 'Verified Data',
+    cls: 'bg-[#159A8C]/12 text-[#0F766B] border-[#159A8C]/30',
   },
   ml: {
     label: 'ML Forecast',
-    cls: 'bg-slate-800 text-slate-300 border-[#2b3242]',
+    cls: 'bg-[#172B4D]/8 text-[#172B4D] border-[#172B4D]/20',
   },
   simulated: {
-    label: 'Simulated',
-    cls: 'bg-amber-500/10 text-amber-300 border-amber-500/25',
+    label: 'Estimated',
+    cls: 'bg-[#E7B85B]/20 text-[#8A6112] border-[#E7B85B]/45',
   },
 };
 
@@ -24,7 +24,7 @@ export const ProvenanceBadge: React.FC<{ kind: ProvenanceKind; text?: string }> 
   const s = STYLES[kind];
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium tracking-wide border ${s.cls}`}
+      className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold tracking-wide border ${s.cls}`}
     >
       {text || s.label}
     </span>
