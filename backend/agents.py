@@ -290,11 +290,49 @@ def run_central_decision_engine(
         aud_rel = _compute_audience_relevance(c, campaign)
 
         # Cost efficiency: expected views per ₹1,000 (neutral 0.5 when price is unavailable)
-        if c["simulated_cost_inr"] > 0:
-            views_per_1k = (p["pred_central"] / c["simulated_cost_inr"]) * 1000.0
+        cost = float(c.get("simulated_cost_inr") or 0.0)
+        if cost > 0:
+            views_per_1k = (p["pred_central"] / cost) * 1000.0
             efficiency_norm = min(1.0, views_per_1k / 1400.0)
         else:
             efficiency_norm = 0.5
+            views_per_1k = 0.0
+
+        # Build concise trade-off explanation
+        if cost <= 0:
+            trade_off = "Price quote missing — reach is predicted, but cost efficiency cannot be verified until a fee is quoted."
+        elif a["risk_level"] == "high":
+            trade_off = f"High reach ({p['pred_central']:,} views) vs. elevated risk ({'; '.join(a['risk_flags'][:1]) or 'high volatility'})."
+        elif p["uncertainty_pct"] > 35.0:
+            trade_off = f"Good fit ({int(aud_rel*100)}%) & {views_per_1k:,.0f} views/₹1k, traded off against wider ML uncertainty (±{p['uncertainty_pct']}%)."
+        elif efficiency_norm >= 0.7:
+            trade_off = f"Strong cost efficiency ({views_per_1k:,.0f} views/₹1k) with low risk; smaller single-creator scale than macro tiers."
+        else:
+            trade_off = f"Higher fee (₹{int(cost):,}) for {p['pred_central']:,} predicted views ({views_per_1k:,.0f} views/₹1k); prioritized for reliability ({int(c['historical_reliability']*100)}%)."
+
+        # Detect inter-agent disagreements and resolution
+        disagreement: Dict[str, Any] | None = None
+        if a["risk_level"] == "high" and (p["pred_central"] >= 45000 or t["trend_relevance"] >= 0.70):
+            disagreement = {
+                "creator_id": c["id"],
+                "display_name": c["display_name"],
+                "conflict": f"Influencer Intel / Trend Scout signals upside ({p['pred_central']:,} views, {int(t['trend_relevance']*100)}% trend fit) while Campaign Auditor flags High Risk (score {a['risk_score']}).",
+                "resolution": "Central Decision Engine prioritized capital protection: rejected from Tranche 1 testing.",
+            }
+        elif t["trend_relevance"] >= 0.75 and p["uncertainty_pct"] > 35.0 and a["risk_level"] != "high":
+            disagreement = {
+                "creator_id": c["id"],
+                "display_name": c["display_name"],
+                "conflict": f"Trend Scout scores strong alignment ({int(t['trend_relevance']*100)}%), but Influencer Intel reports wide uncertainty (±{p['uncertainty_pct']}%).",
+                "resolution": "Central Decision Engine applied uncertainty penalty and gated full scale-up behind Tranche 1 verification.",
+            }
+        elif aud_rel < 0.42 and p["pred_central"] >= 50000:
+            disagreement = {
+                "creator_id": c["id"],
+                "display_name": c["display_name"],
+                "conflict": f"Influencer Intel forecasts {p['pred_central']:,} views, but audience relevance is low ({int(aud_rel*100)}%).",
+                "resolution": "Central Decision Engine rejected due to off-target audience.",
+            }
 
         # Composite investment score (0 to 100)
         composite = (
@@ -401,6 +439,8 @@ def run_central_decision_engine(
             "initial_allocation_inr": round(init_alloc, 2),
             "reserved_allocation_inr": round(res_alloc, 2),
             "reasoning": reason,
+            "trade_off": trade_off,
+            "disagreement": disagreement,
         })
 
     return recommendations
@@ -448,6 +488,13 @@ def execute_full_agent_pipeline(campaign_id: int) -> Dict[str, Any]:
 
     # 4. Central Decision Engine
     recs = run_central_decision_engine(campaign, creators, trend_out, intel_out, audit_out)
+    disagreements = [r["disagreement"] for r in recs if r.get("disagreement")]
+    if disagreements:
+        audit_out["disagreements"] = disagreements
+        conn.execute(
+            "UPDATE agent_runs SET output_json = ? WHERE campaign_id = ? AND agent_name = ?",
+            (json.dumps(audit_out), campaign_id, "campaign_auditor"),
+        )
     for r in recs:
         conn.execute(
             """
@@ -455,8 +502,8 @@ def execute_full_agent_pipeline(campaign_id: int) -> Dict[str, Any]:
                 campaign_id, creator_id, predicted_views, pred_low, pred_central, pred_high,
                 uncertainty_pct, model_confidence, trend_relevance, brand_suitability,
                 audience_relevance, risk_level, risk_flags, decision_score, recommended,
-                allocation_tier, initial_allocation_inr, reserved_allocation_inr, reasoning, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                allocation_tier, initial_allocation_inr, reserved_allocation_inr, reasoning, trade_off, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 campaign_id, r["creator_id"], r["predicted_views"], r["pred_low"],
@@ -464,7 +511,7 @@ def execute_full_agent_pipeline(campaign_id: int) -> Dict[str, Any]:
                 r["trend_relevance"], r["brand_suitability"], r["audience_relevance"],
                 r["risk_level"], json.dumps(r["risk_flags"]), r["decision_score"],
                 r["recommended"], r["allocation_tier"], r["initial_allocation_inr"],
-                r["reserved_allocation_inr"], r["reasoning"], _now_iso()
+                r["reserved_allocation_inr"], r["reasoning"], r.get("trade_off", ""), _now_iso()
             ),
         )
 

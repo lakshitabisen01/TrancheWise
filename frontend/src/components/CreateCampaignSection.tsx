@@ -61,6 +61,34 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
     }
   };
 
+  const handleOneSentenceLaunch = async () => {
+    const text = nlPrompt.trim();
+    if (!text) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const parsed = await api.parsePrompt(text);
+      const created = await api.createCampaign({
+        name: parsed.name,
+        brand: parsed.brand,
+        objective: parsed.objective,
+        target_audience: parsed.target_audience,
+        category: parsed.category,
+        target_location: parsed.target_location,
+        total_budget: parsed.total_budget,
+        duration_days: parsed.duration_days,
+        platforms: parsed.platforms,
+        initial_tranche_pct: 30,
+        raw_prompt: text,
+      });
+      onCampaignCreated(created.campaign_id);
+    } catch (err: any) {
+      setError(err.message || 'Failed to launch campaign from sentence');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const togglePlatform = (p: string) => {
     setForm((prev) => {
       const exists = prev.platforms.includes(p);
@@ -140,17 +168,28 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="text-xs text-[#545C56]">
-            Extracts budget, audience, category, location, duration & platforms.
+            Type one sentence with your goal and budget to generate a full plan immediately, or extract into the form below.
           </span>
-          <button
-            type="button"
-            onClick={() => handleParse()}
-            disabled={parsing}
-            className="px-4 py-2 rounded-xl text-xs btn-secondary inline-flex items-center gap-2"
-          >
-            {parsing ? <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1E4D3B]" /> : <Sparkles className="w-3.5 h-3.5 text-[#1E4D3B]" />}
-            Extract Details
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleParse()}
+              disabled={parsing || submitting}
+              className="px-4 py-2 rounded-xl text-xs btn-secondary inline-flex items-center gap-2"
+            >
+              {parsing ? <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1E4D3B]" /> : <Sparkles className="w-3.5 h-3.5 text-[#1E4D3B]" />}
+              Extract Details
+            </button>
+            <button
+              type="button"
+              onClick={handleOneSentenceLaunch}
+              disabled={submitting || parsing || !nlPrompt.trim()}
+              className="px-4 py-2 rounded-xl text-xs btn-primary inline-flex items-center gap-2 disabled:opacity-50"
+            >
+              {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Rocket className="w-3.5 h-3.5" />}
+              Generate Plan from Sentence
+            </button>
+          </div>
         </div>
       </div>
 

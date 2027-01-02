@@ -297,11 +297,17 @@ def init_db() -> None:
     # Safe additive migrations for existing SQLite/Postgres databases
     if pg:
         conn.execute("ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS is_sample INTEGER NOT NULL DEFAULT 0")
+        conn.execute("ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS plan_approved INTEGER NOT NULL DEFAULT 0")
+        conn.execute("ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS plan_approved_at TEXT")
         conn.execute("ALTER TABLE creators ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'manual'")
+        conn.execute("ALTER TABLE creator_recommendations ADD COLUMN IF NOT EXISTS trade_off TEXT NOT NULL DEFAULT ''")
     else:
         for alter_sql in [
             "ALTER TABLE campaigns ADD COLUMN is_sample INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE campaigns ADD COLUMN plan_approved INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE campaigns ADD COLUMN plan_approved_at TEXT",
             "ALTER TABLE creators ADD COLUMN source TEXT NOT NULL DEFAULT 'manual'",
+            "ALTER TABLE creator_recommendations ADD COLUMN trade_off TEXT NOT NULL DEFAULT ''",
         ]:
             try:
                 conn.execute(alter_sql)

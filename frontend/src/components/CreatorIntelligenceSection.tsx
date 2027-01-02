@@ -920,6 +920,12 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                       <span>AI Decision Explanation</span>
                     </div>
                     <p className="text-[#5C645E] leading-relaxed">{selected.reasoning}</p>
+                    {selected.trade_off && (
+                      <div className="pt-2 mt-2 border-t border-[#DED8CC] text-[11px]">
+                        <span className="font-semibold text-[#1C2420]">Trade-off: </span>
+                        <span className="text-[#5C645E]">{selected.trade_off}</span>
+                      </div>
+                    )}
                   </div>
 
                   {selected.risk_flags.length > 0 ? (

@@ -1,0 +1,74 @@
+{
+  "status": "candidate_only_not_connected",
+  "dataset": {
+    "total_channels": 305,
+    "total_eligible_rows_with_prior_5": 50412,
+    "train_rows": 40327,
+    "test_rows": 10085,
+    "train_date_range": "2012-04-19 -> 2026-06-18",
+    "test_date_range": "2026-06-19 -> 2026-12-19",
+    "cutoff_date": "2026-06-19"
+  },
+  "limitations": [
+    "Current subscriber count is NOT used as a past feature; it is used only to group channels into follower bands.",
+    "Views on earlier videos are as measured at collection time (not point-in-time historical snapshots).",
+    "Videos published within 14 days of collection were excluded so still-growing view counts do not distort targets."
+  ],
+  "ml_model": {
+    "mae_views": 640656,
+    "mdae_views": 12715,
+    "rmse_views": 4219493,
+    "r2_views": 0.6186,
+    "r2_log_views": 0.8443,
+    "interval_coverage_15_85": 0.642
+  },
+  "baseline": {
+    "name": "Channel Prior Historical Median Views",
+    "mae_views": 734503,
+    "mdae_views": 15456,
+    "rmse_views": 4749826,
+    "r2_views": 0.5167,
+    "r2_log_views": 0.7912
+  },
+  "by_follower_band": {
+    "nano_micro": {
+      "test_posts": 4181,
+      "ml_mae_views": 39996,
+      "baseline_mae_views": 40566,
+      "ml_mdae_views": 1259,
+      "baseline_mdae_views": 1468,
+      "ml_r2_log": 0.6722,
+      "baseline_r2_log": 0.5747
+    },
+    "mid": {
+      "test_posts": 2233,
+      "ml_mae_views": 193183,
+      "baseline_mae_views": 197880,
+      "ml_mdae_views": 13120,
+      "baseline_mdae_views": 17099,
+      "ml_r2_log": 0.6109,
+      "baseline_r2_log": 0.469
+    },
+    "macro": {
+      "test_posts": 3671,
+      "ml_mae_views": 1596954,
+      "baseline_mae_views": 1851264,
+      "ml_mdae_views": 175217,
+      "baseline_mdae_views": 202430,
+      "ml_r2_log": 0.7277,
+      "baseline_r2_log": 0.6202
+    }
+  },
+  "top_feature_importances": {
+    "prior_recent5_median_log_views": 0.6397,
+    "prior_mean_log_views": 0.2586,
+    "duration_sec": 0.0342,
+    "is_short": 0.0135,
+    "prior_short_ratio": 0.0076,
+    "prior_median_log_views": 0.0062,
+    "prior_category_median_log_views": 0.0021,
+    "prior_std_log_views": 0.0021,
+    "tag_count": 0.0019,
+    "title_len": 0.0012
+  }
+}

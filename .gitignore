@@ -4,6 +4,7 @@
 *.sqlite
 *.sqlite3
 tranchewise.db
+backend/data/
 .venv/
 venv/
 __pycache__/

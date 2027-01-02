@@ -239,6 +239,30 @@ def update_tranche(campaign_id: int, req: UpdateTrancheRequest) -> Dict[str, Any
     return {"status": "updated", "pipeline": pipeline_res}
 
 
+@app.post("/api/campaigns/{campaign_id}/approve-plan")
+def approve_campaign_plan(campaign_id: int) -> Dict[str, Any]:
+    conn = get_connection()
+    row = conn.execute("SELECT id, name FROM campaigns WHERE id = ?", (campaign_id,)).fetchone()
+    if not row:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Campaign not found")
+    camp = row_to_dict(row)
+    now_ts = _now_iso()
+    conn.execute(
+        "UPDATE campaigns SET plan_approved = 1, plan_approved_at = ? WHERE id = ?",
+        (now_ts, campaign_id),
+    )
+    conn.commit()
+    conn.close()
+    log_activity(
+        campaign_id,
+        "plan_approved",
+        f"Brand Manager approved initial Tranche 1 plan for '{camp['name']}'.",
+        now_ts,
+    )
+    return {"status": "approved", "campaign_id": campaign_id, "plan_approved_at": now_ts}
+
+
 @app.post("/api/campaigns/{campaign_id}/run-agents")
 def trigger_agents(campaign_id: int) -> Dict[str, Any]:
     try:

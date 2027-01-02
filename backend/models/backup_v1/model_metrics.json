@@ -1,0 +1,24 @@
+{
+  "model_type": "GradientBoostingRegressor + Quantile Intervals (15th/85th)",
+  "training_samples": 345,
+  "validation_samples": 87,
+  "total_historical_posts": 432,
+  "r2_score": 0.6101,
+  "cv_r2_mean": 0.2626,
+  "mae_views": 17557,
+  "rmse_views": 36249,
+  "interval_coverage": 0.678,
+  "feature_importances": {
+    "creator_avg_views": 0.5709,
+    "log_followers": 0.2239,
+    "trend_alignment": 0.0745,
+    "avg_engagement_rate": 0.0571,
+    "has_video": 0.0486,
+    "day_of_week": 0.0196,
+    "engagement_volatility": 0.0021,
+    "historical_reliability": 0.0016,
+    "historical_ctr": 0.0015,
+    "is_youtube": 0.0002,
+    "is_skincare": 0.0
+  }
+}

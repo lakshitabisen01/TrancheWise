@@ -21,7 +21,7 @@ import {
   CartesianGrid,
 } from 'recharts';
 import type { Campaign, CampaignDashboardData, NavSection } from '../types';
-import { formatCompact, formatINR } from '../api';
+import { api, formatCompact, formatINR } from '../api';
 import { ProvenanceBadge } from './ProvenanceBadge';
 import { CreatorAvatar } from './CreatorAvatar';
 
@@ -29,6 +29,7 @@ interface OverviewSectionProps {
   data: CampaignDashboardData;
   campaigns: Campaign[];
   onNavigate: (section: NavSection) => void;
+  onUpdated?: () => void;
   budget3D?: React.ReactNode;
 }
 
@@ -36,10 +37,22 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
   data,
   campaigns,
   onNavigate,
+  onUpdated,
   budget3D,
 }) => {
   const [viewMode, setViewMode] = useState<'forecast' | 'capital3d'>('forecast');
   const [showActivity, setShowActivity] = useState(true);
+  const [approvingPlan, setApprovingPlan] = useState(false);
+
+  const handleApprovePlan = async () => {
+    setApprovingPlan(true);
+    try {
+      await api.approvePlan(data.campaign.id);
+      onUpdated?.();
+    } finally {
+      setApprovingPlan(false);
+    }
+  };
 
   const { campaign, recommendations, performance_logs, activity_logs, ml_metrics } = data;
   const initialBudget = campaign.total_budget * (campaign.initial_tranche_pct / 100);
@@ -87,6 +100,21 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           >
             + New Campaign
           </button>
+          {campaign.plan_approved ? (
+            <span className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#DDE7E1] text-[#1E4D3B] border border-[#B6CEC0] inline-flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              Tranche 1 Plan Approved
+            </span>
+          ) : (
+            <button
+              onClick={handleApprovePlan}
+              disabled={approvingPlan}
+              className="px-3.5 py-2 rounded-xl text-xs btn-secondary inline-flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#1E4D3B]" />
+              <span>{approvingPlan ? 'Approving...' : 'Approve Tranche 1 Plan'}</span>
+            </button>
+          )}
           <button
             onClick={() => onNavigate(performance_logs.length > 0 ? 'reallocation' : 'performance')}
             className="px-4 py-2 rounded-xl text-xs btn-primary inline-flex items-center gap-1.5"

@@ -180,6 +180,58 @@ def handle_copilot_query(campaign_id: Optional[int], message: str) -> Dict[str, 
                 "campaign_id": cid,
             }
 
+    # 1b. Remove / exclude a creator ("Remove <creator>", "Drop <creator>", "Exclude <creator>")
+    if any(k in lower for k in ["remove ", "exclude ", "drop "]) and not any(k in lower for k in ["sample", "budget"]):
+        matched = _find_creator_in_text(msg, recs)
+        if matched:
+            target = matched[0]
+            conn.execute(
+                "UPDATE creator_recommendations SET allocation_tier = 'rejected', initial_allocation_inr = 0.0, recommended = 0 WHERE campaign_id = ? AND creator_id = ?",
+                (cid, target["creator_id"]),
+            )
+            # Re-allocate freed Tranche 1 budget to next eligible reserved creator if any
+            initial_budget = camp["total_budget"] * (camp["initial_tranche_pct"] / 100.0)
+            updated_recs = [
+                row_to_dict(r)
+                for r in conn.execute(
+                    """
+                    SELECT cr.*, c.handle_anon, c.display_name, c.simulated_cost_inr
+                    FROM creator_recommendations cr
+                    JOIN creators c ON cr.creator_id = c.id
+                    WHERE cr.campaign_id = ?
+                    ORDER BY cr.decision_score DESC
+                    """,
+                    (cid,),
+                ).fetchall()
+            ]
+            testing_used = sum(float(r["initial_allocation_inr"]) for r in updated_recs if r["allocation_tier"] == "testing")
+            rem_testing = max(0.0, initial_budget - testing_used)
+            promoted = []
+            for r in updated_recs:
+                cost = float(r["simulated_cost_inr"] or 0)
+                if r["allocation_tier"] == "reserved" and r["risk_level"] != "high" and r["decision_score"] >= 55.0 and cost > 0 and rem_testing >= cost:
+                    conn.execute(
+                        "UPDATE creator_recommendations SET allocation_tier = 'testing', initial_allocation_inr = ?, recommended = 1 WHERE campaign_id = ? AND creator_id = ?",
+                        (cost, cid, r["creator_id"]),
+                    )
+                    rem_testing -= cost
+                    promoted.append(r["display_name"])
+            conn.commit()
+            conn.close()
+            log_activity(
+                cid,
+                "copilot_removed_creator",
+                f"Co-Pilot removed {target['display_name']} ({target['creator_id']}) from the plan and updated Tranche 1.",
+                datetime.now(timezone.utc).isoformat(),
+            )
+            promo_note = f" Promoted {', '.join(promoted)} into Tranche 1." if promoted else ""
+            return {
+                "reply": f"Removed **{target['display_name']}** from the campaign plan and updated Tranche 1.{promo_note}",
+                "action_taken": "removed_creator",
+                "state_changed": True,
+                "campaign_id": cid,
+            }
+
     # 2. Budget simulation / update ("What happens if I reduce my budget to ₹6 lakh?")
     if any(k in lower for k in ["budget", "reduce", "increase", "what happens if"]):
         parsed = parse_natural_language_campaign(msg)
@@ -190,7 +242,7 @@ def handle_copilot_query(campaign_id: Optional[int], message: str) -> Dict[str, 
             new_res = new_budget * (camp["reserved_tranche_pct"] / 100.0)
 
             # Check if user wants simulation vs direct apply
-            apply_now = any(k in lower for k in ["apply", "set budget", "change budget", "update budget"])
+            apply_now = any(k in lower for k in ["apply", "set budget", "change budget", "update budget", "cut budget", "reduce budget", "cut the budget", "reduce my budget"])
             # Simulate which creators fit in new_init
             affordable = []
             rem = new_init

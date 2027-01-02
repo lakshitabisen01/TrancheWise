@@ -28,6 +28,8 @@ export interface Campaign {
   spent_budget: number;
   status: string;
   raw_prompt?: string | null;
+  plan_approved?: number;
+  plan_approved_at?: string | null;
   created_at: string;
 }
 
@@ -77,6 +79,7 @@ export interface CreatorRecommendation {
   initial_allocation_inr: number;
   reserved_allocation_inr: number;
   reasoning: string;
+  trade_off?: string;
   source?: string;
   has_enough_data?: boolean;
 }
@@ -148,11 +151,37 @@ export interface MLMetrics {
   training_samples: number;
   validation_samples: number;
   total_historical_posts: number;
+  total_channels?: number;
+  train_date_range?: string;
+  test_date_range?: string;
   r2_score: number;
+  r2_log_views?: number;
   cv_r2_mean?: number;
   mae_views: number;
+  mdae_views?: number;
   rmse_views: number;
   interval_coverage: number;
+  baseline?: {
+    name: string;
+    mae_views: number;
+    mdae_views: number;
+    rmse_views: number;
+    r2_views: number;
+    r2_log_views: number;
+  };
+  by_follower_band?: Record<
+    string,
+    {
+      test_posts: number;
+      ml_mae_views: number;
+      baseline_mae_views: number;
+      ml_mdae_views: number;
+      baseline_mdae_views: number;
+      ml_r2_log: number;
+      baseline_r2_log: number;
+    }
+  >;
+  limitations?: string[];
   feature_importances: Record<string, number>;
 }
 

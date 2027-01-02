@@ -181,6 +181,11 @@ export const api = {
     request<{ campaign_id: number; testing_committed_inr: number }>(`/campaigns/${campaignId}/run-agents`, {
       method: 'POST',
     }),
+  approvePlan: (campaignId: number) =>
+    request<{ status: string; campaign_id: number; plan_approved_at: string }>(
+      `/campaigns/${campaignId}/approve-plan`,
+      { method: 'POST' }
+    ),
   logPerformance: (
     campaignId: number,
     payload: {

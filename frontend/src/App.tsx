@@ -417,6 +417,7 @@ export function App() {
                         data={dashboard}
                         campaigns={campaigns}
                         onNavigate={(s) => navigateToDashboard(s)}
+                        onUpdated={() => loadAll(dashboard.campaign.id)}
                         budget3D={budget3DNode}
                       />
                     )}

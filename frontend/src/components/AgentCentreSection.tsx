@@ -304,6 +304,46 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
               </div>
             </div>
 
+            {mlMetrics.baseline && (
+              <div className="p-4 rounded-xl bg-[#F6F3EC] border border-[#DED8CC] space-y-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-[#1C2420]">
+                    Chronological Holdout vs. Baseline ({mlMetrics.test_date_range || 'Newest 20%'})
+                  </span>
+                  <span className="text-[11px] text-[#5C645E]">
+                    Baseline: {mlMetrics.baseline.name}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 tabular-nums">
+                  <div className="p-2.5 rounded-lg bg-white border border-[#DED8CC]">
+                    <div className="text-[11px] text-[#5C645E]">Median Error (MdAE)</div>
+                    <div className="font-semibold text-[#1C2420] mt-0.5">
+                      ML {mlMetrics.mdae_views?.toLocaleString() ?? '—'} vs Baseline {mlMetrics.baseline.mdae_views.toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-white border border-[#DED8CC]">
+                    <div className="text-[11px] text-[#5C645E]">Mean Error (MAE)</div>
+                    <div className="font-semibold text-[#1C2420] mt-0.5">
+                      ML {mlMetrics.mae_views.toLocaleString()} vs Baseline {mlMetrics.baseline.mae_views.toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-white border border-[#DED8CC]">
+                    <div className="text-[11px] text-[#5C645E]">Log-Views R²</div>
+                    <div className="font-semibold text-[#1E4D3B] mt-0.5">
+                      ML {mlMetrics.r2_log_views ?? mlMetrics.r2_score} vs Baseline {mlMetrics.baseline.r2_log_views}
+                    </div>
+                  </div>
+                </div>
+                {mlMetrics.limitations && mlMetrics.limitations.length > 0 && (
+                  <ul className="list-disc list-inside text-[11px] text-[#5C645E] space-y-0.5 pt-1">
+                    {mlMetrics.limitations.map((lim, idx) => (
+                      <li key={idx}>{lim}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
             {importanceData.length > 0 && (
               <div className="p-4 rounded-xl bg-[#F6F3EC] border border-[#DED8CC]">
                 <div className="text-[11px] uppercase tracking-wider text-[#5C645E] mb-2">
@@ -329,6 +369,23 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
 
         {activeAgentTab === 'campaign_auditor' && (
           <div className="space-y-4">
+            {Array.isArray(auditRun?.output_json?.disagreements) && auditRun.output_json.disagreements.length > 0 && (
+              <div className="p-4 rounded-xl bg-[#ECE7DD]/70 border border-[#DED8CC] space-y-2.5">
+                <div className="text-xs font-semibold text-[#1C2420]">
+                  Agent Disagreements &amp; Central Engine Resolutions ({auditRun.output_json.disagreements.length})
+                </div>
+                <div className="space-y-2">
+                  {auditRun.output_json.disagreements.map((d: any, idx: number) => (
+                    <div key={idx} className="p-3 rounded-lg bg-white border border-[#DED8CC] text-xs space-y-1">
+                      <div className="font-semibold text-[#1C2420]">{d.display_name}</div>
+                      <div className="text-[11px] text-[#8A3319]">{d.conflict}</div>
+                      <div className="text-[11px] text-[#1E4D3B] font-medium">Resolution: {d.resolution}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <p className="text-xs text-[#5C645E]">{auditRun?.summary || 'Waiting for audit.'}</p>
 
