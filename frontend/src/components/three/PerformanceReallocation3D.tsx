@@ -35,7 +35,7 @@ const CreatorBar3D: React.FC<{
         <boxGeometry args={[0.55, 1, 0.55]} />
         <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.45} metalness={0.4} roughness={0.3} />
       </mesh>
-      <Html position={[0, -1.35, 0]} center>
+      <Html position={[0, -1.35, 0]} center zIndexRange={[10, 0]}>
         <div className="text-center whitespace-nowrap pointer-events-none">
           <div className="text-[10px] font-semibold text-white">{label}</div>
           <div className="text-[9px] text-[#C98A2B]">{sublabel}</div>

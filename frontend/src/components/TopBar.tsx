@@ -63,14 +63,14 @@ export const TopBar: React.FC<TopBarProps> = ({
           <Menu className="w-5 h-5" />
         </button>
 
-        <div className="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
           <span className="text-[11px] uppercase tracking-wider text-[#7D847E] font-semibold hidden sm:inline shrink-0">
             Campaign
           </span>
           <select
             value={selectedCampaignId ?? ''}
             onChange={(e) => onSelectCampaign(Number(e.target.value))}
-            className="input-dark rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-medium w-full min-w-[140px] sm:w-[210px] lg:w-[225px] shrink-0 truncate"
+            className="input-dark rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-medium w-full min-w-0 max-w-[225px] truncate"
           >
             {campaigns.map((c) => (
               <option key={c.id} value={c.id}>

@@ -74,7 +74,7 @@ const CentralSphere: React.FC<{ anyAnalyzing: boolean }> = ({ anyAnalyzing }) =>
         <torusGeometry args={[1.52, 0.014, 16, 64]} />
         <meshStandardMaterial color="#C98A2B" emissive="#C98A2B" emissiveIntensity={0.45} />
       </mesh>
-      <Html position={[0, 1.32, 0]} center>
+      <Html position={[0, 1.32, 0]} center zIndexRange={[10, 0]}>
         <div className="px-2.5 py-1 rounded-full bg-[#1C2420]/95 border border-[#3E7B64]/50 text-[10px] font-semibold text-[#F6F3EC] whitespace-nowrap shadow-lg">
           Central Decision Engine
         </div>
@@ -135,7 +135,7 @@ const AgentNode: React.FC<{
           metalness={0.7}
         />
       </mesh>
-      <Html position={[pos[0], pos[1] - 0.62, pos[2]]} center>
+      <Html position={[pos[0], pos[1] - 0.62, pos[2]]} center zIndexRange={[10, 0]}>
         <div className="px-2.5 py-1 rounded-lg bg-[#1C2420]/95 border border-white/15 text-[10px] text-center whitespace-nowrap shadow">
           <div className="font-semibold text-white">{label}</div>
           <div className="uppercase tracking-wider text-[9px]" style={{ color }}>

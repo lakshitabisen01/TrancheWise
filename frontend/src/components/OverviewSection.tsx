@@ -123,8 +123,10 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           </div>
           <div className="mt-2.5 w-full h-1.5 rounded-full bg-[#DED8CC] overflow-hidden">
             <div
-              className="h-full bg-[#1E4D3B]"
-              style={{ width: `${campaign.initial_tranche_pct}%` }}
+              className="h-full bg-[#1E4D3B] transition-all duration-300"
+              style={{
+                width: `${Math.min(100, Math.round((testingCommitted / Math.max(1, initialBudget)) * 100))}%`,
+              }}
             />
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-[#5C645E] tabular-nums">
@@ -208,10 +210,10 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             chartData.length > 0 ? (
               <div className="h-64 min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} margin={{ top: 10, right: 8, left: -12, bottom: 0 }}>
+                  <BarChart data={chartData} margin={{ top: 10, right: 12, left: 4, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#DED8CC" />
                     <XAxis dataKey="name" stroke="#5C645E" fontSize={11} interval={0} tick={{ fontSize: 10 }} />
-                    <YAxis stroke="#5C645E" fontSize={11} width={44} tickFormatter={(v) => formatCompact(v)} />
+                    <YAxis stroke="#5C645E" fontSize={11} width={52} tickFormatter={(v) => formatCompact(v)} />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: '#FFFFFF',

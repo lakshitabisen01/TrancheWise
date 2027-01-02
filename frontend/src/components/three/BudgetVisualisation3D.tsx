@@ -62,7 +62,7 @@ const BudgetRingScene: React.FC<BudgetVisualisation3DProps> = ({
         <meshStandardMaterial color="#C98A2B" emissive="#A8701E" emissiveIntensity={0.35} />
       </mesh>
 
-      <Html position={[0, 0.1, 0]} center>
+      <Html position={[0, 0.1, 0]} center zIndexRange={[10, 0]}>
         <div className="text-center pointer-events-none select-none">
           <div className="text-[10px] uppercase tracking-wider text-[#B4BAB3]">Total Capital</div>
           <div className="text-sm font-display font-bold text-white whitespace-nowrap tabular-nums">

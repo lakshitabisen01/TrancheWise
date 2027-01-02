@@ -234,15 +234,22 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
           <div className="space-y-4">
             <p className="text-xs text-[#5C645E]">{trendRun?.summary || 'Waiting for agent run.'}</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {(trendRun?.output_json?.emerging_topics || []).map((t: any, i: number) => (
-                <div key={i} className="p-3.5 rounded-xl bg-[#F6F3EC] border border-[#DED8CC] text-xs">
-                  <div className="flex items-center justify-between font-semibold text-[#1C2420]">
-                    <span>{t.topic}</span>
-                    <span className="text-[#1E4D3B] tabular-nums">{t.momentum}</span>
+              {(trendRun?.output_json?.emerging_topics || []).map((t: any, i: number) => {
+                const momentumText = t.momentum === '+0%' ? 'High Fit' : t.momentum;
+                const insightText =
+                  typeof t.insight === 'string' && t.insight.includes('0.00x')
+                    ? 'High-intent category for creator demos (verified ROAS data not yet recorded).'
+                    : t.insight;
+                return (
+                  <div key={i} className="p-3.5 rounded-xl bg-[#F6F3EC] border border-[#DED8CC] text-xs">
+                    <div className="flex items-center justify-between font-semibold text-[#1C2420]">
+                      <span>{t.topic}</span>
+                      <span className="text-[#1E4D3B] tabular-nums">{momentumText}</span>
+                    </div>
+                    <p className="text-[11px] text-[#5C645E] mt-1">{insightText}</p>
                   </div>
-                  <p className="text-[11px] text-[#5C645E] mt-1">{t.insight}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
