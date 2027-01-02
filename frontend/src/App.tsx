@@ -3,8 +3,13 @@ import { Loader2, AlertTriangle, RefreshCw, PlusCircle, Database } from 'lucide-
 import type { AuthStatus, Campaign, CampaignDashboardData, NavSection } from './types';
 import { api } from './api';
 import { HomePage } from './components/HomePage';
-import { Sidebar } from './components/Sidebar';
-import { TopBar } from './components/TopBar';
+
+const Sidebar = lazy(() =>
+  import('./components/Sidebar').then((m) => ({ default: m.Sidebar }))
+);
+const TopBar = lazy(() =>
+  import('./components/TopBar').then((m) => ({ default: m.TopBar }))
+);
 
 const AllocationSummaryDrawer = lazy(() =>
   import('./components/AllocationSummaryDrawer').then((m) => ({ default: m.AllocationSummaryDrawer }))
@@ -243,32 +248,36 @@ export function App() {
     <div className="h-screen w-screen overflow-hidden flex bg-[#F6F3EC] text-[#1C2420]">
       {/* Desktop Sidebar */}
       <div className="hidden lg:flex">
-        <Sidebar
-          activeSection={activeSection}
-          onSelect={(s) => navigateToDashboard(s)}
-          onGoHome={navigateHome}
-          flaggedCount={flaggedCount}
-          pendingReallocation={pendingReallocation}
-        />
+        <Suspense fallback={<div className="w-60 shrink-0 bg-[#1C2420]" />}>
+          <Sidebar
+            activeSection={activeSection}
+            onSelect={(s) => navigateToDashboard(s)}
+            onGoHome={navigateHome}
+            flaggedCount={flaggedCount}
+            pendingReallocation={pendingReallocation}
+          />
+        </Suspense>
       </div>
 
       {/* Mobile Sidebar Overlay */}
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="relative z-10 flex">
-            <Sidebar
-              activeSection={activeSection}
-              onSelect={(s) => {
-                navigateToDashboard(s);
-                setMobileNavOpen(false);
-              }}
-              onGoHome={() => {
-                navigateHome();
-                setMobileNavOpen(false);
-              }}
-              flaggedCount={flaggedCount}
-              pendingReallocation={pendingReallocation}
-            />
+            <Suspense fallback={<div className="w-60 shrink-0 bg-[#1C2420]" />}>
+              <Sidebar
+                activeSection={activeSection}
+                onSelect={(s) => {
+                  navigateToDashboard(s);
+                  setMobileNavOpen(false);
+                }}
+                onGoHome={() => {
+                  navigateHome();
+                  setMobileNavOpen(false);
+                }}
+                flaggedCount={flaggedCount}
+                pendingReallocation={pendingReallocation}
+              />
+            </Suspense>
           </div>
           <div
             className="flex-1 bg-[#1C2420]/40 backdrop-blur-sm"
@@ -279,26 +288,28 @@ export function App() {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <TopBar
-          campaigns={campaigns}
-          selectedCampaignId={selectedCampaignId}
-          dashboard={dashboard}
-          onSelectCampaign={handleSelectCampaign}
-          onNavigate={(s) => navigateToDashboard(s)}
-          onRefresh={() => loadAll()}
-          loading={loading}
-          onToggleCopilot={() => setCopilotOpen((v) => !v)}
-          copilotOpen={copilotOpen}
-          onToggleMobileNav={() => setMobileNavOpen((v) => !v)}
-          includeSample={includeSample}
-          onOpenSampleModal={() => {
-            setSampleError(null);
-            setSamplePromptOpen((v) => !v);
-          }}
-          authStatus={authStatus}
-          onOpenAuthModal={() => setAuthModalOpen(true)}
-          onOpenLedger={() => setLedgerOpen(true)}
-        />
+        <Suspense fallback={<div className="h-15 border-b border-[#DED8CC] bg-[#FCFBF8]" />}>
+          <TopBar
+            campaigns={campaigns}
+            selectedCampaignId={selectedCampaignId}
+            dashboard={dashboard}
+            onSelectCampaign={handleSelectCampaign}
+            onNavigate={(s) => navigateToDashboard(s)}
+            onRefresh={() => loadAll()}
+            loading={loading}
+            onToggleCopilot={() => setCopilotOpen((v) => !v)}
+            copilotOpen={copilotOpen}
+            onToggleMobileNav={() => setMobileNavOpen((v) => !v)}
+            includeSample={includeSample}
+            onOpenSampleModal={() => {
+              setSampleError(null);
+              setSamplePromptOpen((v) => !v);
+            }}
+            authStatus={authStatus}
+            onOpenAuthModal={() => setAuthModalOpen(true)}
+            onOpenLedger={() => setLedgerOpen(true)}
+          />
+        </Suspense>
 
         <div className="flex-1 flex overflow-hidden">
           <main className="flex-1 overflow-y-auto p-4 lg:p-6">
