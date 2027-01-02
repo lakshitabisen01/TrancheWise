@@ -5,15 +5,15 @@ export type ProvenanceKind = 'actual' | 'ml' | 'simulated';
 const STYLES: Record<ProvenanceKind, { label: string; cls: string }> = {
   actual: {
     label: 'Verified Data',
-    cls: 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]',
+    cls: 'bg-[#DDE7E1] text-[#1E4D3B] border-[#B6CEC0]',
   },
   ml: {
     label: 'ML Forecast',
-    cls: 'bg-[#EEF2FF] text-[#4338CA] border-[#C7D2FE]',
+    cls: 'bg-[#ECE7DD] text-[#1C2420] border-[#CFC8BA]',
   },
   simulated: {
     label: 'Estimated',
-    cls: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
+    cls: 'bg-[#C98A2B]/15 text-[#8B5A12] border-[#C98A2B]/40',
   },
 };
 

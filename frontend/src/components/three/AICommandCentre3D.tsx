@@ -16,10 +16,10 @@ const AGENTS: { key: string; label: string; pos: [number, number, number]; phase
 ];
 
 function statusColor(status: AgentStatus): string {
-  if (status === 'analyzing') return '#10B981';
-  if (status === 'completed') return '#6366F1';
-  if (status === 'error') return '#F43F5E';
-  return '#64748B';
+  if (status === 'analyzing') return '#C98A2B';
+  if (status === 'completed') return '#3E7B64';
+  if (status === 'error') return '#C45D3E';
+  return '#8C948D';
 }
 
 const CentralSphere: React.FC<{ anyAnalyzing: boolean }> = ({ anyAnalyzing }) => {
@@ -50,8 +50,8 @@ const CentralSphere: React.FC<{ anyAnalyzing: boolean }> = ({ anyAnalyzing }) =>
       <mesh ref={meshRef}>
         <icosahedronGeometry args={[0.92, 2]} />
         <meshStandardMaterial
-          color="#6366F1"
-          emissive={anyAnalyzing ? '#10B981' : '#6366F1'}
+          color="#3E7B64"
+          emissive={anyAnalyzing ? '#C98A2B' : '#3E7B64'}
           emissiveIntensity={anyAnalyzing ? 0.95 : 0.45}
           wireframe
         />
@@ -59,8 +59,8 @@ const CentralSphere: React.FC<{ anyAnalyzing: boolean }> = ({ anyAnalyzing }) =>
       <mesh>
         <sphereGeometry args={[0.66, 32, 32]} />
         <meshStandardMaterial
-          color="#1E293B"
-          emissive="#0F172A"
+          color="#28332E"
+          emissive="#1C2420"
           emissiveIntensity={0.45}
           roughness={0.25}
           metalness={0.75}
@@ -68,14 +68,14 @@ const CentralSphere: React.FC<{ anyAnalyzing: boolean }> = ({ anyAnalyzing }) =>
       </mesh>
       <mesh ref={ring1Ref}>
         <torusGeometry args={[1.32, 0.022, 16, 64]} />
-        <meshStandardMaterial color="#6366F1" emissive="#6366F1" emissiveIntensity={0.6} />
+        <meshStandardMaterial color="#3E7B64" emissive="#3E7B64" emissiveIntensity={0.6} />
       </mesh>
       <mesh ref={ring2Ref}>
         <torusGeometry args={[1.52, 0.014, 16, 64]} />
-        <meshStandardMaterial color="#10B981" emissive="#10B981" emissiveIntensity={0.45} />
+        <meshStandardMaterial color="#C98A2B" emissive="#C98A2B" emissiveIntensity={0.45} />
       </mesh>
       <Html position={[0, 1.32, 0]} center>
-        <div className="px-2.5 py-1 rounded-full bg-[#0F172A]/95 border border-[#6366F1]/50 text-[10px] font-semibold text-[#F8FAFC] whitespace-nowrap shadow-lg">
+        <div className="px-2.5 py-1 rounded-full bg-[#1C2420]/95 border border-[#3E7B64]/50 text-[10px] font-semibold text-[#F6F3EC] whitespace-nowrap shadow-lg">
           Central Decision Engine
         </div>
       </Html>
@@ -136,7 +136,7 @@ const AgentNode: React.FC<{
         />
       </mesh>
       <Html position={[pos[0], pos[1] - 0.62, pos[2]]} center>
-        <div className="px-2.5 py-1 rounded-lg bg-[#0F172A]/95 border border-white/15 text-[10px] text-center whitespace-nowrap shadow">
+        <div className="px-2.5 py-1 rounded-lg bg-[#1C2420]/95 border border-white/15 text-[10px] text-center whitespace-nowrap shadow">
           <div className="font-semibold text-white">{label}</div>
           <div className="uppercase tracking-wider text-[9px]" style={{ color }}>
             {status}
@@ -148,15 +148,15 @@ const AgentNode: React.FC<{
 };
 
 const FallbackCommand2D: React.FC<{ statuses: Record<string, AgentStatus> }> = ({ statuses }) => (
-  <div className="w-full h-full flex flex-col items-center justify-center p-6 bg-[#0F172A]">
-    <div className="w-20 h-20 rounded-full bg-[#4F46E5]/25 border-2 border-[#6366F1] flex items-center justify-center text-xs font-semibold text-white text-center mb-6 shadow-lg">
+  <div className="w-full h-full flex flex-col items-center justify-center p-6 bg-[#1C2420]">
+    <div className="w-20 h-20 rounded-full bg-[#1E4D3B]/25 border-2 border-[#3E7B64] flex items-center justify-center text-xs font-semibold text-white text-center mb-6 shadow-lg">
       Decision Engine
     </div>
     <div className="grid grid-cols-3 gap-4 w-full max-w-lg">
       {AGENTS.map((a) => {
         const s = statuses[a.key] || 'idle';
         return (
-          <div key={a.key} className="p-3 rounded-xl bg-[#1E293B] border border-white/10 text-center">
+          <div key={a.key} className="p-3 rounded-xl bg-[#28332E] border border-white/10 text-center">
             <div className="text-xs font-semibold text-white">{a.label}</div>
             <div className="text-[11px] uppercase mt-1" style={{ color: statusColor(s) }}>
               {s}
@@ -174,10 +174,10 @@ export const AICommandCentre3D: React.FC<AICommandCentre3DProps> = ({ statuses }
   return (
     <WebGLGuard fallback={<FallbackCommand2D statuses={statuses} />}>
       <Canvas camera={{ position: [0, 0.1, 7.0], fov: 45 }} dpr={[1, 1.5]}>
-        <color attach="background" args={['#0F172A']} />
+        <color attach="background" args={['#1C2420']} />
         <ambientLight intensity={0.85} />
-        <pointLight position={[5, 5, 5]} intensity={1.4} color="#6366F1" />
-        <pointLight position={[-5, -3, 4]} intensity={1.1} color="#10B981" />
+        <pointLight position={[5, 5, 5]} intensity={1.4} color="#3E7B64" />
+        <pointLight position={[-5, -3, 4]} intensity={1.1} color="#C98A2B" />
         <CentralSphere anyAnalyzing={anyAnalyzing} />
         {AGENTS.map((a) => (
           <AgentNode

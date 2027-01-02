@@ -2,6 +2,7 @@
 import { Loader2, AlertTriangle, RefreshCw, PlusCircle, Database } from 'lucide-react';
 import type { AuthStatus, Campaign, CampaignDashboardData, NavSection } from './types';
 import { api } from './api';
+import { AllocationSummaryDrawer } from './components/AllocationSummaryDrawer';
 import { AuthModal } from './components/AuthModal';
 import { HomePage } from './components/HomePage';
 import { Sidebar } from './components/Sidebar';
@@ -29,8 +30,8 @@ const PerformanceReallocation3D = lazy(() =>
 );
 
 const ThreeFallback = (
-  <div className="w-full h-full flex items-center justify-center text-xs text-[#475569] gap-2 bg-[#0F172A] text-[#F8FAFC]">
-    <Loader2 className="w-4 h-4 animate-spin text-[#4F46E5]" />
+  <div className="w-full h-full flex items-center justify-center text-xs text-[#5C645E] gap-2 bg-[#1C2420] text-[#F6F3EC]">
+    <Loader2 className="w-4 h-4 animate-spin text-[#1E4D3B]" />
     <span>Loading 3D view...</span>
   </div>
 );
@@ -77,6 +78,7 @@ export function App() {
     username: null,
   });
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [ledgerOpen, setLedgerOpen] = useState(false);
 
   const refreshAuth = useCallback(async () => {
     try {
@@ -215,7 +217,7 @@ export function App() {
   ) : null;
 
   return (
-    <div className="h-screen w-screen overflow-hidden flex bg-[#F8FAFC] text-[#0F172A]">
+    <div className="h-screen w-screen overflow-hidden flex bg-[#F6F3EC] text-[#1C2420]">
       {/* Desktop Sidebar */}
       <div className="hidden lg:flex">
         <Sidebar
@@ -246,7 +248,7 @@ export function App() {
             />
           </div>
           <div
-            className="flex-1 bg-[#0F172A]/40 backdrop-blur-sm"
+            className="flex-1 bg-[#1C2420]/40 backdrop-blur-sm"
             onClick={() => setMobileNavOpen(false)}
           />
         </div>
@@ -272,20 +274,21 @@ export function App() {
           }}
           authStatus={authStatus}
           onOpenAuthModal={() => setAuthModalOpen(true)}
+          onOpenLedger={() => setLedgerOpen(true)}
         />
 
         <div className="flex-1 flex overflow-hidden">
           <main className="flex-1 overflow-y-auto p-4 lg:p-6">
             {loading && !dashboard ? (
-              <div className="h-full flex flex-col items-center justify-center gap-3 text-[#475569]">
-                <Loader2 className="w-7 h-7 animate-spin text-[#4F46E5]" />
+              <div className="h-full flex flex-col items-center justify-center gap-3 text-[#5C645E]">
+                <Loader2 className="w-7 h-7 animate-spin text-[#1E4D3B]" />
                 <p className="text-sm">Loading your TrancheWise workspace...</p>
               </div>
             ) : error && !dashboard ? (
               <div className="h-full flex flex-col items-center justify-center gap-4 text-center max-w-md mx-auto">
-                <AlertTriangle className="w-10 h-10 text-[#DC2626]" />
-                <div className="text-base font-semibold text-[#0F172A]">Unable to Reach Backend</div>
-                <p className="text-xs text-[#475569]">{error}</p>
+                <AlertTriangle className="w-10 h-10 text-[#C45D3E]" />
+                <div className="text-base font-semibold text-[#1C2420]">Unable to Reach Backend</div>
+                <p className="text-xs text-[#5C645E]">{error}</p>
                 <button
                   onClick={() => loadAll()}
                   className="px-4 py-2 rounded-xl btn-primary text-xs inline-flex items-center gap-2"
@@ -296,18 +299,18 @@ export function App() {
             ) : (
               <div className="max-w-7xl mx-auto">
                 {samplePromptOpen && (
-                  <div className="mb-6 surface-card rounded-2xl p-4 border-[#D97706]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="mb-6 surface-card rounded-2xl p-4 border-[#C98A2B]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-1">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-[#0F172A]">
-                        <Database className="w-4 h-4 text-[#4F46E5]" />
+                      <div className="flex items-center gap-2 text-xs font-semibold text-[#1C2420]">
+                        <Database className="w-4 h-4 text-[#1E4D3B]" />
                         <span>Sample data (off by default)</span>
                       </div>
-                      <p className="text-[11px] text-[#475569]">
+                      <p className="text-[11px] text-[#5C645E]">
                         {includeSample
                           ? 'Sample data is currently shown. Clearing removes only sample data and keeps your real imported/manual creators.'
                           : 'Load the sample Sunscreen campaign and creators to explore the workflow.'}
                       </p>
-                      {sampleError && <p className="text-[11px] text-[#B91C1C]">{sampleError}</p>}
+                      {sampleError && <p className="text-[11px] text-[#9F3E22]">{sampleError}</p>}
                     </div>
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
                       <button
@@ -338,8 +341,8 @@ export function App() {
 
                 {!dashboard && activeSection !== 'create' && (
                   <div className="surface-card rounded-2xl p-8 text-center max-w-lg mx-auto my-10 space-y-4">
-                    <h2 className="font-display text-xl font-semibold text-[#0F172A]">No active campaigns yet</h2>
-                    <p className="text-xs text-[#475569] leading-relaxed">
+                    <h2 className="font-display text-xl font-semibold text-[#1C2420]">No active campaigns yet</h2>
+                    <p className="text-xs text-[#5C645E] leading-relaxed">
                       Create your first campaign to discover YouTube creators, add Instagram creators, and plan your testing & reserved budget tranches.
                     </p>
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
@@ -354,7 +357,7 @@ export function App() {
                         onClick={() => setSamplePromptOpen(true)}
                         className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs btn-secondary inline-flex items-center justify-center gap-2"
                       >
-                        <Database className="w-4 h-4 text-[#4F46E5]" />
+                        <Database className="w-4 h-4 text-[#1E4D3B]" />
                         <span>Sample data</span>
                       </button>
                     </div>
@@ -463,6 +466,14 @@ export function App() {
         authStatus={authStatus}
         onClose={() => setAuthModalOpen(false)}
         onAuthChanged={refreshAuth}
+      />
+
+      <AllocationSummaryDrawer
+        open={ledgerOpen}
+        onClose={() => setLedgerOpen(false)}
+        dashboard={dashboard}
+        onNavigate={(s) => navigateToDashboard(s)}
+        onUpdated={() => selectedCampaignId && loadAll(selectedCampaignId)}
       />
     </div>
   );

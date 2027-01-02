@@ -163,16 +163,16 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-[#0F172A]">Adaptive Reallocation</h1>
-          <p className="text-sm text-[#475569] mt-0.5">
+          <h1 className="font-display text-2xl font-semibold text-[#1C2420]">Adaptive Reallocation</h1>
+          <p className="text-sm text-[#5C645E] mt-0.5">
             Compare actual test results against ML forecasts and approve Tranche 2 reserve shifts.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
           {lastPerfUpdate && (
-            <span className="inline-flex items-center gap-1.5 text-[11px] text-[#475569]">
-              <Clock className="w-3.5 h-3.5 text-[#4F46E5]" />
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-[#5C645E]">
+              <Clock className="w-3.5 h-3.5 text-[#1E4D3B]" />
               Data updated: {lastPerfUpdate}
             </span>
           )}
@@ -190,30 +190,30 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
       </div>
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-[#DC2626]/12 border border-[#DC2626]/45 text-xs text-[#B91C1C]">
+        <div className="p-3.5 rounded-xl bg-[#C45D3E]/12 border border-[#C45D3E]/45 text-xs text-[#9F3E22]">
           {error}
         </div>
       )}
 
       {actionMsg && (
-        <div className="p-3.5 rounded-xl bg-[#4F46E5]/10 border border-[#4F46E5]/35 text-xs text-[#4338CA]">
+        <div className="p-3.5 rounded-xl bg-[#1E4D3B]/10 border border-[#1E4D3B]/35 text-xs text-[#163B2D]">
           {actionMsg}
         </div>
       )}
 
       {/* Minimal, Informative Empty State when no test-post results exist */}
       {performanceLogs.length === 0 && (
-        <div className="surface-card rounded-2xl p-6 border-[#D97706]/45 space-y-4">
+        <div className="surface-card rounded-2xl p-6 border-[#C98A2B]/45 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#D97706]/20 border border-[#D97706]/50 flex items-center justify-center shrink-0">
-                <AlertCircle className="w-4 h-4 text-[#D97706]" />
+              <div className="w-9 h-9 rounded-xl bg-[#C98A2B]/20 border border-[#C98A2B]/50 flex items-center justify-center shrink-0">
+                <AlertCircle className="w-4 h-4 text-[#C98A2B]" />
               </div>
               <div className="space-y-1">
-                <h2 className="text-sm font-semibold text-[#0F172A]">
+                <h2 className="text-sm font-semibold text-[#1C2420]">
                   Awaiting Tranche 1 Test-Post Results
                 </h2>
-                <p className="text-xs text-[#475569] leading-relaxed max-w-2xl">
+                <p className="text-xs text-[#5C645E] leading-relaxed max-w-2xl">
                   {tranche1Creators.length > 0
                     ? `${awaitingCreators.length} Tranche 1 funded creator(s) are currently awaiting actual test-post results. Record at least one creator's verified views, engagement rate, and spend to unlock evidence-weighted Tranche 2 reallocation.`
                     : 'No Tranche 1 test-post results have been recorded yet. Fund Tranche 1 creators and log their actual post metrics in Performance Tracking to generate a Tranche 2 proposal.'}
@@ -235,12 +235,12 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
           </div>
 
           {tranche1Creators.length > 0 && (
-            <div className="pt-3 border-t border-[#E2E8F0] flex flex-wrap items-center gap-2 text-[11px]">
-              <span className="text-[#475569] font-medium">Awaiting results ({awaitingCreators.length}):</span>
+            <div className="pt-3 border-t border-[#DED8CC] flex flex-wrap items-center gap-2 text-[11px]">
+              <span className="text-[#5C645E] font-medium">Awaiting results ({awaitingCreators.length}):</span>
               {awaitingCreators.map((c) => (
                 <span
                   key={c.creator_id}
-                  className="px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A]"
+                  className="px-2.5 py-1 rounded-lg bg-[#F6F3EC] border border-[#DED8CC] text-[#1C2420]"
                 >
                   {c.display_name} ({formatINR(c.initial_allocation_inr)})
                 </span>
@@ -252,16 +252,16 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
 
       {/* Subtle coverage bar when some logs exist but more Tranche 1 creators are awaiting */}
       {performanceLogs.length > 0 && awaitingCreators.length > 0 && (
-        <div className="px-4 py-2.5 rounded-xl bg-[#0e131d] border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="text-[#475569]">
-            <strong className="text-[#0F172A]">{tranche1Creators.length - awaitingCreators.length}</strong> of{' '}
-            <strong className="text-[#0F172A]">{tranche1Creators.length}</strong> Tranche 1 creators logged •{' '}
+        <div className="px-4 py-2.5 rounded-xl bg-[#0e131d] border border-[#DED8CC] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-[#5C645E]">
+            <strong className="text-[#1C2420]">{tranche1Creators.length - awaitingCreators.length}</strong> of{' '}
+            <strong className="text-[#1C2420]">{tranche1Creators.length}</strong> Tranche 1 creators logged •{' '}
             {awaitingCreators.length} still awaiting results
           </span>
           {onNavigate && (
             <button
               onClick={() => onNavigate('performance')}
-              className="text-[#4F46E5] hover:underline font-medium inline-flex items-center gap-1"
+              className="text-[#1E4D3B] hover:underline font-medium inline-flex items-center gap-1"
             >
               <span>Log remaining results</span>
               <ArrowRight className="w-3 h-3" />
@@ -282,15 +282,15 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
                   <div className="flex items-center gap-2.5 min-w-0">
                     <CreatorAvatar name={l.display_name} photoUrl={l.photo_url} size="sm" />
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-[#0F172A] truncate">{l.display_name}</div>
-                      <div className="text-[11px] text-[#475569] tabular-nums">{formatINR(l.actual_spend_inr)} test</div>
+                      <div className="text-xs font-semibold text-[#1C2420] truncate">{l.display_name}</div>
+                      <div className="text-[11px] text-[#5C645E] tabular-nums">{formatINR(l.actual_spend_inr)} test</div>
                     </div>
                   </div>
                   <span
                     className={`px-2 py-0.5 rounded-md text-[10px] font-semibold tabular-nums ${
                       beat
-                        ? 'bg-[#4F46E5]/12 text-[#4F46E5] border border-[#4F46E5]/35'
-                        : 'bg-[#DC2626]/20 text-[#B91C1C] border border-[#DC2626]/45'
+                        ? 'bg-[#1E4D3B]/12 text-[#1E4D3B] border border-[#1E4D3B]/35'
+                        : 'bg-[#C45D3E]/20 text-[#9F3E22] border border-[#C45D3E]/45'
                     }`}
                   >
                     {beat ? '+' : ''}{l.prediction_error_pct}% {beat ? 'Beat' : 'Miss'}
@@ -299,7 +299,7 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
 
                 <div className="space-y-2 text-[11px] tabular-nums">
                   <div>
-                    <div className="flex justify-between text-[#475569] mb-1">
+                    <div className="flex justify-between text-[#5C645E] mb-1">
                       <span>ML Predicted</span>
                       <span>{formatCompact(l.predicted_central)} views</span>
                     </div>
@@ -311,15 +311,15 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
                     </div>
                   </div>
                   <div>
-                    <div className="flex justify-between text-[#0F172A] mb-1">
+                    <div className="flex justify-between text-[#1C2420] mb-1">
                       <span>Actual Views</span>
-                      <span className={beat ? 'text-[#4F46E5] font-semibold' : 'text-[#B91C1C] font-semibold'}>
+                      <span className={beat ? 'text-[#1E4D3B] font-semibold' : 'text-[#9F3E22] font-semibold'}>
                         {formatCompact(l.actual_views)} views ({l.actual_engagement_rate}% ER)
                       </span>
                     </div>
                     <div className="h-1.5 rounded-full bg-[#232936] overflow-hidden">
                       <div
-                        className={`h-full rounded-full ${beat ? 'bg-[#4F46E5]' : 'bg-[#DC2626]'}`}
+                        className={`h-full rounded-full ${beat ? 'bg-[#1E4D3B]' : 'bg-[#C45D3E]'}`}
                         style={{ width: `${Math.round((l.actual_views / maxV) * 100)}%` }}
                       />
                     </div>
@@ -336,8 +336,8 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
         <div className="surface-card rounded-2xl p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <GitBranch className="w-4 h-4 text-[#4F46E5] shrink-0" />
-              <h2 className="font-display text-sm font-semibold text-[#0F172A]">
+              <GitBranch className="w-4 h-4 text-[#1E4D3B] shrink-0" />
+              <h2 className="font-display text-sm font-semibold text-[#1C2420]">
                 {visualTab === 'confidence'
                   ? 'Before vs After Confidence Score'
                   : visualTab === 'scores'
@@ -349,11 +349,11 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
               </span>
             </div>
 
-            <div className="flex items-center gap-1 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-1 text-xs">
+            <div className="flex items-center gap-1 bg-[#F6F3EC] border border-[#DED8CC] rounded-xl p-1 text-xs">
               <button
                 onClick={() => setVisualTab('confidence')}
                 className={`px-3 py-1 rounded-lg font-medium transition ${
-                  visualTab === 'confidence' ? 'bg-[#4F46E5]/12 text-[#4F46E5]' : 'text-[#475569] hover:text-[#0F172A]'
+                  visualTab === 'confidence' ? 'bg-[#1E4D3B]/12 text-[#1E4D3B]' : 'text-[#5C645E] hover:text-[#1C2420]'
                 }`}
               >
                 Confidence (2D)
@@ -361,7 +361,7 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
               <button
                 onClick={() => setVisualTab('scores')}
                 className={`px-3 py-1 rounded-lg font-medium transition ${
-                  visualTab === 'scores' ? 'bg-[#4F46E5]/12 text-[#4F46E5]' : 'text-[#475569] hover:text-[#0F172A]'
+                  visualTab === 'scores' ? 'bg-[#1E4D3B]/12 text-[#1E4D3B]' : 'text-[#5C645E] hover:text-[#1C2420]'
                 }`}
               >
                 Score Shift (2D)
@@ -369,7 +369,7 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
               <button
                 onClick={() => setVisualTab('flow3d')}
                 className={`px-3 py-1 rounded-lg font-medium transition ${
-                  visualTab === 'flow3d' ? 'bg-[#4F46E5]/12 text-[#4F46E5]' : 'text-[#475569] hover:text-[#0F172A]'
+                  visualTab === 'flow3d' ? 'bg-[#1E4D3B]/12 text-[#1E4D3B]' : 'text-[#5C645E] hover:text-[#1C2420]'
                 }`}
               >
                 3D Flow
@@ -379,30 +379,30 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
 
           {visualTab === 'confidence' && (
             loading && confidenceChartData.length === 0 ? (
-              <div className="h-56 flex items-center justify-center gap-2 text-xs text-[#475569]">
-                <Loader2 className="w-4 h-4 animate-spin text-[#4F46E5]" />
+              <div className="h-56 flex items-center justify-center gap-2 text-xs text-[#5C645E]">
+                <Loader2 className="w-4 h-4 animate-spin text-[#1E4D3B]" />
                 <span>Computing confidence shifts from actual test-post results...</span>
               </div>
             ) : confidenceChartData.length > 0 ? (
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={confidenceChartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                    <XAxis dataKey="name" stroke="#475569" fontSize={11} />
-                    <YAxis stroke="#475569" fontSize={11} domain={[0, 100]} unit="%" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#DED8CC" />
+                    <XAxis dataKey="name" stroke="#5C645E" fontSize={11} />
+                    <YAxis stroke="#5C645E" fontSize={11} domain={[0, 100]} unit="%" />
                     <Tooltip
-                      contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', color: '#0F172A', borderRadius: '12px', fontSize: '12px' }}
+                      contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#DED8CC', color: '#1C2420', borderRadius: '12px', fontSize: '12px' }}
                     />
                     <Legend wrapperStyle={{ fontSize: '11px' }} />
-                    <Bar dataKey="Prior Confidence (%)" fill="#94A3B8" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Updated Confidence (%)" fill="#0F172A" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Prior Confidence (%)" fill="#8E958F" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Updated Confidence (%)" fill="#1C2420" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             ) : (
               <div className="py-10 flex flex-col items-center justify-center text-center gap-3">
-                <ShieldCheck className="w-6 h-6 text-[#0F172A]" />
-                <p className="text-xs text-[#475569] max-w-md">
+                <ShieldCheck className="w-6 h-6 text-[#1C2420]" />
+                <p className="text-xs text-[#5C645E] max-w-md">
                   Click <strong>Recalculate Proposal</strong> to compute before-and-after ML confidence scores from your recorded test-post evidence.
                 </p>
               </div>
@@ -414,22 +414,22 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={scoreChartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                    <XAxis dataKey="name" stroke="#475569" fontSize={11} />
-                    <YAxis stroke="#475569" fontSize={11} domain={[0, 100]} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#DED8CC" />
+                    <XAxis dataKey="name" stroke="#5C645E" fontSize={11} />
+                    <YAxis stroke="#5C645E" fontSize={11} domain={[0, 100]} />
                     <Tooltip
-                      contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', color: '#0F172A', borderRadius: '12px', fontSize: '12px' }}
+                      contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#DED8CC', color: '#1C2420', borderRadius: '12px', fontSize: '12px' }}
                     />
                     <Legend wrapperStyle={{ fontSize: '11px' }} />
-                    <Bar dataKey="Prior Score" fill="#94A3B8" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Updated Score" fill="#4F46E5" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Prior Score" fill="#8E958F" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Updated Score" fill="#1E4D3B" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             ) : (
               <div className="py-10 flex flex-col items-center justify-center text-center gap-3">
-                <TrendingUp className="w-6 h-6 text-[#4F46E5]" />
-                <p className="text-xs text-[#475569] max-w-md">
+                <TrendingUp className="w-6 h-6 text-[#1E4D3B]" />
+                <p className="text-xs text-[#5C645E] max-w-md">
                   Click <strong>Recalculate Proposal</strong> to compute decision score shifts.
                 </p>
               </div>
@@ -437,7 +437,7 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
           )}
 
           {visualTab === 'flow3d' && (
-            <div className="h-72 rounded-xl overflow-hidden bg-[#F8FAFC] border border-[#E2E8F0]">
+            <div className="h-72 rounded-xl overflow-hidden bg-[#F6F3EC] border border-[#DED8CC]">
               {performance3D}
             </div>
           )}
@@ -447,28 +447,28 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
       {/* Proposal Card */}
       {latest && (
         <div className="surface-card rounded-2xl p-6 space-y-5">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#DED8CC]">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-sm font-display font-semibold text-[#0F172A]">
+                <span className="text-sm font-display font-semibold text-[#1C2420]">
                   Reallocation Proposal #{latest.id}
                 </span>
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase border ${
                     latest.status === 'approved'
-                      ? 'bg-[#4F46E5]/12 text-[#4F46E5] border-[#4F46E5]/35'
+                      ? 'bg-[#1E4D3B]/12 text-[#1E4D3B] border-[#1E4D3B]/35'
                       : latest.status === 'pending'
-                      ? 'bg-[#D97706]/20 text-[#B45309] border-[#D97706]/50'
-                      : 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0]'
+                      ? 'bg-[#C98A2B]/20 text-[#8B5A12] border-[#C98A2B]/50'
+                      : 'bg-[#ECE7DD] text-[#5C645E] border-[#DED8CC]'
                   }`}
                 >
                   {latest.status}
                 </span>
-                <span className="text-[11px] text-[#64748B]">
+                <span className="text-[11px] text-[#7D847E]">
                   Generated {new Date(latest.created_at).toLocaleString()}
                 </span>
               </div>
-              <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">{latest.summary_reason}</p>
+              <p className="text-xs text-[#5C645E] mt-1.5 leading-relaxed">{latest.summary_reason}</p>
             </div>
 
             {latest.status === 'pending' && (
@@ -495,20 +495,20 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
             {latest.proposed_allocations.map((a) => {
               const dir = a.allocation_direction || 'unchanged';
               return (
-                <div key={a.creator_id} className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5">
+                <div key={a.creator_id} className="p-4 rounded-xl bg-[#F6F3EC] border border-[#DED8CC] space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <CreatorAvatar name={a.display_name} photoUrl={a.photo_url} size="sm" />
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-sm font-semibold text-[#0F172A] truncate">{a.display_name}</span>
+                          <span className="text-sm font-semibold text-[#1C2420] truncate">{a.display_name}</span>
                           <span
                             className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase ${
                               dir === 'increased'
-                                ? 'bg-[#4F46E5]/12 text-[#4F46E5]'
+                                ? 'bg-[#1E4D3B]/12 text-[#1E4D3B]'
                                 : dir === 'decreased'
-                                ? 'bg-[#DC2626]/20 text-[#B91C1C]'
-                                : 'bg-[#F1F5F9] text-[#475569]'
+                                ? 'bg-[#C45D3E]/20 text-[#9F3E22]'
+                                : 'bg-[#ECE7DD] text-[#5C645E]'
                             }`}
                           >
                             {dir === 'increased' ? (
@@ -521,29 +521,29 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
                             {dir}
                           </span>
                         </div>
-                        <div className="text-[11px] text-[#4F46E5] font-medium">{a.status_tag}</div>
+                        <div className="text-[11px] text-[#1E4D3B] font-medium">{a.status_tag}</div>
                       </div>
                     </div>
                     <div className="text-right tabular-nums shrink-0">
-                      <div className="text-base font-display font-bold text-[#0F172A]">
+                      <div className="text-base font-display font-bold text-[#1C2420]">
                         {formatINR(a.recommended_reserved_inr)}
                       </div>
-                      <div className="text-[11px] text-[#475569]">{a.share_pct}% of reserve</div>
+                      <div className="text-[11px] text-[#5C645E]">{a.share_pct}% of reserve</div>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#475569] tabular-nums">
+                  <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#5C645E] tabular-nums">
                     <span>
                       Decision Score: {a.previous_score} →{' '}
-                      <span className="text-[#4F46E5] font-semibold">{a.adjusted_score}</span>
+                      <span className="text-[#1E4D3B] font-semibold">{a.adjusted_score}</span>
                     </span>
                     {typeof a.prior_confidence === 'number' && typeof a.updated_confidence === 'number' && (
                       <span>
                         Confidence: {a.prior_confidence}% →{' '}
-                        <span className="text-[#0F172A] font-semibold">{a.updated_confidence}%</span>
+                        <span className="text-[#1C2420] font-semibold">{a.updated_confidence}%</span>
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-[#475569] leading-relaxed">{a.explanation}</p>
+                  <p className="text-xs text-[#5C645E] leading-relaxed">{a.explanation}</p>
                 </div>
               );
             })}
