@@ -157,6 +157,96 @@ class TestYouTubeAndPlannerGuards(unittest.TestCase):
 
         self.assertEqual(get_client_ip(DummyRequest()), "203.0.113.42")
 
+    def test_performance_to_reallocation_workflow(self) -> None:
+        from main import LogPerformanceRequest, approve_reallocation, get_campaign_dashboard, log_performance
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_db = Path(tmpdir) / "workflow.db"
+            with patch.object(database, "DB_PATH", tmp_db), patch.object(database, "is_postgres", return_value=False):
+                database.init_db()
+                conn = database.get_connection()
+                conn.execute(
+                    """
+                    INSERT INTO campaigns (
+                        name, brand, objective, target_audience, category, target_location,
+                        total_budget, duration_days, platforms, initial_tranche_pct,
+                        reserved_tranche_pct, spent_budget, status, is_sample, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    ("Test Launch", "BrandX", "Awareness", "Students", "Skincare & Beauty", "Mumbai", 1000000.0, 30, '["Instagram"]', 30.0, 70.0, 0.0, "active", 0, "2027-01-01T00:00:00Z"),
+                )
+                for cid, name, tier, init_amt in [
+                    ("MAN-IG-t1", "TrancheOne Creator", "testing", 50000.0),
+                    ("MAN-IG-res", "Reserved Creator", "reserved", 0.0),
+                ]:
+                    conn.execute(
+                        """
+                        INSERT INTO creators (
+                            id, handle_anon, display_name, photo_url, category, platform,
+                            followers, avg_engagement_rate, avg_views, historical_ctr, historical_roi,
+                            audience_demographics, location_focus, simulated_cost_inr,
+                            historical_reliability, brand_safety_score, engagement_volatility, is_flagged_anomaly, source
+                        ) VALUES (?, ?, ?, '', 'Skincare & Beauty', 'Instagram', 100000, 5.0, 40000, 2.2, 2.5, '{"age_18_24":60,"student_pct":55}', 'Mumbai', ?, 0.85, 0.9, 0.2, 0, 'manual')
+                        """,
+                        (cid, f"@{cid}", name, 50000.0),
+                    )
+                    conn.execute(
+                        """
+                        INSERT INTO creator_recommendations (
+                            campaign_id, creator_id, predicted_views, pred_low, pred_central, pred_high,
+                            uncertainty_pct, model_confidence, trend_relevance, brand_suitability,
+                            audience_relevance, risk_level, risk_flags, decision_score, recommended,
+                            allocation_tier, initial_allocation_inr, reserved_allocation_inr, reasoning, created_at
+                        ) VALUES (1, ?, 42000, 34000, 42000, 52000, 21.0, 0.82, 0.85, 0.9, 0.85, 'low', '[]', 78.0, 1, ?, ?, 0.0, 'Test', '2027-01-01T00:00:00Z')
+                        """,
+                        (cid, tier, init_amt),
+                    )
+                conn.commit()
+                conn.close()
+
+                # Reserved creator cannot be logged
+                with self.assertRaises(HTTPException) as ctx_inelig:
+                    log_performance(1, LogPerformanceRequest(
+                        creator_id="MAN-IG-res", actual_views=45000, actual_engagement_rate=5.0,
+                        actual_conversions=10, actual_spend_inr=0, notes=""
+                    ))
+                self.assertEqual(ctx_inelig.exception.status_code, 400)
+
+                # Log Tranche 1 creator -> auto-generates pending proposal
+                res = log_performance(1, LogPerformanceRequest(
+                    creator_id="MAN-IG-t1", actual_views=58000, actual_engagement_rate=6.1,
+                    actual_conversions=35, actual_spend_inr=50000, notes="Strong reel"
+                ))
+                self.assertEqual(res["status"], "logged")
+                self.assertIn("proposal_id", res)
+
+                # Duplicate blocked unless replace_existing=True
+                with self.assertRaises(HTTPException) as ctx_dup:
+                    log_performance(1, LogPerformanceRequest(
+                        creator_id="MAN-IG-t1", actual_views=59000, actual_engagement_rate=6.2,
+                        actual_conversions=36, actual_spend_inr=50000, notes="Dup"
+                    ))
+                self.assertEqual(ctx_dup.exception.status_code, 409)
+
+                upd = log_performance(1, LogPerformanceRequest(
+                    creator_id="MAN-IG-t1", actual_views=60000, actual_engagement_rate=6.3,
+                    actual_conversions=40, actual_spend_inr=50000, notes="Updated", replace_existing=True
+                ))
+                self.assertEqual(upd["status"], "updated")
+
+                dash = get_campaign_dashboard(1)
+                self.assertEqual(len(dash["performance_logs"]), 1)
+                latest_prop = dash["reallocation_proposals"][0]
+                self.assertEqual(latest_prop["status"], "pending")
+                item = latest_prop["proposed_allocations"][0]
+                self.assertIn("prior_confidence", item)
+                self.assertIn("updated_confidence", item)
+                self.assertIn(item["allocation_direction"], ("increased", "decreased", "unchanged"))
+
+                appr = approve_reallocation(1, latest_prop["id"])
+                self.assertEqual(appr["status"], "approved")
+                self.assertGreater(appr["reserved_committed_inr"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,25 @@
-import React, { useState, useEffect } from 'react';
-import { Activity, PlusCircle, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
-import type { CreatorRecommendation, PerformanceLog } from '../types';
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Activity,
+  PlusCircle,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+  ArrowRight,
+  Clock,
+  RefreshCw,
+} from 'lucide-react';
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  Legend,
+} from 'recharts';
+import type { CreatorRecommendation, NavSection, PerformanceLog } from '../types';
 import { api, formatCompact, formatINR } from '../api';
 import { ProvenanceBadge } from './ProvenanceBadge';
 import { CreatorAvatar } from './CreatorAvatar';
@@ -11,6 +29,7 @@ interface PerformanceTrackingSectionProps {
   recommendations: CreatorRecommendation[];
   performanceLogs: PerformanceLog[];
   onLogged: () => void;
+  onNavigate?: (section: NavSection) => void;
 }
 
 export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProps> = ({
@@ -18,42 +37,102 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
   recommendations,
   performanceLogs,
   onLogged,
+  onNavigate,
 }) => {
-  const testableCreators = recommendations.filter((r) => r.allocation_tier !== 'rejected');
-  const [creatorId, setCreatorId] = useState(testableCreators[0]?.creator_id || '');
+  // Only creators who actually received Tranche 1 funding are eligible for test-post tracking
+  const eligibleCreators = useMemo(
+    () =>
+      recommendations.filter(
+        (r) => r.allocation_tier === 'testing' && r.initial_allocation_inr > 0
+      ),
+    [recommendations]
+  );
+
+  const logsByCreator = useMemo(() => {
+    const map = new Map<string, PerformanceLog>();
+    for (const log of performanceLogs) {
+      if (!map.has(log.creator_id)) {
+        map.set(log.creator_id, log);
+      }
+    }
+    return map;
+  }, [performanceLogs]);
+
+  const awaitingCreators = useMemo(
+    () => eligibleCreators.filter((c) => !logsByCreator.has(c.creator_id)),
+    [eligibleCreators, logsByCreator]
+  );
+
+  const [creatorId, setCreatorId] = useState(
+    awaitingCreators[0]?.creator_id || eligibleCreators[0]?.creator_id || ''
+  );
   const [actualViews, setActualViews] = useState('');
   const [actualEr, setActualEr] = useState('');
   const [actualConv, setActualConv] = useState('0');
-  const [actualSpend, setActualSpend] = useState(
-    testableCreators[0]?.simulated_cost_inr ? String(testableCreators[0].simulated_cost_inr) : ''
-  );
+  const [actualSpend, setActualSpend] = useState('');
   const [notes, setNotes] = useState('');
+  const [replaceExisting, setReplaceExisting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const selectedLog = creatorId ? logsByCreator.get(creatorId) : undefined;
+  const isDuplicate = Boolean(selectedLog) && !replaceExisting;
+
   useEffect(() => {
-    if (testableCreators.length > 0 && !testableCreators.find((c) => c.creator_id === creatorId)) {
-      setCreatorId(testableCreators[0].creator_id);
-      setActualSpend(
-        testableCreators[0].simulated_cost_inr > 0 ? String(testableCreators[0].simulated_cost_inr) : ''
-      );
+    if (eligibleCreators.length === 0) {
+      setCreatorId('');
+      return;
     }
-  }, [recommendations]);
+    const stillValid = eligibleCreators.some((c) => c.creator_id === creatorId);
+    if (!stillValid) {
+      const next = awaitingCreators[0] || eligibleCreators[0];
+      setCreatorId(next.creator_id);
+      setActualSpend(
+        next.initial_allocation_inr > 0 ? String(next.initial_allocation_inr) : ''
+      );
+      setReplaceExisting(false);
+    } else if (!actualSpend) {
+      const current = eligibleCreators.find((c) => c.creator_id === creatorId);
+      if (current && current.initial_allocation_inr > 0) {
+        setActualSpend(String(current.initial_allocation_inr));
+      }
+    }
+  }, [eligibleCreators, awaitingCreators, creatorId]);
 
   const handleCreatorChange = (id: string) => {
     setCreatorId(id);
-    const found = recommendations.find((r) => r.creator_id === id);
-    if (found && found.simulated_cost_inr > 0) {
-      setActualSpend(String(found.simulated_cost_inr));
+    setSuccessMsg(null);
+    setErrorMsg(null);
+    setReplaceExisting(false);
+    const found = eligibleCreators.find((r) => r.creator_id === id);
+    const existing = logsByCreator.get(id);
+    if (existing) {
+      setActualViews(String(existing.actual_views));
+      setActualEr(String(existing.actual_engagement_rate));
+      setActualConv(String(existing.actual_conversions));
+      setActualSpend(String(existing.actual_spend_inr));
+      setNotes(existing.notes || '');
     } else {
-      setActualSpend('');
+      setActualViews('');
+      setActualEr('');
+      setActualConv('0');
+      setNotes('');
+      setActualSpend(
+        found && found.initial_allocation_inr > 0 ? String(found.initial_allocation_inr) : ''
+      );
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!creatorId) return;
+
+    if (isDuplicate) {
+      setErrorMsg('A test-post result is already recorded for this creator. Enable "Update existing result" to revise it.');
+      return;
+    }
+
     const viewsNum = Number(actualViews);
     const erNum = Number(actualEr);
     const convNum = Number(actualConv || 0);
@@ -83,14 +162,16 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
         actual_conversions: Math.max(0, Math.round(convNum)),
         actual_spend_inr: spendNum,
         notes: notes.trim(),
+        replace_existing: replaceExisting,
       });
+      const creatorName =
+        eligibleCreators.find((c) => c.creator_id === creatorId)?.display_name || creatorId;
       setSuccessMsg(
-        `Logged test result for ${creatorId} (${res.prediction_error_pct >= 0 ? '+' : ''}${res.prediction_error_pct}% vs ML central estimate).`
+        `${res.status === 'updated' ? 'Updated' : 'Recorded'} test result for ${creatorName} (${
+          res.prediction_error_pct >= 0 ? '+' : ''
+        }${res.prediction_error_pct}% vs ML estimate) and refreshed Tranche 2 proposal.`
       );
-      setActualViews('');
-      setActualEr('');
-      setActualConv('0');
-      setNotes('');
+      setReplaceExisting(false);
       onLogged();
     } catch (err: any) {
       setErrorMsg(err?.message || 'Failed to record actual performance.');
@@ -109,14 +190,105 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
       Actual: l.actual_views,
     }));
 
+  const lastUpdated = performanceLogs[0]?.logged_at
+    ? new Date(performanceLogs[0].logged_at).toLocaleString()
+    : null;
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-semibold text-white">Performance Tracking</h1>
-        <p className="text-sm text-[#9ca3af] mt-0.5">
-          Record actual test-post outcomes to compute ML prediction error and update campaign spend.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl font-semibold text-white">Performance Tracking</h1>
+          <p className="text-sm text-[#9ca3af] mt-0.5">
+            Record verified Tranche 1 test-post outcomes to compute ML error and refresh Tranche 2 reallocation.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3 self-start sm:self-auto">
+          {lastUpdated && (
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-[#9ca3af]">
+              <Clock className="w-3.5 h-3.5 text-emerald-400" />
+              Last updated: {lastUpdated}
+            </span>
+          )}
+          {performanceLogs.length > 0 && onNavigate && (
+            <button
+              onClick={() => onNavigate('reallocation')}
+              className="px-3.5 py-2 rounded-xl text-xs btn-primary inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <span>Review Reallocation</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
       </div>
+
+      {/* Tranche 1 Eligibility & Status Strip */}
+      {eligibleCreators.length === 0 ? (
+        <div className="surface-card rounded-2xl p-6 border-amber-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="text-sm font-semibold text-white">No Tranche 1 Funded Creators Yet</div>
+            <p className="text-xs text-[#9ca3af] max-w-2xl">
+              Only creators funded in Tranche 1 (Initial Testing) are eligible for test-post tracking. Run the AI Agents or assign creator pricing in Budget Allocation first.
+            </p>
+          </div>
+          {onNavigate && (
+            <button
+              onClick={() => onNavigate('budget')}
+              className="px-4 py-2 rounded-xl text-xs btn-secondary inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <span>Go to Budget Allocation</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="surface-card rounded-2xl p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-white">
+              Tranche 1 Testing Cohort ({eligibleCreators.length - awaitingCreators.length} of{' '}
+              {eligibleCreators.length} logged)
+            </span>
+            <span className="text-[11px] text-[#9ca3af]">
+              {awaitingCreators.length > 0
+                ? `${awaitingCreators.length} creator(s) still awaiting test-post results`
+                : 'All Tranche 1 creators have recorded results'}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {eligibleCreators.map((c) => {
+              const logged = logsByCreator.has(c.creator_id);
+              const active = c.creator_id === creatorId;
+              return (
+                <button
+                  key={c.creator_id}
+                  type="button"
+                  onClick={() => handleCreatorChange(c.creator_id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs border inline-flex items-center gap-2 transition ${
+                    active
+                      ? 'border-emerald-500/50 bg-emerald-500/15 text-white'
+                      : 'border-[#232936] bg-[#0c0f14] text-[#9ca3af] hover:text-white'
+                  }`}
+                >
+                  <span className="font-medium">{c.display_name}</span>
+                  <span className="text-[10px] text-[#6b7280] tabular-nums">
+                    {formatINR(c.initial_allocation_inr)}
+                  </span>
+                  {logged ? (
+                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-semibold">
+                      Logged
+                    </span>
+                  ) : (
+                    <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-semibold">
+                      Awaiting
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <form onSubmit={handleSubmit} className="lg:col-span-5 surface-card rounded-2xl p-5 space-y-4">
@@ -129,19 +301,45 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
           </div>
 
           <div>
-            <label className="block text-xs text-[#9ca3af] mb-1.5">Creator</label>
+            <label className="block text-xs text-[#9ca3af] mb-1.5">Tranche 1 Creator</label>
             <select
               value={creatorId}
               onChange={(e) => handleCreatorChange(e.target.value)}
-              className="w-full input-dark rounded-xl px-3 py-2.5 text-xs"
+              disabled={eligibleCreators.length === 0}
+              className="w-full input-dark rounded-xl px-3 py-2.5 text-xs disabled:opacity-50"
             >
-              {testableCreators.map((c) => (
-                <option key={c.creator_id} value={c.creator_id}>
-                  {c.display_name} ({c.allocation_tier}) — ML Pred: {formatCompact(c.pred_central)}
-                </option>
-              ))}
+              {eligibleCreators.length === 0 ? (
+                <option value="">No Tranche 1 funded creators available</option>
+              ) : (
+                eligibleCreators.map((c) => {
+                  const hasLog = logsByCreator.has(c.creator_id);
+                  return (
+                    <option key={c.creator_id} value={c.creator_id}>
+                      {c.display_name} ({hasLog ? 'Logged' : 'Awaiting'}) — ML Pred:{' '}
+                      {formatCompact(c.pred_central)}
+                    </option>
+                  );
+                })
+              )}
             </select>
           </div>
+
+          {selectedLog && (
+            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-3 text-xs">
+              <span className="text-amber-200 text-[11px]">
+                Already logged ({formatCompact(selectedLog.actual_views)} views).
+              </span>
+              <label className="inline-flex items-center gap-1.5 text-[11px] text-white cursor-pointer shrink-0">
+                <input
+                  type="checkbox"
+                  checked={replaceExisting}
+                  onChange={(e) => setReplaceExisting(e.target.checked)}
+                  className="accent-emerald-500"
+                />
+                <span>Update existing</span>
+              </label>
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-3 tabular-nums">
             <div>
@@ -213,26 +411,42 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
           )}
 
           {successMsg && (
-            <div className="p-2.5 rounded-xl bg-green-500/10 border border-green-500/25 text-xs text-green-400 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>{successMsg}</span>
+            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-300 space-y-2">
+              <div className="flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-400" />
+                <span>{successMsg}</span>
+              </div>
+              {onNavigate && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('reallocation')}
+                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400 hover:underline"
+                >
+                  <span>Open Adaptive Reallocation</span>
+                  <ArrowRight className="w-3 h-3" />
+                </button>
+              )}
             </div>
           )}
 
           <button
             type="submit"
-            disabled={submitting || !creatorId}
+            disabled={submitting || !creatorId || isDuplicate}
             className="w-full py-2.5 rounded-xl text-xs btn-primary flex items-center justify-center gap-2 disabled:opacity-50"
           >
-            {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-            Record Actual Performance
+            {submitting ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : replaceExisting ? (
+              <RefreshCw className="w-4 h-4" />
+            ) : null}
+            <span>{replaceExisting ? 'Update Recorded Performance' : 'Record Actual Performance'}</span>
           </button>
         </form>
 
         <div className="lg:col-span-7 surface-card rounded-2xl p-5 flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4 text-green-400" />
+              <Activity className="w-4 h-4 text-emerald-400" />
               <h2 className="font-display text-base font-semibold text-white">
                 Predicted vs Actual vs Historical Average
               </h2>
@@ -256,13 +470,13 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
                   <Legend wrapperStyle={{ fontSize: '12px' }} />
                   <Bar dataKey="Historical" fill="#374151" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="Predicted" fill="#6b7280" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="Actual" fill="#22c55e" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="Actual" fill="#10b981" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           ) : (
             <div className="flex-1 min-h-[260px] flex items-center justify-center text-sm text-[#9ca3af] text-center px-6">
-              No test-post results logged yet. Submit a creator's actual test-post metrics on the left.
+              No test-post results logged yet. Submit a Tranche 1 creator&apos;s actual metrics on the left.
             </div>
           )}
         </div>
@@ -285,7 +499,7 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
                 <span
                   className={`px-2 py-0.5 rounded-md font-semibold shrink-0 text-[11px] ${
                     l.prediction_error_pct >= 0
-                      ? 'bg-green-500/12 text-green-400'
+                      ? 'bg-emerald-500/12 text-emerald-400'
                       : 'bg-rose-500/12 text-rose-300'
                   }`}
                 >
@@ -304,7 +518,7 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
                 </div>
                 <div>
                   <div className="text-[#6b7280] text-[10px]">Actual</div>
-                  <div className="text-green-400 font-semibold">{l.actual_views.toLocaleString()}</div>
+                  <div className="text-emerald-400 font-semibold">{l.actual_views.toLocaleString()}</div>
                 </div>
               </div>
               <div className="text-[11px] text-[#9ca3af]">
@@ -341,12 +555,12 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
                   </td>
                   <td className="py-3 px-3 text-[#9ca3af]">{l.historical_avg_views.toLocaleString()}</td>
                   <td className="py-3 px-3 text-[#d1d5db]">{l.predicted_central.toLocaleString()}</td>
-                  <td className="py-3 px-3 font-semibold text-green-400">{l.actual_views.toLocaleString()}</td>
+                  <td className="py-3 px-3 font-semibold text-emerald-400">{l.actual_views.toLocaleString()}</td>
                   <td className="py-3 px-3">
                     <span
                       className={`px-2 py-0.5 rounded-md font-semibold ${
                         l.prediction_error_pct >= 0
-                          ? 'bg-green-500/12 text-green-400'
+                          ? 'bg-emerald-500/12 text-emerald-400'
                           : 'bg-rose-500/12 text-rose-300'
                       }`}
                     >
@@ -357,7 +571,7 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
                   <td className="py-3 px-3 text-[#9ca3af]">
                     {formatINR(l.actual_spend_inr)} • {l.actual_conversions} conv
                   </td>
-                  <td className="py-3 px-4 text-[#9ca3af]">{l.notes || '—'}</td>
+                  <td className="py-3 px-4 text-[#9ca3af] max-w-xs truncate">{l.notes}</td>
                 </tr>
               ))}
               {performanceLogs.length === 0 && (

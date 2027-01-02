@@ -128,12 +128,16 @@ export const api = {
       actual_conversions: number;
       actual_spend_inr: number;
       notes?: string;
+      replace_existing?: boolean;
     }
   ) =>
-    request<{ status: string; prediction_error_pct: number }>(`/campaigns/${campaignId}/performance`, {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
+    request<{ status: string; prediction_error_pct: number; proposal_id?: number }>(
+      `/campaigns/${campaignId}/performance`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    ),
   proposeReallocation: (campaignId: number) =>
     request<any>(`/campaigns/${campaignId}/reallocation/propose`, { method: 'POST' }),
   approveReallocation: (campaignId: number, proposalId: number) =>

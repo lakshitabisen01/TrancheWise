@@ -65,7 +65,9 @@ const FallbackPerf2D: React.FC<PerformanceReallocation3DProps> = ({
               className={`w-10 rounded-t-lg ${log ? 'bg-cyan-500' : 'bg-purple-600/70'}`}
               style={{ height: `${Math.min(150, Math.max(30, r.decision_score * 1.4))}px` }}
             />
-            <div className="text-[11px] font-semibold text-white">{r.creator_id}</div>
+            <div className="text-[11px] font-semibold text-white">
+              {r.display_name.length > 14 ? `${r.display_name.slice(0, 13)}…` : r.display_name}
+            </div>
           </div>
         );
       })}
@@ -120,7 +122,7 @@ export const PerformanceReallocation3D: React.FC<PerformanceReallocation3DProps>
             <CreatorBar3D
               key={r.creator_id}
               x={startX + idx * spacing}
-              label={r.creator_id}
+              label={r.display_name.length > 14 ? `${r.display_name.slice(0, 13)}…` : r.display_name}
               height={height}
               color={color}
               sublabel={sublabel}

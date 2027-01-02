@@ -410,12 +410,14 @@ export function App() {
                     recommendations={dashboard.recommendations}
                     performanceLogs={dashboard.performance_logs}
                     onLogged={() => loadAll(dashboard.campaign.id)}
+                    onNavigate={(s) => navigateToDashboard(s)}
                   />
                 )}
 
                 {dashboard && activeSection === 'reallocation' && (
                   <AdaptiveReallocationSection
                     campaignId={dashboard.campaign.id}
+                    recommendations={dashboard.recommendations}
                     proposals={dashboard.reallocation_proposals}
                     performanceLogs={dashboard.performance_logs}
                     onUpdated={() => loadAll(dashboard.campaign.id)}

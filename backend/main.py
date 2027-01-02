@@ -80,6 +80,7 @@ class LogPerformanceRequest(BaseModel):
     actual_conversions: int = Field(ge=0, default=0)
     actual_spend_inr: float = Field(ge=0)
     notes: Optional[str] = ""
+    replace_existing: bool = False
 
 
 class CopilotRequest(BaseModel):
@@ -383,7 +384,7 @@ def log_performance(campaign_id: int, req: LogPerformanceRequest) -> Dict[str, A
     conn = get_connection()
     rec_row = conn.execute(
         """
-        SELECT cr.pred_central, c.avg_views, c.handle_anon
+        SELECT cr.pred_central, cr.allocation_tier, cr.initial_allocation_inr, c.avg_views, c.handle_anon
         FROM creator_recommendations cr
         JOIN creators c ON cr.creator_id = c.id
         WHERE cr.campaign_id = ? AND cr.creator_id = ?
@@ -395,32 +396,78 @@ def log_performance(campaign_id: int, req: LogPerformanceRequest) -> Dict[str, A
         conn.close()
         raise HTTPException(status_code=404, detail="Creator recommendation not found for this campaign")
 
-    pred_central = int(rec_row["pred_central"])
-    hist_avg = int(rec_row["avg_views"])
-    err_pct = round(((req.actual_views - pred_central) / max(1, pred_central)) * 100.0, 1)
+    rec_dict = row_to_dict(rec_row)
+    if rec_dict["allocation_tier"] != "testing" or float(rec_dict["initial_allocation_inr"] or 0) <= 0:
+        conn.close()
+        raise HTTPException(
+            status_code=400,
+            detail="Only creators funded in Tranche 1 (testing) are eligible for test-post performance tracking.",
+        )
 
-    conn.execute(
-        """
-        INSERT INTO performance_logs (
-            campaign_id, creator_id, predicted_central, actual_views,
-            actual_engagement_rate, actual_conversions, actual_spend_inr,
-            prediction_error_pct, historical_avg_views, notes, logged_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-        (
-            campaign_id,
-            req.creator_id,
-            pred_central,
-            req.actual_views,
-            req.actual_engagement_rate,
-            req.actual_conversions,
-            req.actual_spend_inr,
-            err_pct,
-            hist_avg,
-            req.notes,
-            _now_iso(),
-        ),
-    )
+    existing_log = conn.execute(
+        "SELECT id FROM performance_logs WHERE campaign_id = ? AND creator_id = ? ORDER BY id DESC LIMIT 1",
+        (campaign_id, req.creator_id),
+    ).fetchone()
+
+    if existing_log and not req.replace_existing:
+        conn.close()
+        raise HTTPException(
+            status_code=409,
+            detail="Test-post performance is already recorded for this creator. Enable update mode to revise it.",
+        )
+
+    pred_central = int(rec_dict["pred_central"])
+    hist_avg = int(rec_dict["avg_views"])
+    err_pct = round(((req.actual_views - pred_central) / max(1, pred_central)) * 100.0, 1)
+    now_ts = _now_iso()
+
+    if existing_log and req.replace_existing:
+        log_id = existing_log["id"] if isinstance(existing_log, dict) else existing_log[0]
+        conn.execute(
+            """
+            UPDATE performance_logs
+            SET predicted_central = ?, actual_views = ?, actual_engagement_rate = ?,
+                actual_conversions = ?, actual_spend_inr = ?, prediction_error_pct = ?,
+                historical_avg_views = ?, notes = ?, logged_at = ?
+            WHERE id = ?
+            """,
+            (
+                pred_central,
+                req.actual_views,
+                req.actual_engagement_rate,
+                req.actual_conversions,
+                req.actual_spend_inr,
+                err_pct,
+                hist_avg,
+                req.notes,
+                now_ts,
+                log_id,
+            ),
+        )
+    else:
+        conn.execute(
+            """
+            INSERT INTO performance_logs (
+                campaign_id, creator_id, predicted_central, actual_views,
+                actual_engagement_rate, actual_conversions, actual_spend_inr,
+                prediction_error_pct, historical_avg_views, notes, logged_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                campaign_id,
+                req.creator_id,
+                pred_central,
+                req.actual_views,
+                req.actual_engagement_rate,
+                req.actual_conversions,
+                req.actual_spend_inr,
+                err_pct,
+                hist_avg,
+                req.notes,
+                now_ts,
+            ),
+        )
+
     conn.execute(
         """
         UPDATE campaigns
@@ -437,10 +484,17 @@ def log_performance(campaign_id: int, req: LogPerformanceRequest) -> Dict[str, A
     log_activity(
         campaign_id,
         "performance_logged",
-        f"Logged actual test result for {rec_row['handle_anon']}: {req.actual_views:,} views (vs {pred_central:,} predicted, {err_pct:+.1f}%).",
-        _now_iso(),
+        f"Logged actual test result for {rec_dict['handle_anon']}: {req.actual_views:,} views (vs {pred_central:,} predicted, {err_pct:+.1f}%).",
+        now_ts,
     )
-    return {"status": "logged", "prediction_error_pct": err_pct}
+
+    # Automatically refresh pending Tranche 2 reallocation proposal (never auto-approves)
+    proposal = compute_reallocation_proposal(campaign_id)
+    return {
+        "status": "updated" if (existing_log and req.replace_existing) else "logged",
+        "prediction_error_pct": err_pct,
+        "proposal_id": proposal["id"],
+    }
 
 
 @app.post("/api/campaigns/{campaign_id}/reallocation/propose")

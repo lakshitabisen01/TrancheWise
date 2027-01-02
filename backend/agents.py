@@ -566,6 +566,7 @@ def compute_reallocation_proposal(campaign_id: int) -> Dict[str, Any]:
             "adjusted_score": round(adjusted_score, 1),
             "prior_confidence": prior_conf,
             "updated_confidence": updated_conf,
+            "prior_reserved_inr": float(r.get("reserved_allocation_inr") or 0.0),
             "status_tag": status_tag,
             "explanation": explanation,
             "has_test_data": len(c_logs) > 0,
@@ -580,10 +581,26 @@ def compute_reallocation_proposal(campaign_id: int) -> Dict[str, Any]:
     for c in top_k:
         share = (c["adjusted_score"] ** 2) / weight_sum
         alloc_inr = round(reserved_pool * share, -2)  # round to nearest ₹100
+        prior_res = c["prior_reserved_inr"]
+        if prior_res > 0:
+            if alloc_inr > prior_res * 1.03:
+                direction = "increased"
+            elif alloc_inr < prior_res * 0.97:
+                direction = "decreased"
+            else:
+                direction = "unchanged"
+        elif c["adjusted_score"] > c["previous_score"] + 0.5:
+            direction = "increased"
+        elif c["adjusted_score"] < c["previous_score"] - 0.5:
+            direction = "decreased"
+        else:
+            direction = "unchanged"
+
         proposed_allocations.append({
             **c,
             "recommended_reserved_inr": alloc_inr,
             "share_pct": round(share * 100.0, 1),
+            "allocation_direction": direction,
         })
 
     summary_reason = (

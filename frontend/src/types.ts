@@ -110,6 +110,8 @@ export interface ProposedAllocationItem {
   adjusted_score: number;
   prior_confidence?: number;
   updated_confidence?: number;
+  prior_reserved_inr?: number;
+  allocation_direction?: 'increased' | 'decreased' | 'unchanged';
   status_tag: string;
   explanation: string;
   has_test_data: boolean;
