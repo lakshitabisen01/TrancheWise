@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import {
   ShieldCheck,
   ArrowRight,
@@ -61,14 +61,14 @@ const FEATURES: {
     desc: 'Deploy ~30% in initial creator tests while holding ~70% safely in reserve until real results arrive.',
     icon: PieChart,
     section: 'budget',
-    accent: 'bg-[#C98A2B]/15 text-[#8B5A12] border-[#C98A2B]/40',
+    accent: 'bg-[#C98A2B]/15 text-[#73490B] border-[#C98A2B]/40',
   },
   {
     title: 'Adaptive Reallocation',
     desc: 'Log verified test-post outcomes and approve evidence-backed Tranche 2 shifts toward proven winners.',
     icon: GitBranch,
     section: 'reallocation',
-    accent: 'bg-[#C45D3E]/12 text-[#9F3E22] border-[#C45D3E]/35',
+    accent: 'bg-[#C45D3E]/12 text-[#8A3319] border-[#C45D3E]/35',
   },
 ];
 
@@ -280,7 +280,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCou
                   onClick={() => onOpenDashboard('reallocation')}
                   className="px-4 py-3 rounded-xl text-sm text-[#5C645E] hover:text-[#1C2420] font-medium transition inline-flex items-center justify-center gap-1.5"
                 >
-                  <Activity className="w-4 h-4 text-[#C45D3E]" />
+                  <Activity className="w-4 h-4 text-[#9E3E22]" />
                   <span>Adaptive Reallocation</span>
                 </button>
               </div>
@@ -306,7 +306,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCou
               <div className="surface-card rounded-3xl p-6 space-y-5">
                 <div className="flex items-center justify-between border-b border-[#DED8CC] pb-3.5 gap-2">
                   <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#7D847E]">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#545C56]">
                       Capital Discipline
                     </div>
                     <div className="font-display text-xl font-bold uppercase tracking-wide text-[#1C2420] mt-0.5">
@@ -342,7 +342,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCou
 
                 <div className="p-4 rounded-2xl bg-[#1C2420] text-[#FCFBF8] flex items-center justify-between gap-3">
                   <div className="text-xs leading-relaxed">
-                    <span className="font-semibold text-[#C98A2B]">Human-in-the-loop:</span>{' '}
+                    <span className="font-semibold text-[#E0A443]">Human-in-the-loop:</span>{' '}
                     <span className="text-[#D4D7D2]">
                       Every reallocation proposal requires explicit Brand Manager sign-off.
                     </span>
@@ -411,7 +411,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCou
         <section id="how-it-works" className="border-t border-[#DED8CC] py-14 lg:py-20">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-[#C45D3E] mb-1">
+              <div className="text-[11px] font-semibold uppercase tracking-widest text-[#9E3E22] mb-1">
                 Four-Step Funding Discipline
               </div>
               <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-[#1C2420]">

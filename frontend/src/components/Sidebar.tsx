@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import {
   LayoutDashboard,
   PlusCircle,
@@ -78,7 +78,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <nav className="p-3 space-y-5 overflow-y-auto">
           {NAV_GROUPS.map((g) => (
             <div key={g.group}>
-              <div className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#8C948D]">
+              <div className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#A2ABA3]">
                 {g.group}
               </div>
               <div className="space-y-0.5">
@@ -96,7 +96,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       }`}
                     >
                       <span className="flex items-center gap-2.5">
-                        <Icon className={`w-4 h-4 ${active ? 'text-[#C98A2B]' : 'text-[#8C948D]'}`} />
+                        <Icon className={`w-4 h-4 ${active ? 'text-[#E0A443]' : 'text-[#A2ABA3]'}`} />
                         <span>{item.label}</span>
                       </span>
                       {item.id === 'creators' && flaggedCount > 0 && (
@@ -121,7 +121,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onClick={onGoHome}
           className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#B4BAB3] hover:text-white hover:bg-white/7 transition"
         >
-          <Home className="w-3.5 h-3.5 text-[#8C948D]" />
+          <Home className="w-3.5 h-3.5 text-[#A2ABA3]" />
           <span>Back to Home</span>
         </button>
       </div>

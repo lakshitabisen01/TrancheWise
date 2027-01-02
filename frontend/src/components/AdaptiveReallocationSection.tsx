@@ -190,7 +190,7 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
       </div>
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-[#C45D3E]/12 border border-[#C45D3E]/45 text-xs text-[#9F3E22]">
+        <div className="p-3.5 rounded-xl bg-[#C45D3E]/12 border border-[#C45D3E]/45 text-xs text-[#8A3319]">
           {error}
         </div>
       )}
@@ -207,7 +207,7 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-xl bg-[#C98A2B]/20 border border-[#C98A2B]/50 flex items-center justify-center shrink-0">
-                <AlertCircle className="w-4 h-4 text-[#C98A2B]" />
+                <AlertCircle className="w-4 h-4 text-[#8C5A0B]" />
               </div>
               <div className="space-y-1">
                 <h2 className="text-sm font-semibold text-[#1C2420]">
@@ -290,7 +290,7 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
                     className={`px-2 py-0.5 rounded-md text-[10px] font-semibold tabular-nums ${
                       beat
                         ? 'bg-[#1E4D3B]/12 text-[#1E4D3B] border border-[#1E4D3B]/35'
-                        : 'bg-[#C45D3E]/20 text-[#9F3E22] border border-[#C45D3E]/45'
+                        : 'bg-[#C45D3E]/20 text-[#8A3319] border border-[#C45D3E]/45'
                     }`}
                   >
                     {beat ? '+' : ''}{l.prediction_error_pct}% {beat ? 'Beat' : 'Miss'}
@@ -313,7 +313,7 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
                   <div>
                     <div className="flex justify-between text-[#1C2420] mb-1">
                       <span>Actual Views</span>
-                      <span className={beat ? 'text-[#1E4D3B] font-semibold' : 'text-[#9F3E22] font-semibold'}>
+                      <span className={beat ? 'text-[#1E4D3B] font-semibold' : 'text-[#8A3319] font-semibold'}>
                         {formatCompact(l.actual_views)} views ({l.actual_engagement_rate}% ER)
                       </span>
                     </div>
@@ -394,7 +394,7 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
                       contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#DED8CC', color: '#1C2420', borderRadius: '12px', fontSize: '12px' }}
                     />
                     <Legend wrapperStyle={{ fontSize: '11px' }} />
-                    <Bar dataKey="Prior Confidence (%)" fill="#8E958F" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Prior Confidence (%)" fill="#545C56" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="Updated Confidence (%)" fill="#1C2420" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -421,7 +421,7 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
                       contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#DED8CC', color: '#1C2420', borderRadius: '12px', fontSize: '12px' }}
                     />
                     <Legend wrapperStyle={{ fontSize: '11px' }} />
-                    <Bar dataKey="Prior Score" fill="#8E958F" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Prior Score" fill="#545C56" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="Updated Score" fill="#1E4D3B" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -458,13 +458,13 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
                     latest.status === 'approved'
                       ? 'bg-[#1E4D3B]/12 text-[#1E4D3B] border-[#1E4D3B]/35'
                       : latest.status === 'pending'
-                      ? 'bg-[#C98A2B]/20 text-[#8B5A12] border-[#C98A2B]/50'
+                      ? 'bg-[#C98A2B]/20 text-[#73490B] border-[#C98A2B]/50'
                       : 'bg-[#ECE7DD] text-[#5C645E] border-[#DED8CC]'
                   }`}
                 >
                   {latest.status}
                 </span>
-                <span className="text-[11px] text-[#7D847E]">
+                <span className="text-[11px] text-[#545C56]">
                   Generated {new Date(latest.created_at).toLocaleString()}
                 </span>
               </div>
@@ -507,7 +507,7 @@ export const AdaptiveReallocationSection: React.FC<AdaptiveReallocationSectionPr
                               dir === 'increased'
                                 ? 'bg-[#1E4D3B]/12 text-[#1E4D3B]'
                                 : dir === 'decreased'
-                                ? 'bg-[#C45D3E]/20 text-[#9F3E22]'
+                                ? 'bg-[#C45D3E]/20 text-[#8A3319]'
                                 : 'bg-[#ECE7DD] text-[#5C645E]'
                             }`}
                           >

@@ -271,7 +271,7 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
                   }`}
                 >
                   <span className="font-medium">{c.display_name}</span>
-                  <span className="text-[10px] text-[#7D847E] tabular-nums">
+                  <span className="text-[10px] text-[#545C56] tabular-nums">
                     {formatINR(c.initial_allocation_inr)}
                   </span>
                   {logged ? (
@@ -279,7 +279,7 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
                       Logged
                     </span>
                   ) : (
-                    <span className="px-1.5 py-0.5 rounded bg-[#C98A2B]/20 text-[#8B5A12] text-[10px] font-semibold">
+                    <span className="px-1.5 py-0.5 rounded bg-[#C98A2B]/20 text-[#73490B] text-[10px] font-semibold">
                       Awaiting
                     </span>
                   )}
@@ -404,7 +404,7 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
           </div>
 
           {errorMsg && (
-            <div className="p-2.5 rounded-xl bg-[#C45D3E]/12 border border-[#C45D3E]/40 text-xs text-[#9F3E22] flex items-center gap-2">
+            <div className="p-2.5 rounded-xl bg-[#C45D3E]/12 border border-[#C45D3E]/40 text-xs text-[#8A3319] flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
@@ -469,7 +469,7 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
                   />
                   <Legend wrapperStyle={{ fontSize: '12px' }} />
                   <Bar dataKey="Historical" fill="#CFC8BA" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="Predicted" fill="#8E958F" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="Predicted" fill="#545C56" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="Actual" fill="#1E4D3B" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -500,7 +500,7 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
                   className={`px-2 py-0.5 rounded-md font-semibold shrink-0 text-[11px] ${
                     l.prediction_error_pct >= 0
                       ? 'bg-[#1E4D3B]/12 text-[#1E4D3B]'
-                      : 'bg-[#C45D3E]/15 text-[#9F3E22]'
+                      : 'bg-[#C45D3E]/15 text-[#8A3319]'
                   }`}
                 >
                   {l.prediction_error_pct >= 0 ? '+' : ''}
@@ -509,15 +509,15 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
               </div>
               <div className="grid grid-cols-3 gap-2 text-[11px]">
                 <div>
-                  <div className="text-[#7D847E] text-[10px]">Hist. Avg</div>
+                  <div className="text-[#545C56] text-[10px]">Hist. Avg</div>
                   <div className="text-[#5C645E]">{l.historical_avg_views.toLocaleString()}</div>
                 </div>
                 <div>
-                  <div className="text-[#7D847E] text-[10px]">ML Pred.</div>
+                  <div className="text-[#545C56] text-[10px]">ML Pred.</div>
                   <div className="text-[#1C2420]">{l.predicted_central.toLocaleString()}</div>
                 </div>
                 <div>
-                  <div className="text-[#7D847E] text-[10px]">Actual</div>
+                  <div className="text-[#545C56] text-[10px]">Actual</div>
                   <div className="text-[#1E4D3B] font-semibold">{l.actual_views.toLocaleString()}</div>
                 </div>
               </div>
@@ -528,7 +528,7 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
             </div>
           ))}
           {performanceLogs.length === 0 && (
-            <div className="py-8 text-center text-xs text-[#7D847E]">No performance logs recorded yet.</div>
+            <div className="py-8 text-center text-xs text-[#545C56]">No performance logs recorded yet.</div>
           )}
         </div>
         <div className="hidden sm:block overflow-x-auto">
@@ -561,7 +561,7 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
                       className={`px-2 py-0.5 rounded-md font-semibold ${
                         l.prediction_error_pct >= 0
                           ? 'bg-[#1E4D3B]/12 text-[#1E4D3B]'
-                          : 'bg-[#C45D3E]/15 text-[#9F3E22]'
+                          : 'bg-[#C45D3E]/15 text-[#8A3319]'
                       }`}
                     >
                       {l.prediction_error_pct >= 0 ? '+' : ''}
@@ -576,7 +576,7 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
               ))}
               {performanceLogs.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-[#7D847E]">
+                  <td colSpan={7} className="py-8 text-center text-[#545C56]">
                     No performance logs recorded yet.
                   </td>
                 </tr>

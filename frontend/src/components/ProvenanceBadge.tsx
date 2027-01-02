@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 
 export type ProvenanceKind = 'actual' | 'ml' | 'simulated';
 
@@ -13,7 +13,7 @@ const STYLES: Record<ProvenanceKind, { label: string; cls: string }> = {
   },
   simulated: {
     label: 'Estimated',
-    cls: 'bg-[#C98A2B]/15 text-[#8B5A12] border-[#C98A2B]/40',
+    cls: 'bg-[#C98A2B]/15 text-[#73490B] border-[#C98A2B]/40',
   },
 };
 

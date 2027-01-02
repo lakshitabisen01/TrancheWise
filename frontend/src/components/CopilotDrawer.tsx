@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { X, Send, Sparkles, Loader2 } from 'lucide-react';
 import { api } from '../api';
 
@@ -70,7 +70,7 @@ export const CopilotDrawer: React.FC<CopilotDrawerProps> = ({
     <aside className="fixed inset-0 sm:static sm:w-96 border-l border-[#DED8CC] bg-[#FCFBF8] flex flex-col h-full shrink-0 z-40">
       <div className="px-4 py-3.5 border-b border-[#DED8CC] flex items-center justify-between bg-[#1C2420] text-[#FCFBF8]">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#C98A2B]" />
+          <Sparkles className="w-4 h-4 text-[#E0A443]" />
           <span className="font-display font-bold text-base uppercase tracking-wide">AI Investment Co-Pilot</span>
         </div>
         <button

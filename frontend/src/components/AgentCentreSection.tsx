@@ -141,13 +141,13 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
   const statusPill = (s: AgentStatus) => {
     if (s === 'analyzing') return 'bg-[#1E4D3B]/15 text-[#163B2D] border-[#1E4D3B]/40';
     if (s === 'completed') return 'bg-[#1E4D3B]/12 text-[#1E4D3B] border-[#1E4D3B]/30';
-    if (s === 'error') return 'bg-[#C45D3E]/15 text-[#9F3E22] border-[#C45D3E]/40';
+    if (s === 'error') return 'bg-[#C45D3E]/15 text-[#8A3319] border-[#C45D3E]/40';
     return 'bg-[#ECE7DD] text-[#5C645E] border-[#DED8CC]';
   };
 
   const riskBadgeStyle = (level: 'low' | 'medium' | 'high') => {
-    if (level === 'high') return 'bg-[#C45D3E]/20 text-[#9F3E22] border-[#C45D3E]/50';
-    if (level === 'medium') return 'bg-[#C98A2B]/20 text-[#8B5A12] border-[#C98A2B]/55';
+    if (level === 'high') return 'bg-[#C45D3E]/20 text-[#8A3319] border-[#C45D3E]/50';
+    if (level === 'medium') return 'bg-[#C98A2B]/20 text-[#73490B] border-[#C98A2B]/55';
     return 'bg-[#1E4D3B]/12 text-[#1E4D3B] border-[#1E4D3B]/35';
   };
 
@@ -272,7 +272,7 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
             </div>
 
             {retrainError && (
-              <div className="p-3 rounded-xl bg-[#C45D3E]/12 border border-[#C45D3E]/45 text-xs text-[#9F3E22]">
+              <div className="p-3 rounded-xl bg-[#C45D3E]/12 border border-[#C45D3E]/45 text-xs text-[#8A3319]">
                 {retrainError}
               </div>
             )}
@@ -350,7 +350,7 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
                 </div>
 
                 <div className="flex items-center gap-1.5 bg-[#F6F3EC] border border-[#DED8CC] rounded-xl px-2.5 py-1 text-[11px]">
-                  <ArrowUpDown className="w-3 h-3 text-[#7D847E]" />
+                  <ArrowUpDown className="w-3 h-3 text-[#545C56]" />
                   <select
                     value={auditSort}
                     onChange={(e) => setAuditSort(e.target.value as AuditSortKey)}
@@ -391,7 +391,7 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] font-mono text-[#7D847E] mt-0.5 truncate">
+                          <div className="text-[11px] font-mono text-[#545C56] mt-0.5 truncate">
                             ID: {item.cid} {item.handle_anon ? `• ${item.handle_anon}` : ''}
                           </div>
                         </div>
@@ -417,11 +417,11 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
                           <div className="text-[#5C645E]">Spike Ratio</div>
                           <div
                             className={`font-semibold mt-0.5 flex items-center gap-1 ${
-                              spikeWarning ? 'text-[#9F3E22]' : 'text-[#1C2420]'
+                              spikeWarning ? 'text-[#8A3319]' : 'text-[#1C2420]'
                             }`}
                           >
                             <span>{item.spike_ratio}x</span>
-                            {spikeWarning && <AlertTriangle className="w-3 h-3 text-[#C45D3E]" />}
+                            {spikeWarning && <AlertTriangle className="w-3 h-3 text-[#9E3E22]" />}
                           </div>
                         </div>
 
@@ -437,7 +437,7 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
                           <div className="text-[#5C645E]">Historical CTR</div>
                           <div
                             className={`font-semibold mt-0.5 ${
-                              item.historical_ctr !== null ? 'text-[#1C2420]' : 'text-[#7D847E]'
+                              item.historical_ctr !== null ? 'text-[#1C2420]' : 'text-[#545C56]'
                             }`}
                           >
                             {item.historical_ctr !== null ? `${item.historical_ctr}%` : 'Not available'}
@@ -448,7 +448,7 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
                           <div className="text-[#5C645E]">ML Uncertainty</div>
                           <div
                             className={`font-semibold mt-0.5 ${
-                              (item.uncertainty_pct ?? 0) > 35 ? 'text-[#8B5A12]' : 'text-[#1E4D3B]'
+                              (item.uncertainty_pct ?? 0) > 35 ? 'text-[#73490B]' : 'text-[#1E4D3B]'
                             }`}
                           >
                             {item.uncertainty_pct != null ? `±${item.uncertainty_pct}%` : 'Not available'}
@@ -466,7 +466,7 @@ export const AgentCentreSection: React.FC<AgentCentreSectionProps> = ({
 
                       {/* Audit Explanation & Flags */}
                       <div className="space-y-1">
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-[#7D847E]">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-[#545C56]">
                           Audit Findings ({item.risk_flags.length})
                         </div>
                         {item.risk_flags.length > 0 ? (

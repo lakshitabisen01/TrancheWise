@@ -139,7 +139,7 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
           className="w-full input-dark rounded-xl p-3 text-sm placeholder-[#6b7280]"
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs text-[#7D847E]">
+          <span className="text-xs text-[#545C56]">
             Extracts budget, audience, category, location, duration & platforms.
           </span>
           <button
@@ -286,7 +286,7 @@ export const CreateCampaignSection: React.FC<CreateCampaignSectionProps> = ({
           </div>
 
           {error && (
-            <div className="p-3 rounded-xl bg-[#C45D3E]/12 border border-[#C45D3E]/45 text-xs text-[#9F3E22]">
+            <div className="p-3 rounded-xl bg-[#C45D3E]/12 border border-[#C45D3E]/45 text-xs text-[#8A3319]">
               {error}
             </div>
           )}

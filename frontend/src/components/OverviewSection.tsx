@@ -152,7 +152,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         <div className="surface-card surface-card-hover rounded-2xl p-5">
           <div className="flex items-center justify-between text-xs text-[#5C645E] mb-2">
             <span>Audit & Risk Posture</span>
-            <ShieldAlert className="w-4 h-4 text-[#C98A2B]" />
+            <ShieldAlert className="w-4 h-4 text-[#8C5A0B]" />
           </div>
           <div className="text-2xl font-display font-semibold text-[#1C2420] tabular-nums">
             {flaggedCreators.length} Flagged
@@ -271,7 +271,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                   </div>
                   <div className="text-right tabular-nums shrink-0">
                     <div className="text-xs font-semibold text-[#1E4D3B]">{formatCompact(c.pred_central)}</div>
-                    <div className="text-[10px] text-[#7D847E]">{formatINR(c.initial_allocation_inr)}</div>
+                    <div className="text-[10px] text-[#545C56]">{formatINR(c.initial_allocation_inr)}</div>
                   </div>
                 </button>
               ))}
@@ -315,12 +315,12 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                   <CheckCircle2 className="w-4 h-4 text-[#1E4D3B] shrink-0 mt-0.5" />
                   <div>
                     <div className="text-xs text-[#1C2420]">{log.description}</div>
-                    <div className="text-[10px] text-[#7D847E] uppercase mt-0.5">
+                    <div className="text-[10px] text-[#545C56] uppercase mt-0.5">
                       {log.action_type.replace(/_/g, ' ')}
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 text-[10px] text-[#7D847E] shrink-0 tabular-nums">
+                <div className="flex items-center gap-1 text-[10px] text-[#545C56] shrink-0 tabular-nums">
                   <Clock className="w-3 h-3" />
                   <span>{new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                 </div>

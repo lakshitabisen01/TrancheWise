@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import {
   X,
   Briefcase,
@@ -65,7 +65,7 @@ export const AllocationSummaryDrawer: React.FC<AllocationSummaryDrawerProps> = (
       <aside className="w-full max-w-md bg-[#FCFBF8] border-l border-[#DED8CC] h-full flex flex-col shadow-2xl animate-fade-up">
         <div className="px-5 py-4 border-b border-[#DED8CC] bg-[#1C2420] text-[#FCFBF8] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <Briefcase className="w-4 h-4 text-[#C98A2B]" />
+            <Briefcase className="w-4 h-4 text-[#E0A443]" />
             <div>
               <h2 className="font-display text-lg font-semibold uppercase tracking-wide">
                 Capital Allocation Ledger
@@ -187,7 +187,7 @@ export const AllocationSummaryDrawer: React.FC<AllocationSummaryDrawerProps> = (
                         latestProposal.status === 'approved'
                           ? 'bg-[#DDE7E1] text-[#1E4D3B]'
                           : latestProposal.status === 'pending'
-                          ? 'bg-[#C98A2B]/20 text-[#8B5A12]'
+                          ? 'bg-[#C98A2B]/20 text-[#73490B]'
                           : 'bg-[#DED8CC] text-[#5C645E]'
                       }`}
                     >
@@ -212,7 +212,7 @@ export const AllocationSummaryDrawer: React.FC<AllocationSummaryDrawerProps> = (
 
               {reservedCreators.length > 0 && !latestProposal && (
                 <div className="p-3.5 rounded-xl bg-[#F6F3EC] border border-[#DED8CC] flex items-start gap-2.5 text-xs text-[#5C645E]">
-                  <AlertCircle className="w-4 h-4 text-[#C98A2B] shrink-0 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 text-[#E0A443] shrink-0 mt-0.5" />
                   <span>
                     {reservedCreators.length} shortlisted creator(s) are waiting in Tranche 2. Log Tranche 1 test results to unlock evidence-backed reserve allocation.
                   </span>

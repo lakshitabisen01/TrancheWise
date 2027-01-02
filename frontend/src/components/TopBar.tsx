@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Sparkles, RefreshCw, Menu, CheckCircle2, Database, Lock, UserCheck, Briefcase } from 'lucide-react';
 import type { AuthStatus, Campaign, CampaignDashboardData, NavSection } from '../types';
 import { formatINR } from '../api';
@@ -64,7 +64,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         </button>
 
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <span className="text-[11px] uppercase tracking-wider text-[#7D847E] font-semibold hidden sm:inline shrink-0">
+          <span className="text-[11px] uppercase tracking-wider text-[#545C56] font-semibold hidden sm:inline shrink-0">
             Campaign
           </span>
           <select
@@ -144,7 +144,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             title="Toggle Sample data"
             className={`hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs border transition whitespace-nowrap shrink-0 ${
               includeSample
-                ? 'bg-[#C98A2B]/15 text-[#8B5A12] border-[#C98A2B]/40 font-medium'
+                ? 'bg-[#C98A2B]/15 text-[#73490B] border-[#C98A2B]/40 font-medium'
                 : 'bg-[#F6F3EC] text-[#5C645E] border-[#DED8CC] hover:text-[#1C2420]'
             }`}
           >

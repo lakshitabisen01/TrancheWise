@@ -2,20 +2,43 @@
 import { Loader2, AlertTriangle, RefreshCw, PlusCircle, Database } from 'lucide-react';
 import type { AuthStatus, Campaign, CampaignDashboardData, NavSection } from './types';
 import { api } from './api';
-import { AllocationSummaryDrawer } from './components/AllocationSummaryDrawer';
-import { AuthModal } from './components/AuthModal';
 import { HomePage } from './components/HomePage';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
-import { CopilotDrawer } from './components/CopilotDrawer';
-import { OverviewSection } from './components/OverviewSection';
-import { CreateCampaignSection } from './components/CreateCampaignSection';
-import { CreatorIntelligenceSection } from './components/CreatorIntelligenceSection';
-import { AgentCentreSection } from './components/AgentCentreSection';
-import { BudgetAllocationSection } from './components/BudgetAllocationSection';
-import { PerformanceTrackingSection } from './components/PerformanceTrackingSection';
-import { AdaptiveReallocationSection } from './components/AdaptiveReallocationSection';
-import { CampaignHistorySection } from './components/CampaignHistorySection';
+
+const AllocationSummaryDrawer = lazy(() =>
+  import('./components/AllocationSummaryDrawer').then((m) => ({ default: m.AllocationSummaryDrawer }))
+);
+const AuthModal = lazy(() =>
+  import('./components/AuthModal').then((m) => ({ default: m.AuthModal }))
+);
+const CopilotDrawer = lazy(() =>
+  import('./components/CopilotDrawer').then((m) => ({ default: m.CopilotDrawer }))
+);
+const OverviewSection = lazy(() =>
+  import('./components/OverviewSection').then((m) => ({ default: m.OverviewSection }))
+);
+const CreateCampaignSection = lazy(() =>
+  import('./components/CreateCampaignSection').then((m) => ({ default: m.CreateCampaignSection }))
+);
+const CreatorIntelligenceSection = lazy(() =>
+  import('./components/CreatorIntelligenceSection').then((m) => ({ default: m.CreatorIntelligenceSection }))
+);
+const AgentCentreSection = lazy(() =>
+  import('./components/AgentCentreSection').then((m) => ({ default: m.AgentCentreSection }))
+);
+const BudgetAllocationSection = lazy(() =>
+  import('./components/BudgetAllocationSection').then((m) => ({ default: m.BudgetAllocationSection }))
+);
+const PerformanceTrackingSection = lazy(() =>
+  import('./components/PerformanceTrackingSection').then((m) => ({ default: m.PerformanceTrackingSection }))
+);
+const AdaptiveReallocationSection = lazy(() =>
+  import('./components/AdaptiveReallocationSection').then((m) => ({ default: m.AdaptiveReallocationSection }))
+);
+const CampaignHistorySection = lazy(() =>
+  import('./components/CampaignHistorySection').then((m) => ({ default: m.CampaignHistorySection }))
+);
 
 const AICommandCentre3D = lazy(() =>
   import('./components/three/AICommandCentre3D').then((m) => ({ default: m.AICommandCentre3D }))
@@ -286,7 +309,7 @@ export function App() {
               </div>
             ) : error && !dashboard ? (
               <div className="h-full flex flex-col items-center justify-center gap-4 text-center max-w-md mx-auto">
-                <AlertTriangle className="w-10 h-10 text-[#C45D3E]" />
+                <AlertTriangle className="w-10 h-10 text-[#9E3E22]" />
                 <div className="text-base font-semibold text-[#1C2420]">Unable to Reach Backend</div>
                 <p className="text-xs text-[#5C645E]">{error}</p>
                 <button
@@ -310,7 +333,7 @@ export function App() {
                           ? 'Sample data is currently shown. Clearing removes only sample data and keeps your real imported/manual creators.'
                           : 'Load the sample Sunscreen campaign and creators to explore the workflow.'}
                       </p>
-                      {sampleError && <p className="text-[11px] text-[#9F3E22]">{sampleError}</p>}
+                      {sampleError && <p className="text-[11px] text-[#8A3319]">{sampleError}</p>}
                     </div>
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
                       <button
@@ -331,12 +354,14 @@ export function App() {
                 )}
 
                 {activeSection === 'create' && (
-                  <CreateCampaignSection
-                    onCampaignCreated={(newId) => {
-                      loadAll(newId);
-                      navigateToDashboard('overview');
-                    }}
-                  />
+                  <Suspense fallback={ThreeFallback}>
+                    <CreateCampaignSection
+                      onCampaignCreated={(newId) => {
+                        loadAll(newId);
+                        navigateToDashboard('overview');
+                      }}
+                    />
+                  </Suspense>
                 )}
 
                 {!dashboard && activeSection !== 'create' && (
@@ -364,117 +389,125 @@ export function App() {
                   </div>
                 )}
 
-                {dashboard && activeSection === 'overview' && (
-                  <OverviewSection
-                    data={dashboard}
-                    campaigns={campaigns}
-                    onNavigate={(s) => navigateToDashboard(s)}
-                    budget3D={budget3DNode}
-                  />
-                )}
-
-                {dashboard && activeSection === 'creators' && (
-                  <CreatorIntelligenceSection
-                    campaignId={dashboard.campaign.id}
-                    recommendations={dashboard.recommendations}
-                    onUpdated={() => loadAll(dashboard.campaign.id)}
-                    isAuthenticated={authStatus.authenticated}
-                    onRequireAuth={() => setAuthModalOpen(true)}
-                  />
-                )}
-
-                {dashboard && activeSection === 'agents' && (
-                  <AgentCentreSection
-                    campaignId={dashboard.campaign.id}
-                    agentRuns={dashboard.agent_runs}
-                    mlMetrics={dashboard.ml_metrics}
-                    onAgentsCompleted={() => loadAll(dashboard.campaign.id)}
-                    onRequireAuth={() => setAuthModalOpen(true)}
-                    command3D={(statuses) => (
-                      <Suspense fallback={ThreeFallback}>
-                        <AICommandCentre3D statuses={statuses} />
-                      </Suspense>
+                {dashboard && (
+                  <Suspense fallback={ThreeFallback}>
+                    {activeSection === 'overview' && (
+                      <OverviewSection
+                        data={dashboard}
+                        campaigns={campaigns}
+                        onNavigate={(s) => navigateToDashboard(s)}
+                        budget3D={budget3DNode}
+                      />
                     )}
-                  />
-                )}
 
-                {dashboard && activeSection === 'budget' && (
-                  <BudgetAllocationSection
-                    campaign={dashboard.campaign}
-                    recommendations={dashboard.recommendations}
-                    onUpdated={() => loadAll(dashboard.campaign.id)}
-                    budget3D={budget3DNode}
-                  />
-                )}
+                    {activeSection === 'creators' && (
+                      <CreatorIntelligenceSection
+                        campaignId={dashboard.campaign.id}
+                        recommendations={dashboard.recommendations}
+                        onUpdated={() => loadAll(dashboard.campaign.id)}
+                        isAuthenticated={authStatus.authenticated}
+                        onRequireAuth={() => setAuthModalOpen(true)}
+                      />
+                    )}
 
-                {dashboard && activeSection === 'performance' && (
-                  <PerformanceTrackingSection
-                    campaignId={dashboard.campaign.id}
-                    recommendations={dashboard.recommendations}
-                    performanceLogs={dashboard.performance_logs}
-                    onLogged={() => loadAll(dashboard.campaign.id)}
-                    onNavigate={(s) => navigateToDashboard(s)}
-                  />
-                )}
+                    {activeSection === 'agents' && (
+                      <AgentCentreSection
+                        campaignId={dashboard.campaign.id}
+                        agentRuns={dashboard.agent_runs}
+                        mlMetrics={dashboard.ml_metrics}
+                        onAgentsCompleted={() => loadAll(dashboard.campaign.id)}
+                        onRequireAuth={() => setAuthModalOpen(true)}
+                        command3D={(statuses) => (
+                          <Suspense fallback={ThreeFallback}>
+                            <AICommandCentre3D statuses={statuses} />
+                          </Suspense>
+                        )}
+                      />
+                    )}
 
-                {dashboard && activeSection === 'reallocation' && (
-                  <AdaptiveReallocationSection
-                    campaignId={dashboard.campaign.id}
-                    recommendations={dashboard.recommendations}
-                    proposals={dashboard.reallocation_proposals}
-                    performanceLogs={dashboard.performance_logs}
-                    onUpdated={() => loadAll(dashboard.campaign.id)}
-                    onNavigate={(s) => navigateToDashboard(s)}
-                    performance3D={
-                      <Suspense fallback={ThreeFallback}>
-                        <PerformanceReallocation3D
-                          recommendations={dashboard.recommendations}
-                          performanceLogs={dashboard.performance_logs}
-                          latestProposal={dashboard.reallocation_proposals[0] || null}
-                        />
-                      </Suspense>
-                    }
-                  />
-                )}
+                    {activeSection === 'budget' && (
+                      <BudgetAllocationSection
+                        campaign={dashboard.campaign}
+                        recommendations={dashboard.recommendations}
+                        onUpdated={() => loadAll(dashboard.campaign.id)}
+                        budget3D={budget3DNode}
+                      />
+                    )}
 
-                {dashboard && activeSection === 'history' && (
-                  <CampaignHistorySection
-                    campaigns={campaigns}
-                    proposals={dashboard.reallocation_proposals}
-                    activityLogs={dashboard.activity_logs}
-                    onSelectCampaign={(id) => {
-                      handleSelectCampaign(id);
-                      navigateToDashboard('overview');
-                    }}
-                  />
+                    {activeSection === 'performance' && (
+                      <PerformanceTrackingSection
+                        campaignId={dashboard.campaign.id}
+                        recommendations={dashboard.recommendations}
+                        performanceLogs={dashboard.performance_logs}
+                        onLogged={() => loadAll(dashboard.campaign.id)}
+                        onNavigate={(s) => navigateToDashboard(s)}
+                      />
+                    )}
+
+                    {activeSection === 'reallocation' && (
+                      <AdaptiveReallocationSection
+                        campaignId={dashboard.campaign.id}
+                        recommendations={dashboard.recommendations}
+                        proposals={dashboard.reallocation_proposals}
+                        performanceLogs={dashboard.performance_logs}
+                        onUpdated={() => loadAll(dashboard.campaign.id)}
+                        onNavigate={(s) => navigateToDashboard(s)}
+                        performance3D={
+                          <Suspense fallback={ThreeFallback}>
+                            <PerformanceReallocation3D
+                              recommendations={dashboard.recommendations}
+                              performanceLogs={dashboard.performance_logs}
+                              latestProposal={dashboard.reallocation_proposals[0] || null}
+                            />
+                          </Suspense>
+                        }
+                      />
+                    )}
+
+                    {activeSection === 'history' && (
+                      <CampaignHistorySection
+                        campaigns={campaigns}
+                        proposals={dashboard.reallocation_proposals}
+                        activityLogs={dashboard.activity_logs}
+                        onSelectCampaign={(id) => {
+                          handleSelectCampaign(id);
+                          navigateToDashboard('overview');
+                        }}
+                      />
+                    )}
+                  </Suspense>
                 )}
               </div>
             )}
           </main>
 
-          <CopilotDrawer
-            open={copilotOpen}
-            onClose={() => setCopilotOpen(false)}
-            campaignId={selectedCampaignId}
-            onStateChanged={() => loadAll()}
-          />
+          <Suspense fallback={null}>
+            <CopilotDrawer
+              open={copilotOpen}
+              onClose={() => setCopilotOpen(false)}
+              campaignId={selectedCampaignId}
+              onStateChanged={() => loadAll()}
+            />
+          </Suspense>
         </div>
       </div>
 
-      <AuthModal
-        open={authModalOpen}
-        authStatus={authStatus}
-        onClose={() => setAuthModalOpen(false)}
-        onAuthChanged={refreshAuth}
-      />
+      <Suspense fallback={null}>
+        <AuthModal
+          open={authModalOpen}
+          authStatus={authStatus}
+          onClose={() => setAuthModalOpen(false)}
+          onAuthChanged={refreshAuth}
+        />
 
-      <AllocationSummaryDrawer
-        open={ledgerOpen}
-        onClose={() => setLedgerOpen(false)}
-        dashboard={dashboard}
-        onNavigate={(s) => navigateToDashboard(s)}
-        onUpdated={() => selectedCampaignId && loadAll(selectedCampaignId)}
-      />
+        <AllocationSummaryDrawer
+          open={ledgerOpen}
+          onClose={() => setLedgerOpen(false)}
+          dashboard={dashboard}
+          onNavigate={(s) => navigateToDashboard(s)}
+          onUpdated={() => selectedCampaignId && loadAll(selectedCampaignId)}
+        />
+      </Suspense>
     </div>
   );
 }

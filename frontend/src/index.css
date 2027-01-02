@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 :root {
   --bg-base: #F6F3EC;
@@ -9,7 +9,7 @@
   --border-hover: #1E4D3B;
   --text-primary: #1C2420;
   --text-secondary: #5C645E;
-  --text-muted: #7D847E;
+  --text-muted: #545C56;
   --accent-forest: #1E4D3B;
   --accent-terracotta: #C45D3E;
   --accent-ochre: #C98A2B;
@@ -115,7 +115,7 @@
 }
 
 .input-dark::placeholder {
-  color: #8E958F;
+  color: #545C56;
 }
 
 .input-dark:focus {

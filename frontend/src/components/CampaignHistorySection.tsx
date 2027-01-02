@@ -118,7 +118,7 @@ export const CampaignHistorySection: React.FC<CampaignHistorySectionProps> = ({
               ))}
             </div>
           ) : (
-            <p className="text-xs text-[#7D847E] py-6 text-center">No reallocation proposals yet.</p>
+            <p className="text-xs text-[#545C56] py-6 text-center">No reallocation proposals yet.</p>
           )}
         </div>
 
@@ -131,7 +131,7 @@ export const CampaignHistorySection: React.FC<CampaignHistorySectionProps> = ({
             {activityLogs.map((al) => (
               <div key={al.id} className="p-2.5 rounded-xl bg-[#F6F3EC] border border-[#DED8CC] text-xs flex items-start justify-between gap-2">
                 <span className="text-[#1C2420]">{al.description}</span>
-                <span className="text-[10px] text-[#7D847E] shrink-0 flex items-center gap-1 tabular-nums">
+                <span className="text-[10px] text-[#545C56] shrink-0 flex items-center gap-1 tabular-nums">
                   <Clock className="w-3 h-3" />
                   {new Date(al.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>

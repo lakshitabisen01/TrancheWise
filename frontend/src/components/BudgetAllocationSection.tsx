@@ -248,7 +248,7 @@ export const BudgetAllocationSection: React.FC<BudgetAllocationSectionProps> = (
                   contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#DED8CC', color: '#1C2420', borderRadius: '12px', fontSize: '12px' }}
                 />
                 <Bar dataKey="Testing" stackId="a" fill="#1E4D3B" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Reserved" stackId="a" fill="#8E958F" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Reserved" stackId="a" fill="#545C56" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}

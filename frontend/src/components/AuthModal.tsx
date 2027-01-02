@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Lock, ShieldCheck, X, Loader2, LogOut, UserCheck } from 'lucide-react';
 import type { AuthStatus } from '../types';
 import { api } from '../api';
@@ -87,7 +87,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#7D847E] hover:text-[#1C2420] hover:bg-[#ECE7DD]"
+            className="p-1.5 rounded-lg text-[#545C56] hover:text-[#1C2420] hover:bg-[#ECE7DD]"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
