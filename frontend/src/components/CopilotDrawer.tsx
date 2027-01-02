@@ -67,45 +67,45 @@ export const CopilotDrawer: React.FC<CopilotDrawerProps> = ({
   };
 
   return (
-    <aside className="fixed inset-0 sm:static sm:w-96 border-l border-[#E2DDD2] bg-white flex flex-col h-full shrink-0 z-40">
-      <div className="px-4 py-3.5 border-b border-[#E2DDD2] flex items-center justify-between bg-[#172B4D] text-white">
+    <aside className="fixed inset-0 sm:static sm:w-96 border-l border-[#E2E8F0] bg-white flex flex-col h-full shrink-0 z-40">
+      <div className="px-4 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between bg-[#0F172A] text-white">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#E7B85B]" />
+          <Sparkles className="w-4 h-4 text-[#818CF8]" />
           <span className="font-display font-semibold text-sm">AI Investment Co-Pilot</span>
         </div>
         <button
           onClick={onClose}
           aria-label="Close Co-Pilot"
-          className="p-2 rounded-lg text-[#B8C4D9] hover:text-white hover:bg-white/10"
+          className="p-2 rounded-lg text-[#94A3B8] hover:text-white hover:bg-white/10"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="px-3 py-2.5 border-b border-[#E2DDD2] flex flex-wrap gap-1.5 bg-[#F7F5F0]">
+      <div className="px-3 py-2.5 border-b border-[#E2E8F0] flex flex-wrap gap-1.5 bg-[#F8FAFC]">
         {SUGGESTED_PROMPTS.slice(0, 4).map((p) => (
           <button
             key={p}
             onClick={() => sendMessage(p)}
-            className="text-[11px] px-2.5 py-1 rounded-lg bg-white hover:border-[#159A8C] border border-[#E2DDD2] text-[#4A5B78] hover:text-[#172B4D] transition text-left"
+            className="text-[11px] px-2.5 py-1 rounded-lg bg-white hover:border-[#4F46E5] border border-[#E2E8F0] text-[#475569] hover:text-[#0F172A] transition text-left"
           >
             {p}
           </button>
         ))}
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F7F5F0]/60">
+      <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F8FAFC]">
         {messages.map((m, idx) => (
           <div
             key={idx}
             className={`rounded-xl p-3.5 text-xs leading-relaxed whitespace-pre-line ${
               m.role === 'user'
-                ? 'bg-[#159A8C] text-white ml-6 shadow-sm'
-                : 'bg-white border border-[#E2DDD2] text-[#172B4D] mr-4 shadow-xs'
+                ? 'bg-[#4F46E5] text-white ml-6 shadow-xs'
+                : 'bg-white border border-[#E2E8F0] text-[#0F172A] mr-4 shadow-2xs'
             }`}
           >
             {m.action && (
-              <div className="mb-1.5 inline-block px-2 py-0.5 rounded bg-[#E7B85B]/20 text-[#8A6112] border border-[#E7B85B]/40 text-[10px] font-semibold uppercase tracking-wider">
+              <div className="mb-1.5 inline-block px-2 py-0.5 rounded bg-[#EEF2FF] text-[#4338CA] border border-[#C7D2FE] text-[10px] font-semibold uppercase tracking-wider">
                 {m.action.replace(/_/g, ' ')}
               </div>
             )}
@@ -113,7 +113,7 @@ export const CopilotDrawer: React.FC<CopilotDrawerProps> = ({
           </div>
         ))}
         {sending && (
-          <div className="flex items-center gap-2 text-xs text-[#159A8C] px-2">
+          <div className="flex items-center gap-2 text-xs text-[#4F46E5] px-2">
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
             <span>Checking your campaign data...</span>
           </div>
@@ -125,7 +125,7 @@ export const CopilotDrawer: React.FC<CopilotDrawerProps> = ({
           e.preventDefault();
           sendMessage(input);
         }}
-        className="p-3 border-t border-[#E2DDD2] bg-white flex items-center gap-2"
+        className="p-3 border-t border-[#E2E8F0] bg-white flex items-center gap-2"
       >
         <input
           value={input}

@@ -57,26 +57,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#172B4D]/45 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/40 backdrop-blur-sm">
       <div className="w-full max-w-md surface-card rounded-2xl p-6 shadow-2xl space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#159A8C]/12 border border-[#159A8C]/30 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center">
               {authStatus.authenticated ? (
-                <UserCheck className="w-5 h-5 text-[#159A8C]" />
+                <UserCheck className="w-5 h-5 text-[#4F46E5]" />
               ) : (
-                <Lock className="w-5 h-5 text-[#159A8C]" />
+                <Lock className="w-5 h-5 text-[#4F46E5]" />
               )}
             </div>
             <div>
-              <h2 className="font-display text-base font-semibold text-[#172B4D]">
+              <h2 className="font-display text-base font-semibold text-[#0F172A]">
                 {authStatus.authenticated
                   ? 'Brand Manager Session'
                   : isSetup
                   ? 'Create Brand Manager Account'
                   : 'Brand Manager Sign In'}
               </h2>
-              <p className="text-xs text-[#4A5B78] mt-0.5">
+              <p className="text-xs text-[#475569] mt-0.5">
                 {authStatus.authenticated
                   ? `Signed in as ${authStatus.username}`
                   : isSetup
@@ -87,7 +87,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#76859E] hover:text-[#172B4D] hover:bg-[#F7F5F0]"
+            className="p-1.5 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9]"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -96,7 +96,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {authStatus.authenticated ? (
           <div className="space-y-4">
-            <div className="p-3.5 rounded-xl bg-[#159A8C]/10 border border-[#159A8C]/25 flex items-center gap-2.5 text-xs text-[#0F766B]">
+            <div className="p-3.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] flex items-center gap-2.5 text-xs text-[#047857]">
               <ShieldCheck className="w-4 h-4 shrink-0" />
               <span>Your session is active. Protected creator & model actions are unlocked.</span>
             </div>
@@ -112,7 +112,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-[#172B4D] mb-1.5">Username</label>
+              <label className="block text-xs font-medium text-[#0F172A] mb-1.5">Username</label>
               <input
                 type="text"
                 required
@@ -125,7 +125,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#172B4D] mb-1.5">Password</label>
+              <label className="block text-xs font-medium text-[#0F172A] mb-1.5">Password</label>
               <input
                 type="password"
                 required
@@ -139,7 +139,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
 
             {error && (
-              <div className="p-3 rounded-xl bg-[#F08A72]/15 border border-[#F08A72]/40 text-xs text-[#9F3A26]">
+              <div className="p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#B91C1C]">
                 {error}
               </div>
             )}

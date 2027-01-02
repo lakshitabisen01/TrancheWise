@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+﻿import React, { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Html, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -38,7 +38,7 @@ const CreatorBar3D: React.FC<{
       <Html position={[0, -1.35, 0]} center>
         <div className="text-center whitespace-nowrap pointer-events-none">
           <div className="text-[10px] font-semibold text-white">{label}</div>
-          <div className="text-[9px] text-[#E7B85B]">{sublabel}</div>
+          <div className="text-[9px] text-[#10B981]">{sublabel}</div>
         </div>
       </Html>
     </group>
@@ -95,12 +95,12 @@ export const PerformanceReallocation3D: React.FC<PerformanceReallocation3DProps>
       }
     >
       <Canvas camera={{ position: [0, 1.2, 6.2], fov: 42 }} dpr={[1, 1.5]}>
-        <color attach="background" args={['#172B4D']} />
+        <color attach="background" args={['#0F172A']} />
         <ambientLight intensity={0.8} />
-        <pointLight position={[4, 5, 5]} intensity={1.2} color="#159A8C" />
-        <pointLight position={[-4, 3, 4]} intensity={1.0} color="#E7B85B" />
+        <pointLight position={[4, 5, 5]} intensity={1.2} color="#6366F1" />
+        <pointLight position={[-4, 3, 4]} intensity={1.0} color="#10B981" />
 
-        <gridHelper args={[9, 12, '#2B4470', '#1D3358']} position={[0, -1.0, 0]} />
+        <gridHelper args={[9, 12, '#334155', '#1E293B']} position={[0, -1.0, 0]} />
 
         {items.map((r, idx) => {
           const log = performanceLogs.find((l) => l.creator_id === r.creator_id);
@@ -108,13 +108,13 @@ export const PerformanceReallocation3D: React.FC<PerformanceReallocation3DProps>
           const score = prop ? prop.adjusted_score : r.decision_score;
           const height = (score / 100) * 2.4;
 
-          let color = '#8FA2C2';
+          let color = '#64748B';
           let sublabel = `Score ${r.decision_score}`;
           if (prop) {
-            color = prop.adjusted_score >= prop.previous_score ? '#159A8C' : '#F08A72';
+            color = prop.adjusted_score >= prop.previous_score ? '#6366F1' : '#F43F5E';
             sublabel = formatINR(prop.recommended_reserved_inr);
           } else if (log) {
-            color = log.prediction_error_pct >= 0 ? '#159A8C' : '#E7B85B';
+            color = log.prediction_error_pct >= 0 ? '#6366F1' : '#10B981';
             sublabel = `${formatCompact(log.actual_views)} (${log.prediction_error_pct >= 0 ? '+' : ''}${log.prediction_error_pct}%)`;
           }
 

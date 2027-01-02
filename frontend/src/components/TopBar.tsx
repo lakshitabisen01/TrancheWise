@@ -50,18 +50,18 @@ export const TopBar: React.FC<TopBarProps> = ({
   ];
 
   return (
-    <header className="h-15 border-b border-[#E2DDD2] bg-white/95 backdrop-blur-sm px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-2 sm:gap-4 shrink-0">
+    <header className="h-15 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-sm px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-2 sm:gap-4 shrink-0">
       <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
         <button
           onClick={onToggleMobileNav}
-          className="lg:hidden p-2 rounded-lg border border-[#E2DDD2] text-[#4A5B78] hover:text-[#172B4D] shrink-0"
+          className="lg:hidden p-2 rounded-lg border border-[#E2E8F0] text-[#475569] hover:text-[#0F172A] shrink-0"
           aria-label="Toggle navigation"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         <div className="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial">
-          <span className="text-[11px] uppercase tracking-wider text-[#76859E] font-semibold hidden sm:inline shrink-0">
+          <span className="text-[11px] uppercase tracking-wider text-[#64748B] font-semibold hidden sm:inline shrink-0">
             Campaign
           </span>
           <select
@@ -78,21 +78,21 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
 
         {dashboard && (
-          <div className="hidden xl:flex items-center gap-1.5 pl-3 border-l border-[#E2DDD2] shrink-0">
+          <div className="hidden xl:flex items-center gap-1.5 pl-3 border-l border-[#E2E8F0] shrink-0">
             {steps.map((st, idx) => (
               <React.Fragment key={st.label}>
                 <button
                   onClick={() => onNavigate(st.target)}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium transition whitespace-nowrap ${
                     st.done
-                      ? 'bg-[#159A8C]/12 text-[#0F766B] border border-[#159A8C]/30'
-                      : 'bg-[#F7F5F0] text-[#4A5B78] border border-[#E2DDD2] hover:text-[#172B4D]'
+                      ? 'bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]'
+                      : 'bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0] hover:text-[#0F172A]'
                   }`}
                 >
-                  {st.done && <CheckCircle2 className="w-3 h-3 text-[#159A8C]" />}
+                  {st.done && <CheckCircle2 className="w-3 h-3 text-[#059669]" />}
                   <span>{st.label}</span>
                 </button>
-                {idx < steps.length - 1 && <span className="text-[#CFC8B8] text-xs">›</span>}
+                {idx < steps.length - 1 && <span className="text-[#CBD5E1] text-xs">›</span>}
               </React.Fragment>
             ))}
           </div>
@@ -106,8 +106,8 @@ export const TopBar: React.FC<TopBarProps> = ({
             title={authStatus?.authenticated ? `Signed in as ${authStatus.username}` : 'Brand Manager Sign In'}
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs border transition whitespace-nowrap shrink-0 ${
               authStatus?.authenticated
-                ? 'bg-[#159A8C]/12 text-[#0F766B] border-[#159A8C]/30 font-medium'
-                : 'bg-[#F7F5F0] text-[#4A5B78] border-[#E2DDD2] hover:text-[#172B4D]'
+                ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0] font-medium'
+                : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0] hover:text-[#0F172A]'
             }`}
           >
             {authStatus?.authenticated ? (
@@ -126,8 +126,8 @@ export const TopBar: React.FC<TopBarProps> = ({
             title="Toggle Sample data"
             className={`hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs border transition whitespace-nowrap shrink-0 ${
               includeSample
-                ? 'bg-[#E7B85B]/20 text-[#8A6112] border-[#E7B85B]/45 font-medium'
-                : 'bg-[#F7F5F0] text-[#4A5B78] border-[#E2DDD2] hover:text-[#172B4D]'
+                ? 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A] font-medium'
+                : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0] hover:text-[#0F172A]'
             }`}
           >
             <Database className="w-3.5 h-3.5" />
@@ -140,7 +140,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           title="Refresh campaign data"
           className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs btn-secondary disabled:opacity-50 whitespace-nowrap shrink-0"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#159A8C]' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#4F46E5]' : ''}`} />
           <span className="hidden sm:inline">Sync</span>
         </button>
 
@@ -148,8 +148,8 @@ export const TopBar: React.FC<TopBarProps> = ({
           onClick={onToggleCopilot}
           className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border whitespace-nowrap shrink-0 ${
             copilotOpen
-              ? 'bg-[#172B4D] text-white border-[#172B4D]'
-              : 'bg-[#159A8C] text-white border-[#159A8C] hover:bg-[#118074]'
+              ? 'bg-[#0F172A] text-white border-[#0F172A]'
+              : 'bg-[#4F46E5] text-white border-[#4F46E5] hover:bg-[#4338CA]'
           }`}
         >
           <Sparkles className="w-3.5 h-3.5 shrink-0" />

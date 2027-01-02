@@ -48,10 +48,10 @@ export const BudgetAllocationSection: React.FC<BudgetAllocationSectionProps> = (
   }, [initialAmt, recommendations]);
 
   const pieData = [
-    { name: 'Actual Spent', value: Math.round(spentAmt), color: '#159A8C' },
-    { name: 'Committed Testing (Pending Spend)', value: Math.max(0, Math.round(committedTesting - spentAmt)), color: '#45B8AC' },
-    { name: 'Unallocated Testing Buffer', value: Math.max(0, Math.round(initialAmt - committedTesting)), color: '#D5CFC2' },
-    { name: 'Reserved Tranche (Gated)', value: Math.round(reservedAmt), color: '#172B4D' },
+    { name: 'Actual Spent', value: Math.round(spentAmt), color: '#4F46E5' },
+    { name: 'Committed Testing (Pending Spend)', value: Math.max(0, Math.round(committedTesting - spentAmt)), color: '#818CF8' },
+    { name: 'Unallocated Testing Buffer', value: Math.max(0, Math.round(initialAmt - committedTesting)), color: '#CBD5E1' },
+    { name: 'Reserved Tranche (Gated)', value: Math.round(reservedAmt), color: '#0F172A' },
   ].filter((d) => d.value > 0);
 
   const creatorAllocData = recommendations
@@ -78,13 +78,13 @@ export const BudgetAllocationSection: React.FC<BudgetAllocationSectionProps> = (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-[#172B4D]">Budget Allocation</h1>
-          <p className="text-sm text-[#4A5B78] mt-0.5">
+          <h1 className="font-display text-2xl font-semibold text-[#0F172A]">Budget Allocation</h1>
+          <p className="text-sm text-[#475569] mt-0.5">
             Configure initial testing vs reserved capital. Updates recalculate Tranche 1 commitments.
           </p>
         </div>
         {savedMsg && (
-          <span className="inline-flex items-center gap-1.5 text-xs text-[#159A8C] bg-[#159A8C]/10 px-3 py-1.5 rounded-full border border-[#159A8C]/30">
+          <span className="inline-flex items-center gap-1.5 text-xs text-[#4F46E5] bg-[#4F46E5]/10 px-3 py-1.5 rounded-full border border-[#4F46E5]/30">
             <CheckCircle2 className="w-3.5 h-3.5" /> Tranche updated & creators re-allocated
           </span>
         )}
@@ -94,15 +94,15 @@ export const BudgetAllocationSection: React.FC<BudgetAllocationSectionProps> = (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-5 surface-card rounded-2xl p-6 space-y-5">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#172B4D]">
-              <Sliders className="w-4 h-4 text-[#159A8C]" />
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
+              <Sliders className="w-4 h-4 text-[#4F46E5]" />
               <span>Tranche Configuration</span>
             </div>
             <ProvenanceBadge kind="actual" text="Live State" />
           </div>
 
           <div>
-            <label className="block text-xs text-[#4A5B78] mb-1.5">Total Campaign Budget (INR)</label>
+            <label className="block text-xs text-[#475569] mb-1.5">Total Campaign Budget (INR)</label>
             <input
               type="number"
               min={100000}
@@ -115,8 +115,8 @@ export const BudgetAllocationSection: React.FC<BudgetAllocationSectionProps> = (
 
           <div>
             <div className="flex items-center justify-between text-xs mb-2">
-              <span className="text-[#172B4D] font-medium">Initial Testing Tranche</span>
-              <span className="text-[#159A8C] font-semibold tabular-nums">
+              <span className="text-[#0F172A] font-medium">Initial Testing Tranche</span>
+              <span className="text-[#4F46E5] font-semibold tabular-nums">
                 {testingPct}% ({formatINR(initialAmt)})
               </span>
             </div>
@@ -127,26 +127,26 @@ export const BudgetAllocationSection: React.FC<BudgetAllocationSectionProps> = (
               step={5}
               value={testingPct}
               onChange={(e) => setTestingPct(Number(e.target.value))}
-              className="w-full accent-[#159A8C]"
+              className="w-full accent-[#4F46E5]"
             />
-            <div className="flex items-center justify-between text-[11px] text-[#76859E] mt-1">
+            <div className="flex items-center justify-between text-[11px] text-[#64748B] mt-1">
               <span>15% Conservative</span>
               <span>30% Default</span>
               <span>65% Aggressive</span>
             </div>
-            <div className="mt-2.5 p-2.5 rounded-xl bg-[#159A8C]/10 border border-[#159A8C]/25 text-[11px] text-[#0F766B]">
+            <div className="mt-2.5 p-2.5 rounded-xl bg-[#4F46E5]/10 border border-[#4F46E5]/25 text-[11px] text-[#4338CA]">
               Preview: At <strong>{testingPct}%</strong>, Tranche 1 can fund <strong>{previewFundedCount}</strong> vetted creators.
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 pt-1 tabular-nums">
-            <div className="p-3 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2]">
-              <div className="text-[11px] text-[#4A5B78]">Actual Spent</div>
-              <div className="text-base font-semibold text-[#159A8C] mt-0.5">{formatINR(spentAmt)}</div>
+            <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+              <div className="text-[11px] text-[#475569]">Actual Spent</div>
+              <div className="text-base font-semibold text-[#4F46E5] mt-0.5">{formatINR(spentAmt)}</div>
             </div>
-            <div className="p-3 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2]">
-              <div className="text-[11px] text-[#4A5B78]">Remaining Budget</div>
-              <div className="text-base font-semibold text-[#172B4D] mt-0.5">{formatINR(remainingAmt)}</div>
+            <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+              <div className="text-[11px] text-[#475569]">Remaining Budget</div>
+              <div className="text-base font-semibold text-[#0F172A] mt-0.5">{formatINR(remainingAmt)}</div>
             </div>
           </div>
 
@@ -163,15 +163,15 @@ export const BudgetAllocationSection: React.FC<BudgetAllocationSectionProps> = (
         <div className="lg:col-span-7 surface-card rounded-2xl p-5 flex flex-col">
           <div className="flex items-center justify-between mb-3">
             <div>
-              <h2 className="font-display text-base font-semibold text-[#172B4D]">
+              <h2 className="font-display text-base font-semibold text-[#0F172A]">
                 3D Capital Structure
               </h2>
-              <p className="text-xs text-[#4A5B78] tabular-nums">
+              <p className="text-xs text-[#475569] tabular-nums">
                 Total: {formatINR(budgetInput)} • Testing: {formatINR(initialAmt)} • Reserved: {formatINR(reservedAmt)}
               </p>
             </div>
           </div>
-          <div className="flex-1 min-h-[290px] rounded-xl overflow-hidden bg-[#F7F5F0] border border-[#E2DDD2]">
+          <div className="flex-1 min-h-[290px] rounded-xl overflow-hidden bg-[#F8FAFC] border border-[#E2E8F0]">
             {budget3D}
           </div>
         </div>
@@ -181,17 +181,17 @@ export const BudgetAllocationSection: React.FC<BudgetAllocationSectionProps> = (
       <div className="surface-card rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <PieIcon className="w-4 h-4 text-[#159A8C]" />
-            <h3 className="font-display text-sm font-semibold text-[#172B4D]">
+            <PieIcon className="w-4 h-4 text-[#4F46E5]" />
+            <h3 className="font-display text-sm font-semibold text-[#0F172A]">
               {chartTab === 'breakdown' ? 'Capital Breakdown' : 'Creator-Level Tranche Commitments'}
             </h3>
             {chartTab === 'creators' && <ProvenanceBadge kind="simulated" text="Sim. Fees" />}
           </div>
-          <div className="flex items-center gap-1 bg-[#F7F5F0] border border-[#E2DDD2] rounded-xl p-1 text-xs">
+          <div className="flex items-center gap-1 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-1 text-xs">
             <button
               onClick={() => setChartTab('breakdown')}
               className={`px-3 py-1 rounded-lg font-medium transition ${
-                chartTab === 'breakdown' ? 'bg-[#159A8C]/12 text-[#159A8C]' : 'text-[#4A5B78] hover:text-[#172B4D]'
+                chartTab === 'breakdown' ? 'bg-[#4F46E5]/12 text-[#4F46E5]' : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               Capital Breakdown
@@ -199,7 +199,7 @@ export const BudgetAllocationSection: React.FC<BudgetAllocationSectionProps> = (
             <button
               onClick={() => setChartTab('creators')}
               className={`px-3 py-1 rounded-lg font-medium transition ${
-                chartTab === 'creators' ? 'bg-[#159A8C]/12 text-[#159A8C]' : 'text-[#4A5B78] hover:text-[#172B4D]'
+                chartTab === 'creators' ? 'bg-[#4F46E5]/12 text-[#4F46E5]' : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               By Creator
@@ -218,22 +218,22 @@ export const BudgetAllocationSection: React.FC<BudgetAllocationSectionProps> = (
                 </Pie>
                 <Tooltip
                   formatter={(v: any) => formatINR(Number(v))}
-                  contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E2DDD2', color: '#172B4D', borderRadius: '12px', fontSize: '12px' }}
+                  contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', color: '#0F172A', borderRadius: '12px', fontSize: '12px' }}
                 />
               </PieChart>
             </ResponsiveContainer>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={creatorAllocData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2DDD2" />
-                <XAxis dataKey="name" stroke="#4A5B78" fontSize={12} />
-                <YAxis stroke="#4A5B78" fontSize={11} tickFormatter={(v) => `₹${v / 1000}k`} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis dataKey="name" stroke="#475569" fontSize={12} />
+                <YAxis stroke="#475569" fontSize={11} tickFormatter={(v) => `₹${v / 1000}k`} />
                 <Tooltip
                   formatter={(v: any) => formatINR(Number(v))}
-                  contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E2DDD2', color: '#172B4D', borderRadius: '12px', fontSize: '12px' }}
+                  contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', color: '#0F172A', borderRadius: '12px', fontSize: '12px' }}
                 />
-                <Bar dataKey="Testing" stackId="a" fill="#159A8C" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Reserved" stackId="a" fill="#CFC8B8" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Testing" stackId="a" fill="#4F46E5" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Reserved" stackId="a" fill="#94A3B8" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}

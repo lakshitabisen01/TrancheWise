@@ -30,45 +30,45 @@ const FEATURES: {
 }[] = [
   {
     title: 'Campaign Overview',
-    desc: 'See your total budget, Tranche 1 commitments, expected reach, and recent decisions in one calm view.',
+    desc: 'Track your total budget, Tranche 1 commitments, expected reach, and recent decisions in one calm workspace.',
     icon: LayoutDashboard,
     section: 'overview',
-    accent: 'bg-[#159A8C]/12 text-[#159A8C] border-[#159A8C]/25',
+    accent: 'bg-[#EEF2FF] text-[#4F46E5] border-[#C7D2FE]',
   },
   {
     title: 'Natural-Language Campaign Builder',
     desc: 'Describe your launch in plain English to extract budget, audience, category, and target platforms.',
     icon: PlusCircle,
     section: 'create',
-    accent: 'bg-[#E7B85B]/20 text-[#9A6B12] border-[#E7B85B]/40',
+    accent: 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]',
   },
   {
     title: 'Creators & Audience Fit',
     desc: 'Compare real creators side by side with predicted view ranges, pricing, and clear risk explanations.',
     icon: Users,
     section: 'creators',
-    accent: 'bg-[#159A8C]/12 text-[#159A8C] border-[#159A8C]/25',
+    accent: 'bg-[#EEF2FF] text-[#4F46E5] border-[#C7D2FE]',
   },
   {
     title: 'AI Insights & Risk Audit',
     desc: 'Trend Scout, Influencer Intel, and Campaign Auditor explain why each creator fits or carries risk.',
     icon: Cpu,
     section: 'agents',
-    accent: 'bg-[#172B4D]/10 text-[#172B4D] border-[#172B4D]/20',
+    accent: 'bg-[#F1F5F9] text-[#0F172A] border-[#CBD5E1]',
   },
   {
     title: 'Tranche Budget Control',
     desc: 'Invest ~30% in initial creator tests while keeping ~70% safely reserved until real results arrive.',
     icon: PieChart,
     section: 'budget',
-    accent: 'bg-[#F08A72]/18 text-[#B5472E] border-[#F08A72]/35',
+    accent: 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]',
   },
   {
     title: 'Test Results & Reallocation',
     desc: 'Log actual post outcomes and approve evidence-backed Tranche 2 shifts toward proven performers.',
     icon: GitBranch,
     section: 'reallocation',
-    accent: 'bg-[#159A8C]/12 text-[#159A8C] border-[#159A8C]/25',
+    accent: 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]',
   },
 ];
 
@@ -79,7 +79,7 @@ const STEPS = [
     detail:
       'Share your product, audience, and budget. Our three AI specialists score trend fit, forecast reach ranges, and flag risky metrics.',
     tag: 'Predict',
-    tagCls: 'bg-[#172B4D]/8 text-[#172B4D]',
+    tagCls: 'bg-[#EEF2FF] text-[#4338CA]',
   },
   {
     step: '02',
@@ -87,7 +87,7 @@ const STEPS = [
     detail:
       'Fund only vetted creators from your initial testing pool while holding 70% of your budget safely in reserve.',
     tag: 'Protect',
-    tagCls: 'bg-[#E7B85B]/25 text-[#8A6112]',
+    tagCls: 'bg-[#FFFBEB] text-[#B45309]',
   },
   {
     step: '03',
@@ -95,7 +95,7 @@ const STEPS = [
     detail:
       'Record real test-post views and engagement. Review how predictions compared and approve Tranche 2 shifts with full control.',
     tag: 'Scale',
-    tagCls: 'bg-[#159A8C]/15 text-[#0F766B]',
+    tagCls: 'bg-[#ECFDF5] text-[#047857]',
   },
 ];
 
@@ -122,29 +122,29 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCou
   }, [mobileMenuOpen]);
 
   return (
-    <div className="min-h-screen bg-[#F7F5F0] text-[#172B4D] flex flex-col">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col">
       {/* Header */}
-      <header ref={headerRef} className="sticky top-0 z-30 border-b border-[#E2DDD2] bg-[#F7F5F0]/95 backdrop-blur-md">
+      <header ref={headerRef} className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/90 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 shrink-0">
-            <div className="w-8 h-8 rounded-lg bg-[#172B4D] flex items-center justify-center shadow-xs">
-              <ShieldCheck className="w-4 h-4 text-[#159A8C]" />
+            <div className="w-8 h-8 rounded-lg bg-[#4F46E5] flex items-center justify-center shadow-xs">
+              <ShieldCheck className="w-4 h-4 text-white" />
             </div>
-            <span className="font-display font-semibold text-base tracking-tight text-[#172B4D]">
+            <span className="font-display font-semibold text-base tracking-tight text-[#0F172A]">
               TrancheWise
             </span>
           </div>
 
-          <nav className="hidden lg:flex items-center gap-6 text-sm text-[#4A5B78]">
-            <a href="#features" className="hover:text-[#172B4D] font-medium transition whitespace-nowrap">
+          <nav className="hidden lg:flex items-center gap-6 text-sm text-[#475569]">
+            <a href="#features" className="hover:text-[#0F172A] font-medium transition whitespace-nowrap">
               Features
             </a>
-            <a href="#how-it-works" className="hover:text-[#172B4D] font-medium transition whitespace-nowrap">
+            <a href="#how-it-works" className="hover:text-[#0F172A] font-medium transition whitespace-nowrap">
               How It Works
             </a>
             <button
               onClick={() => onOpenDashboard('history')}
-              className="hover:text-[#172B4D] font-medium transition whitespace-nowrap"
+              className="hover:text-[#0F172A] font-medium transition whitespace-nowrap"
             >
               Campaigns ({campaignCount})
             </button>
@@ -178,7 +178,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCou
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
-              className="p-2 rounded-xl border border-[#D8D2C5] bg-white text-[#172B4D] transition"
+              className="p-2 rounded-xl border border-[#CBD5E1] bg-white text-[#0F172A] transition"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -187,18 +187,18 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCou
 
         {/* Mobile / Tablet Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#E2DDD2] bg-white px-4 py-4 space-y-2 animate-fade-up">
+          <div className="lg:hidden border-t border-[#E2E8F0] bg-white px-4 py-4 space-y-2 animate-fade-up">
             <a
               href="#features"
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2.5 rounded-xl text-sm text-[#4A5B78] hover:text-[#172B4D] hover:bg-[#F7F5F0] transition"
+              className="block px-3 py-2.5 rounded-xl text-sm text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition"
             >
               Features
             </a>
             <a
               href="#how-it-works"
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2.5 rounded-xl text-sm text-[#4A5B78] hover:text-[#172B4D] hover:bg-[#F7F5F0] transition"
+              className="block px-3 py-2.5 rounded-xl text-sm text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition"
             >
               How It Works
             </a>
@@ -207,11 +207,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCou
                 setMobileMenuOpen(false);
                 onOpenDashboard('history');
               }}
-              className="w-full text-left px-3 py-2.5 rounded-xl text-sm text-[#4A5B78] hover:text-[#172B4D] hover:bg-[#F7F5F0] transition"
+              className="w-full text-left px-3 py-2.5 rounded-xl text-sm text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition"
             >
               Campaigns ({campaignCount})
             </button>
-            <div className="pt-2 border-t border-[#E2DDD2] flex flex-col sm:flex-row gap-2">
+            <div className="pt-2 border-t border-[#E2E8F0] flex flex-col sm:flex-row gap-2">
               <button
                 onClick={() => {
                   setMobileMenuOpen(false);
@@ -241,17 +241,17 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCou
         <section className="relative overflow-hidden">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-14 lg:pt-20 lg:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7 space-y-6">
-              <div className="animate-fade-up inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E2DDD2] text-xs font-medium text-[#172B4D] shadow-2xs">
-                <span className="w-2 h-2 rounded-full bg-[#159A8C]" />
-                <span>Human-Controlled Influencer Capital Allocation</span>
+              <div className="animate-fade-up inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EEF2FF] border border-[#C7D2FE] text-xs font-medium text-[#4338CA]">
+                <span className="w-2 h-2 rounded-full bg-[#4F46E5]" />
+                <span>Intelligent Influencer Capital Allocation</span>
               </div>
 
-              <h1 className="animate-fade-up-delay-1 font-display text-3xl sm:text-5xl lg:text-[3.1rem] font-semibold tracking-tight text-[#172B4D] leading-[1.12]">
+              <h1 className="animate-fade-up-delay-1 font-display text-3xl sm:text-5xl lg:text-[3.15rem] font-semibold tracking-tight text-[#0F172A] leading-[1.12]">
                 Invest creator budgets in{' '}
-                <span className="text-[#159A8C]">verified tranches</span>, not guesswork.
+                <span className="text-[#4F46E5]">verified tranches</span>, not guesswork.
               </h1>
 
-              <p className="animate-fade-up-delay-2 text-base sm:text-lg text-[#4A5B78] leading-relaxed max-w-2xl">
+              <p className="animate-fade-up-delay-2 text-base sm:text-lg text-[#475569] leading-relaxed max-w-2xl">
                 Instead of paying influencers upfront and hoping for results, TrancheWise helps you
                 predict performance, test with a controlled 30% tranche, verify real outcomes, and
                 scale proven creators with your approval.
@@ -269,29 +269,29 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCou
                   onClick={() => onOpenDashboard('create')}
                   className="px-5 py-3.5 rounded-xl text-sm btn-secondary inline-flex items-center justify-center gap-2"
                 >
-                  <PlusCircle className="w-4 h-4 text-[#159A8C]" />
+                  <PlusCircle className="w-4 h-4 text-[#4F46E5]" />
                   <span>Create Campaign Brief</span>
                 </button>
                 <button
                   onClick={() => onOpenDashboard('reallocation')}
-                  className="px-4 py-3 rounded-xl text-sm text-[#4A5B78] hover:text-[#172B4D] font-medium transition inline-flex items-center justify-center gap-1.5"
+                  className="px-4 py-3 rounded-xl text-sm text-[#475569] hover:text-[#0F172A] font-medium transition inline-flex items-center justify-center gap-1.5"
                 >
-                  <Activity className="w-4 h-4 text-[#159A8C]" />
+                  <Activity className="w-4 h-4 text-[#4F46E5]" />
                   <span>Adaptive Reallocation</span>
                 </button>
               </div>
 
-              <div className="pt-3 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs text-[#4A5B78]">
+              <div className="pt-3 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs text-[#475569]">
                 <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#159A8C] shrink-0" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] shrink-0" />
                   Trained ML forecasts with confidence ranges
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#159A8C] shrink-0" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] shrink-0" />
                   Real YouTube & verified campaign metrics
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#159A8C] shrink-0" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] shrink-0" />
                   Manager approval required before releasing reserve
                 </span>
               </div>
@@ -300,46 +300,46 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCou
             {/* Hero Capital Discipline Visual Card */}
             <div className="lg:col-span-5">
               <div className="surface-card rounded-3xl p-6 space-y-5">
-                <div className="flex items-center justify-between border-b border-[#E2DDD2] pb-3.5">
+                <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
                   <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#76859E]">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                       TrancheWise Discipline
                     </div>
-                    <div className="font-display text-base font-semibold text-[#172B4D] mt-0.5">
+                    <div className="font-display text-base font-semibold text-[#0F172A] mt-0.5">
                       Two-Stage Capital Protection
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#159A8C]/12 text-[#0F766B]">
+                  <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
                     Zero Blind Spend
                   </span>
                 </div>
 
                 <div className="space-y-3">
-                  <div className="p-3.5 rounded-2xl bg-[#F7F5F0] border border-[#E2DDD2] flex items-center justify-between gap-3">
+                  <div className="p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between gap-3">
                     <div>
-                      <div className="text-xs font-semibold text-[#172B4D]">Tranche 1 • Initial Testing</div>
-                      <div className="text-[11px] text-[#4A5B78] mt-0.5">
+                      <div className="text-xs font-semibold text-[#0F172A]">Tranche 1 • Initial Testing</div>
+                      <div className="text-[11px] text-[#475569] mt-0.5">
                         Deploy to vetted, low-risk creators first
                       </div>
                     </div>
-                    <span className="font-display text-lg font-bold text-[#159A8C] tabular-nums">30%</span>
+                    <span className="font-display text-lg font-bold text-[#4F46E5] tabular-nums">30%</span>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-[#F7F5F0] border border-[#E2DDD2] flex items-center justify-between gap-3">
+                  <div className="p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between gap-3">
                     <div>
-                      <div className="text-xs font-semibold text-[#172B4D]">Tranche 2 • Protected Reserve</div>
-                      <div className="text-[11px] text-[#4A5B78] mt-0.5">
+                      <div className="text-xs font-semibold text-[#0F172A]">Tranche 2 • Protected Reserve</div>
+                      <div className="text-[11px] text-[#475569] mt-0.5">
                         Held safely until test-post results arrive
                       </div>
                     </div>
-                    <span className="font-display text-lg font-bold text-[#172B4D] tabular-nums">70%</span>
+                    <span className="font-display text-lg font-bold text-[#0F172A] tabular-nums">70%</span>
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-[#172B4D] text-white flex items-center justify-between gap-3">
+                <div className="p-3.5 rounded-2xl bg-[#0F172A] text-white flex items-center justify-between gap-3">
                   <div className="text-xs leading-relaxed">
-                    <span className="font-semibold text-[#E7B85B]">Human-in-the-loop:</span>{' '}
-                    <span className="text-[#D6DFEE]">
+                    <span className="font-semibold text-[#A5B4FC]">Human-in-the-loop:</span>{' '}
+                    <span className="text-[#CBD5E1]">
                       You review every score shift before reserved funds are released.
                     </span>
                   </div>
@@ -350,20 +350,20 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCou
         </section>
 
         {/* Features Grid */}
-        <section id="features" className="border-t border-[#E2DDD2] bg-white/75 py-14 lg:py-20">
+        <section id="features" className="border-t border-[#E2E8F0] bg-white py-14 lg:py-20">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <h2 className="font-display text-2xl font-semibold text-[#172B4D]">
+                <h2 className="font-display text-2xl font-semibold text-[#0F172A]">
                   Everything You Need in One Workspace
                 </h2>
-                <p className="text-sm text-[#4A5B78] mt-1">
+                <p className="text-sm text-[#475569] mt-1">
                   Select any card to jump directly into that part of your campaign.
                 </p>
               </div>
               <button
                 onClick={() => onOpenDashboard('history')}
-                className="text-xs text-[#159A8C] hover:text-[#118074] inline-flex items-center gap-1 font-semibold"
+                className="text-xs text-[#4F46E5] hover:text-[#4338CA] inline-flex items-center gap-1 font-semibold"
               >
                 <History className="w-3.5 h-3.5" /> View Campaign History
               </button>
@@ -383,13 +383,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCou
                         <Icon className="w-4 h-4" />
                       </div>
                       <div>
-                        <h3 className="font-display text-base font-semibold text-[#172B4D] group-hover:text-[#159A8C] transition">
+                        <h3 className="font-display text-base font-semibold text-[#0F172A] group-hover:text-[#4F46E5] transition">
                           {f.title}
                         </h3>
-                        <p className="text-xs text-[#4A5B78] leading-relaxed mt-1">{f.desc}</p>
+                        <p className="text-xs text-[#475569] leading-relaxed mt-1">{f.desc}</p>
                       </div>
                     </div>
-                    <div className="text-xs font-semibold text-[#159A8C] inline-flex items-center gap-1">
+                    <div className="text-xs font-semibold text-[#4F46E5] inline-flex items-center gap-1">
                       <span>Open workspace</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                     </div>
@@ -401,12 +401,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCou
         </section>
 
         {/* How It Works */}
-        <section id="how-it-works" className="border-t border-[#E2DDD2] py-14 lg:py-20">
+        <section id="how-it-works" className="border-t border-[#E2E8F0] py-14 lg:py-20">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
             <div>
-              <h2 className="font-display text-2xl font-semibold text-[#172B4D]">How TrancheWise Works</h2>
-              <p className="text-sm text-[#4A5B78] mt-1">
-                A calm, three-stage process built to protect your marketing budget.
+              <h2 className="font-display text-2xl font-semibold text-[#0F172A]">How TrancheWise Works</h2>
+              <p className="text-sm text-[#475569] mt-1">
+                A disciplined three-stage workflow built to protect your marketing budget.
               </p>
             </div>
 
@@ -414,15 +414,15 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCou
               {STEPS.map((st) => (
                 <div key={st.step} className="surface-card rounded-2xl p-6 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#159A8C] tabular-nums">
+                    <span className="text-xs font-semibold text-[#4F46E5] tabular-nums">
                       STEP {st.step}
                     </span>
                     <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase ${st.tagCls}`}>
                       {st.tag}
                     </span>
                   </div>
-                  <h3 className="font-display text-base font-semibold text-[#172B4D]">{st.title}</h3>
-                  <p className="text-xs text-[#4A5B78] leading-relaxed">{st.detail}</p>
+                  <h3 className="font-display text-base font-semibold text-[#0F172A]">{st.title}</h3>
+                  <p className="text-xs text-[#475569] leading-relaxed">{st.detail}</p>
                 </div>
               ))}
             </div>
@@ -431,21 +431,21 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDashboard, campaignCou
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#E2DDD2] bg-white/80 py-6">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#4A5B78]">
+      <footer className="border-t border-[#E2E8F0] bg-white py-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#475569]">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#159A8C]" />
-            <span className="font-medium text-[#172B4D]">TrancheWise</span>
-            <span>• Human-Centred Influencer Capital Intelligence</span>
+            <ShieldCheck className="w-4 h-4 text-[#4F46E5]" />
+            <span className="font-medium text-[#0F172A]">TrancheWise</span>
+            <span>• Intelligent Influencer Capital Platform</span>
           </div>
           <div className="flex items-center gap-5">
-            <button onClick={() => onOpenDashboard('overview')} className="hover:text-[#172B4D] font-medium transition">
+            <button onClick={() => onOpenDashboard('overview')} className="hover:text-[#0F172A] font-medium transition">
               Dashboard
             </button>
-            <button onClick={() => onOpenDashboard('agents')} className="hover:text-[#172B4D] font-medium transition">
+            <button onClick={() => onOpenDashboard('agents')} className="hover:text-[#0F172A] font-medium transition">
               AI Insights
             </button>
-            <button onClick={() => onOpenDashboard('budget')} className="hover:text-[#172B4D] font-medium transition">
+            <button onClick={() => onOpenDashboard('budget')} className="hover:text-[#0F172A] font-medium transition">
               Budget Tranches
             </button>
           </div>
