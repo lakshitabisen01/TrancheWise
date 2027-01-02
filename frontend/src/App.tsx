@@ -1,7 +1,7 @@
 ﻿import React, { Suspense, lazy, useEffect, useState, useCallback } from 'react';
 import { Loader2, AlertTriangle, RefreshCw, PlusCircle, Database } from 'lucide-react';
 import type { AuthStatus, Campaign, CampaignDashboardData, NavSection } from './types';
-import { api } from './api';
+import { api, subscribeBackendWaking } from './api';
 import { HomePage } from './components/HomePage';
 
 const Sidebar = lazy(() =>
@@ -107,6 +107,11 @@ export function App() {
   });
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [ledgerOpen, setLedgerOpen] = useState(false);
+  const [backendWaking, setBackendWaking] = useState(false);
+
+  useEffect(() => {
+    return subscribeBackendWaking(setBackendWaking);
+  }, []);
 
   const refreshAuth = useCallback(async () => {
     try {
@@ -203,6 +208,7 @@ export function App() {
   };
 
   useEffect(() => {
+    api.health().catch(() => {});
     loadAll();
     refreshAuth();
   }, []);
@@ -316,7 +322,11 @@ export function App() {
             {loading && !dashboard ? (
               <div className="h-full flex flex-col items-center justify-center gap-3 text-[#5C645E]">
                 <Loader2 className="w-7 h-7 animate-spin text-[#1E4D3B]" />
-                <p className="text-sm">Loading your TrancheWise workspace...</p>
+                <p className="text-sm">
+                  {backendWaking
+                    ? 'Waking up TrancheWise backend server (retrying automatically)...'
+                    : 'Loading your TrancheWise workspace...'}
+                </p>
               </div>
             ) : error && !dashboard ? (
               <div className="h-full flex flex-col items-center justify-center gap-4 text-center max-w-md mx-auto">

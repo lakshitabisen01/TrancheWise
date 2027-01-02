@@ -2,6 +2,25 @@ import type { AuthStatus, Campaign, CampaignDashboardData, YouTubeChannelResult 
 
 const API_BASE = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : '/api';
 const SESSION_KEY = 'tw_admin_session';
+const RETRYABLE_STATUSES = new Set([502, 503, 504]);
+
+type WakingListener = (waking: boolean) => void;
+const wakingListeners = new Set<WakingListener>();
+
+export function subscribeBackendWaking(listener: WakingListener): () => void {
+  wakingListeners.add(listener);
+  return () => {
+    wakingListeners.delete(listener);
+  };
+}
+
+function notifyWaking(waking: boolean): void {
+  wakingListeners.forEach((fn) => fn(waking));
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 export function getSessionToken(): string {
   try {
@@ -30,21 +49,63 @@ export function clearSessionToken(): void {
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const token = getSessionToken();
   const authHeader: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
-  const res = await fetch(`${API_BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...authHeader, ...(options?.headers || {}) },
-    ...options,
-  });
-  if (!res.ok) {
-    let msg = `Request failed (${res.status})`;
+  const method = (options?.method || 'GET').toUpperCase();
+  const maxAttempts = method === 'GET' ? 4 : 2;
+  const backoffMs = [1200, 2500, 4000];
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 20000);
     try {
-      const err = await res.json();
-      if (err?.detail) msg = typeof err.detail === 'string' ? err.detail : JSON.stringify(err.detail);
-    } catch {
-      // ignore
+      const res = await fetch(`${API_BASE}${path}`, {
+        headers: { 'Content-Type': 'application/json', ...authHeader, ...(options?.headers || {}) },
+        signal: options?.signal ?? controller.signal,
+        ...options,
+      });
+      window.clearTimeout(timer);
+
+      if (RETRYABLE_STATUSES.has(res.status) && attempt < maxAttempts - 1) {
+        notifyWaking(true);
+        await sleep(backoffMs[attempt] ?? 2500);
+        continue;
+      }
+
+      if (!res.ok) {
+        let msg = `Request failed (${res.status})`;
+        if (RETRYABLE_STATUSES.has(res.status)) {
+          msg = `Backend service is waking up or temporarily unavailable (${res.status}). Please retry in a few seconds.`;
+        } else {
+          try {
+            const err = await res.json();
+            if (err?.detail) msg = typeof err.detail === 'string' ? err.detail : JSON.stringify(err.detail);
+          } catch {
+            // ignore
+          }
+        }
+        notifyWaking(false);
+        throw new Error(msg);
+      }
+
+      notifyWaking(false);
+      return res.json();
+    } catch (err: any) {
+      window.clearTimeout(timer);
+      const isNetworkOrTimeout =
+        err?.name === 'AbortError' || err instanceof TypeError || /failed to fetch|network/i.test(err?.message || '');
+      if (isNetworkOrTimeout && attempt < maxAttempts - 1) {
+        notifyWaking(true);
+        await sleep(backoffMs[attempt] ?? 2500);
+        continue;
+      }
+      notifyWaking(false);
+      if (isNetworkOrTimeout) {
+        throw new Error('Unable to reach TrancheWise backend (network timeout or server waking up). Please retry.');
+      }
+      throw err;
     }
-    throw new Error(msg);
   }
-  return res.json();
+  notifyWaking(false);
+  throw new Error('Backend request failed after retries.');
 }
 
 export const api = {
