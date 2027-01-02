@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Activity, PlusCircle, Loader2, CheckCircle2, Wand2 } from 'lucide-react';
+import { Activity, PlusCircle, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
 import type { CreatorRecommendation, PerformanceLog } from '../types';
 import { api, formatCompact, formatINR } from '../api';
@@ -21,59 +21,79 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
 }) => {
   const testableCreators = recommendations.filter((r) => r.allocation_tier !== 'rejected');
   const [creatorId, setCreatorId] = useState(testableCreators[0]?.creator_id || '');
-  const [actualViews, setActualViews] = useState(76000);
-  const [actualEr, setActualEr] = useState(6.2);
-  const [actualConv, setActualConv] = useState(54);
-  const [actualSpend, setActualSpend] = useState(65000);
-  const [notes, setNotes] = useState('Campus morning SPF reel performed strongly in student saves.');
+  const [actualViews, setActualViews] = useState('');
+  const [actualEr, setActualEr] = useState('');
+  const [actualConv, setActualConv] = useState('0');
+  const [actualSpend, setActualSpend] = useState(
+    testableCreators[0]?.simulated_cost_inr ? String(testableCreators[0].simulated_cost_inr) : ''
+  );
+  const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (testableCreators.length > 0 && !testableCreators.find((c) => c.creator_id === creatorId)) {
       setCreatorId(testableCreators[0].creator_id);
-      setActualSpend(testableCreators[0].simulated_cost_inr);
-      setActualViews(Math.round(testableCreators[0].pred_central * 1.12));
+      setActualSpend(
+        testableCreators[0].simulated_cost_inr > 0 ? String(testableCreators[0].simulated_cost_inr) : ''
+      );
     }
   }, [recommendations]);
 
   const handleCreatorChange = (id: string) => {
     setCreatorId(id);
     const found = recommendations.find((r) => r.creator_id === id);
-    if (found) {
-      setActualSpend(found.simulated_cost_inr);
-      setActualViews(Math.round(found.pred_central * 1.12));
+    if (found && found.simulated_cost_inr > 0) {
+      setActualSpend(String(found.simulated_cost_inr));
+    } else {
+      setActualSpend('');
     }
-  };
-
-  const fillOutperformSample = () => {
-    const found = recommendations.find((r) => r.creator_id === creatorId);
-    if (!found) return;
-    setActualViews(Math.round(found.pred_high * 1.06));
-    setActualEr(Number((found.avg_engagement_rate + 0.9).toFixed(1)));
-    setActualConv(Math.round(found.pred_high * 0.0009));
-    setActualSpend(found.simulated_cost_inr);
-    setNotes('Outperformed central ML forecast on student saves and link clicks.');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!creatorId) return;
+    const viewsNum = Number(actualViews);
+    const erNum = Number(actualEr);
+    const convNum = Number(actualConv || 0);
+    const spendNum = Number(actualSpend);
+
+    if (Number.isNaN(viewsNum) || viewsNum < 0 || actualViews.trim() === '') {
+      setErrorMsg('Enter a valid non-negative actual views count.');
+      return;
+    }
+    if (Number.isNaN(erNum) || erNum < 0 || erNum > 100 || actualEr.trim() === '') {
+      setErrorMsg('Enter a valid actual engagement rate between 0 and 100%.');
+      return;
+    }
+    if (Number.isNaN(spendNum) || spendNum < 0 || actualSpend.trim() === '') {
+      setErrorMsg('Enter the actual spend in INR.');
+      return;
+    }
+
     setSubmitting(true);
     setSuccessMsg(null);
+    setErrorMsg(null);
     try {
       const res = await api.logPerformance(campaignId, {
         creator_id: creatorId,
-        actual_views: actualViews,
-        actual_engagement_rate: actualEr,
-        actual_conversions: actualConv,
-        actual_spend_inr: actualSpend,
-        notes,
+        actual_views: Math.round(viewsNum),
+        actual_engagement_rate: erNum,
+        actual_conversions: Math.max(0, Math.round(convNum)),
+        actual_spend_inr: spendNum,
+        notes: notes.trim(),
       });
       setSuccessMsg(
         `Logged test result for ${creatorId} (${res.prediction_error_pct >= 0 ? '+' : ''}${res.prediction_error_pct}% vs ML central estimate).`
       );
+      setActualViews('');
+      setActualEr('');
+      setActualConv('0');
+      setNotes('');
       onLogged();
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Failed to record actual performance.');
     } finally {
       setSubmitting(false);
     }
@@ -83,7 +103,7 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
     .slice()
     .reverse()
     .map((l) => ({
-      name: l.creator_id,
+      name: l.display_name.length > 14 ? `${l.display_name.slice(0, 13)}…` : l.display_name,
       Historical: l.historical_avg_views,
       Predicted: l.predicted_central,
       Actual: l.actual_views,
@@ -102,16 +122,10 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
         <form onSubmit={handleSubmit} className="lg:col-span-5 surface-card rounded-2xl p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-semibold text-white">
-              <PlusCircle className="w-4 h-4 text-green-400" />
+              <PlusCircle className="w-4 h-4 text-emerald-400" />
               <span>Log Test-Post Result</span>
             </div>
-            <button
-              type="button"
-              onClick={fillOutperformSample}
-              className="text-[11px] px-2.5 py-1 rounded-lg btn-secondary inline-flex items-center gap-1"
-            >
-              <Wand2 className="w-3 h-3 text-green-400" /> Demo Fill
-            </button>
+            <ProvenanceBadge kind="actual" text="Verified Input" />
           </div>
 
           <div>
@@ -137,7 +151,8 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
                 min={0}
                 required
                 value={actualViews}
-                onChange={(e) => setActualViews(Number(e.target.value))}
+                onChange={(e) => setActualViews(e.target.value)}
+                placeholder="e.g. 64500"
                 className="w-full input-dark rounded-xl px-3 py-2 text-xs"
               />
             </div>
@@ -150,7 +165,8 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
                 max={100}
                 required
                 value={actualEr}
-                onChange={(e) => setActualEr(Number(e.target.value))}
+                onChange={(e) => setActualEr(e.target.value)}
+                placeholder="e.g. 5.4"
                 className="w-full input-dark rounded-xl px-3 py-2 text-xs"
               />
             </div>
@@ -161,7 +177,7 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
                 min={0}
                 required
                 value={actualConv}
-                onChange={(e) => setActualConv(Number(e.target.value))}
+                onChange={(e) => setActualConv(e.target.value)}
                 className="w-full input-dark rounded-xl px-3 py-2 text-xs"
               />
             </div>
@@ -172,7 +188,8 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
                 min={0}
                 required
                 value={actualSpend}
-                onChange={(e) => setActualSpend(Number(e.target.value))}
+                onChange={(e) => setActualSpend(e.target.value)}
+                placeholder="e.g. 50000"
                 className="w-full input-dark rounded-xl px-3 py-2 text-xs"
               />
             </div>
@@ -183,9 +200,17 @@ export const PerformanceTrackingSection: React.FC<PerformanceTrackingSectionProp
             <input
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
+              placeholder="Optional campaign observation or link-click summary"
               className="w-full input-dark rounded-xl px-3 py-2 text-xs"
             />
           </div>
+
+          {errorMsg && (
+            <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-300 flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
 
           {successMsg && (
             <div className="p-2.5 rounded-xl bg-green-500/10 border border-green-500/25 text-xs text-green-400 flex items-center gap-2">

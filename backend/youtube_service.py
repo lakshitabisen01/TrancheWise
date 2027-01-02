@@ -1,4 +1,3 @@
-import hmac
 import json
 import os
 import re
@@ -87,26 +86,6 @@ def check_daily_quota(bucket: str, max_daily: int = 150) -> None:
         )
     conn.commit()
     conn.close()
-
-
-def verify_admin_token(request: Request) -> None:
-    """Verify server-side ADMIN_API_TOKEN for protected mutating endpoints."""
-    expected = _load_env_var("ADMIN_API_TOKEN")
-    if not expected:
-        raise HTTPException(
-            status_code=503,
-            detail="Admin import token is not configured on the server (missing ADMIN_API_TOKEN).",
-        )
-    provided = request.headers.get("x-admin-token", "").strip()
-    if not provided:
-        auth = request.headers.get("authorization", "").strip()
-        if auth.lower().startswith("bearer "):
-            provided = auth[7:].strip()
-    if not provided or not hmac.compare_digest(provided, expected):
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid or missing admin token.",
-        )
 
 
 def check_rate_limit(client_ip: str, bucket: str, max_requests: int, window_sec: int = 60) -> None:

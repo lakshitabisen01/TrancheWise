@@ -10,12 +10,16 @@ interface CreatorIntelligenceSectionProps {
   campaignId: number;
   recommendations: CreatorRecommendation[];
   onUpdated: () => void;
+  isAuthenticated: boolean;
+  onRequireAuth: () => void;
 }
 
 export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProps> = ({
   campaignId,
   recommendations,
   onUpdated,
+  isAuthenticated,
+  onRequireAuth,
 }) => {
   const [search, setSearch] = useState('');
   const [tierFilter, setTierFilter] = useState<'all' | 'testing' | 'reserved' | 'rejected'>('all');
@@ -34,9 +38,7 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
   const [ytError, setYtError] = useState<string | null>(null);
   const [ytImportMsg, setYtImportMsg] = useState<string | null>(null);
   const [ytImportingId, setYtImportingId] = useState<string | null>(null);
-  const [ytPromptChannelId, setYtPromptChannelId] = useState<string | null>(null);
   const [ytCostInput, setYtCostInput] = useState<Record<string, string>>({});
-  const [ytAdminToken, setYtAdminToken] = useState('');
 
   // Manual Instagram creator state
   const [manualOpen, setManualOpen] = useState(false);
@@ -48,14 +50,12 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
   const [manualCost, setManualCost] = useState('');
   const [manualCategory, setManualCategory] = useState('Skincare & Beauty');
   const [manualLocation, setManualLocation] = useState('Pan-India');
-  const [manualToken, setManualToken] = useState('');
   const [manualSaving, setManualSaving] = useState(false);
   const [manualMsg, setManualMsg] = useState<string | null>(null);
   const [manualError, setManualError] = useState<string | null>(null);
 
   // Price editing state in inspector controls
   const [priceInput, setPriceInput] = useState('');
-  const [priceToken, setPriceToken] = useState('');
   const [priceSaving, setPriceSaving] = useState(false);
   const [priceMsg, setPriceMsg] = useState<string | null>(null);
   const [overrideError, setOverrideError] = useState<string | null>(null);
@@ -84,8 +84,8 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
   };
 
   const handleYouTubeImport = async (ch: YouTubeChannelResult) => {
-    if (!ytAdminToken.trim()) {
-      setYtPromptChannelId(ch.channel_id);
+    if (!isAuthenticated) {
+      onRequireAuth();
       return;
     }
     setYtImportingId(ch.channel_id);
@@ -94,23 +94,24 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
     try {
       const rawCost = ytCostInput[ch.channel_id]?.trim();
       const quotedCost = rawCost ? Number(rawCost) : undefined;
-      const res = await api.importYouTubeCreator(
-        {
-          channel_id: ch.channel_id,
-          category: 'Skincare & Beauty',
-          location_focus: ch.country || 'Pan-India',
-          quoted_cost_inr: quotedCost && !Number.isNaN(quotedCost) && quotedCost >= 0 ? quotedCost : undefined,
-          campaign_id: campaignId,
-        },
-        ytAdminToken.trim()
-      );
+      const res = await api.importYouTubeCreator({
+        channel_id: ch.channel_id,
+        category: 'Skincare & Beauty',
+        location_focus: ch.country || 'Pan-India',
+        quoted_cost_inr: quotedCost && !Number.isNaN(quotedCost) && quotedCost >= 0 ? quotedCost : undefined,
+        campaign_id: campaignId,
+      });
       setYtImportMsg(
         `Imported "${res.title}". Run AI Agents in the AI Agent Centre when ready to score.`
       );
-      setYtPromptChannelId(null);
       onUpdated();
     } catch (err: any) {
-      setYtError(err.message || 'Failed to import YouTube creator.');
+      const msg = err.message || 'Failed to import YouTube creator.';
+      if (msg.toLowerCase().includes('sign-in') || msg.toLowerCase().includes('session')) {
+        onRequireAuth();
+      } else {
+        setYtError(msg);
+      }
     } finally {
       setYtImportingId(null);
     }
@@ -118,28 +119,25 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
 
   const handleManualSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!manualToken.trim()) {
-      setManualError('Enter the Admin Token to save a manual creator.');
+    if (!isAuthenticated) {
+      onRequireAuth();
       return;
     }
     setManualSaving(true);
     setManualError(null);
     setManualMsg(null);
     try {
-      const res = await api.createManualCreator(
-        {
-          display_name: manualName.trim(),
-          handle: manualHandle.trim(),
-          platform: 'Instagram',
-          category: manualCategory.trim() || 'Skincare & Beauty',
-          location_focus: manualLocation.trim() || 'Pan-India',
-          followers: Math.max(0, Number(manualFollowers) || 0),
-          avg_views: Math.max(0, Number(manualAvgViews) || 0),
-          avg_engagement_rate: Math.max(0, Math.min(100, Number(manualEr) || 0)),
-          quoted_cost_inr: manualCost.trim() ? Number(manualCost) : undefined,
-        },
-        manualToken.trim()
-      );
+      const res = await api.createManualCreator({
+        display_name: manualName.trim(),
+        handle: manualHandle.trim(),
+        platform: 'Instagram',
+        category: manualCategory.trim() || 'Skincare & Beauty',
+        location_focus: manualLocation.trim() || 'Pan-India',
+        followers: Math.max(0, Number(manualFollowers) || 0),
+        avg_views: Math.max(0, Number(manualAvgViews) || 0),
+        avg_engagement_rate: Math.max(0, Math.min(100, Number(manualEr) || 0)),
+        quoted_cost_inr: manualCost.trim() ? Number(manualCost) : undefined,
+      });
       setManualMsg(`Added ${manualName.trim()} (${res.creator_id}) — Entered manually.`);
       setManualName('');
       setManualHandle('');
@@ -149,7 +147,12 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
       setManualCost('');
       onUpdated();
     } catch (err: any) {
-      setManualError(err.message || 'Failed to add Instagram creator.');
+      const msg = err.message || 'Failed to add Instagram creator.';
+      if (msg.toLowerCase().includes('sign-in') || msg.toLowerCase().includes('session')) {
+        onRequireAuth();
+      } else {
+        setManualError(msg);
+      }
     } finally {
       setManualSaving(false);
     }
@@ -158,19 +161,24 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
   const handleSavePrice = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selected) return;
-    if (!priceToken.trim()) {
-      setPriceMsg('Enter Admin Token to update price.');
+    if (!isAuthenticated) {
+      onRequireAuth();
       return;
     }
     setPriceSaving(true);
     setPriceMsg(null);
     try {
       const val = priceInput.trim() === '' ? null : Number(priceInput);
-      await api.updateCreatorPrice(selected.creator_id, val, priceToken.trim());
+      await api.updateCreatorPrice(selected.creator_id, val);
       setPriceMsg(val && val > 0 ? `Updated price to ${formatINR(val)}.` : 'Marked price as Not available.');
       onUpdated();
     } catch (err: any) {
-      setPriceMsg(err.message || 'Failed to update price.');
+      const msg = err.message || 'Failed to update price.';
+      if (msg.toLowerCase().includes('sign-in') || msg.toLowerCase().includes('session')) {
+        onRequireAuth();
+      } else {
+        setPriceMsg(msg);
+      }
     } finally {
       setPriceSaving(false);
     }
@@ -448,30 +456,9 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                         ) : (
                           <UserPlus className="w-3.5 h-3.5" />
                         )}
-                        <span>Import Creator</span>
+                        <span>{isAuthenticated ? 'Import Creator' : 'Sign In to Import'}</span>
                       </button>
                     </div>
-
-                    {ytPromptChannelId === ch.channel_id && (
-                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2.5 rounded-lg bg-[#131720] border border-[#232936]">
-                        <input
-                          type="password"
-                          value={ytAdminToken}
-                          onChange={(e) => setYtAdminToken(e.target.value)}
-                          placeholder="Enter admin token to import"
-                          autoComplete="off"
-                          className="flex-1 input-dark rounded-lg px-2.5 py-1.5 text-[11px] placeholder-[#6b7280]"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleYouTubeImport(ch)}
-                          disabled={!ytAdminToken.trim() || ytImportingId === ch.channel_id}
-                          className="px-3 py-1.5 rounded-lg text-xs btn-primary whitespace-nowrap disabled:opacity-50"
-                        >
-                          Confirm Import
-                        </button>
-                      </div>
-                    )}
                   </div>
                 </div>
               ))}
@@ -571,20 +558,12 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
           )}
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <input
-              type="password"
-              value={manualToken}
-              onChange={(e) => setManualToken(e.target.value)}
-              placeholder="Admin token *"
-              autoComplete="off"
-              className="sm:w-64 input-dark rounded-xl px-3 py-2 text-xs"
-            />
             <button
               type="submit"
               disabled={manualSaving}
               className="px-4 py-2 rounded-xl text-xs btn-primary whitespace-nowrap disabled:opacity-50"
             >
-              {manualSaving ? 'Saving...' : 'Save Instagram Creator'}
+              {manualSaving ? 'Saving...' : isAuthenticated ? 'Save Instagram Creator' : 'Sign In & Save Creator'}
             </button>
           </div>
         </form>
@@ -1034,21 +1013,13 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                       placeholder="Enter quoted price (INR)"
                       className="w-full input-dark rounded-lg px-3 py-1.5 text-xs"
                     />
-                    <div className="flex flex-col sm:flex-row gap-2">
-                      <input
-                        type="password"
-                        value={priceToken}
-                        onChange={(e) => setPriceToken(e.target.value)}
-                        placeholder="Admin token"
-                        autoComplete="off"
-                        className="flex-1 input-dark rounded-lg px-3 py-1.5 text-xs"
-                      />
+                    <div className="flex items-center justify-end gap-2">
                       <button
                         type="submit"
                         disabled={priceSaving}
                         className="px-3 py-1.5 rounded-lg text-xs btn-primary whitespace-nowrap disabled:opacity-50"
                       >
-                        {priceSaving ? 'Saving...' : 'Save Price'}
+                        {priceSaving ? 'Saving...' : isAuthenticated ? 'Save Price' : 'Sign In & Save Price'}
                       </button>
                     </div>
                     {priceMsg && <div className="text-[11px] text-green-400">{priceMsg}</div>}

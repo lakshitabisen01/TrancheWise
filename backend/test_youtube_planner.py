@@ -1,12 +1,16 @@
 import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from fastapi import HTTPException
 
+import database
 from agents import run_campaign_auditor, run_central_decision_engine
+from auth import login_admin, logout_admin, setup_first_admin, verify_admin_session
 from ml_model import ml_engine
-from youtube_service import get_client_ip, verify_admin_token
+from youtube_service import get_client_ip
 
 
 class TestYouTubeAndPlannerGuards(unittest.TestCase):
@@ -76,6 +80,8 @@ class TestYouTubeAndPlannerGuards(unittest.TestCase):
         ml_engine.ensure_loaded()
         base_creator = {
             "id": "YT-MISSING-CTR",
+            "display_name": "Test Creator",
+            "handle_anon": "@testcreator",
             "followers": 100000,
             "avg_engagement_rate": 4.5,
             "avg_views": 50000,
@@ -95,29 +101,50 @@ class TestYouTubeAndPlannerGuards(unittest.TestCase):
         self.assertLess(conf_no_ctr, conf_with_ctr)
         self.assertGreater(unc_no_ctr, unc_with_ctr)
 
-        audit = run_campaign_auditor(
-            {"id": 1},
-            [missing_ctr_creator],
-            {"predictions": {"YT-MISSING-CTR": {"uncertainty_pct": unc_no_ctr}}},
-        )
-        flags = audit["audits"]["YT-MISSING-CTR"]["risk_flags"]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_db = Path(tmpdir) / "test.db"
+            with patch.object(database, "DB_PATH", tmp_db), patch.object(database, "is_postgres", return_value=False):
+                database.init_db()
+                audit = run_campaign_auditor(
+                    {"id": 1},
+                    [missing_ctr_creator],
+                    {"predictions": {"YT-MISSING-CTR": {"uncertainty_pct": unc_no_ctr, "model_confidence": conf_no_ctr}}},
+                )
+        entry = audit["audits"]["YT-MISSING-CTR"]
+        self.assertIsNone(entry["historical_ctr"])
+        flags = entry["risk_flags"]
         self.assertTrue(any("less reliable" in f.lower() for f in flags))
 
-    def test_import_requires_admin_token(self) -> None:
+    def test_session_auth_replaces_admin_token(self) -> None:
         class DummyReq:
             def __init__(self, headers: dict):
                 self.headers = headers
 
-        with patch.dict(os.environ, {"ADMIN_API_TOKEN": "test-secret-token"}):
-            with self.assertRaises(HTTPException) as ctx_missing:
-                verify_admin_token(DummyReq({}))
-            self.assertEqual(ctx_missing.exception.status_code, 401)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_db = Path(tmpdir) / "auth_test.db"
+            with patch.object(database, "DB_PATH", tmp_db), patch.object(database, "is_postgres", return_value=False):
+                database.init_db()
+                with self.assertRaises(HTTPException) as ctx_missing:
+                    verify_admin_session(DummyReq({}))
+                self.assertEqual(ctx_missing.exception.status_code, 401)
 
-            with self.assertRaises(HTTPException) as ctx_wrong:
-                verify_admin_token(DummyReq({"x-admin-token": "wrong-token"}))
-            self.assertEqual(ctx_wrong.exception.status_code, 401)
+                setup_res = setup_first_admin("manager", "StrongPass123!")
+                token = setup_res["token"]
 
-            verify_admin_token(DummyReq({"x-admin-token": "test-secret-token"}))
+                user = verify_admin_session(DummyReq({"authorization": f"Bearer {token}"}))
+                self.assertEqual(user["username"], "manager")
+
+                with self.assertRaises(HTTPException) as ctx_wrong:
+                    verify_admin_session(DummyReq({"authorization": "Bearer invalid-token"}))
+                self.assertEqual(ctx_wrong.exception.status_code, 401)
+
+                logout_admin(DummyReq({"authorization": f"Bearer {token}"}))
+                with self.assertRaises(HTTPException) as ctx_logged_out:
+                    verify_admin_session(DummyReq({"authorization": f"Bearer {token}"}))
+                self.assertEqual(ctx_logged_out.exception.status_code, 401)
+
+                login_res = login_admin("manager", "StrongPass123!")
+                self.assertTrue(login_res["token"])
 
     def test_proxy_ip_extraction(self) -> None:
         class DummyClient:

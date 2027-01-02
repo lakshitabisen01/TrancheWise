@@ -77,6 +77,8 @@ class _PgConnectionWrapper:
             or "INTO reallocation_proposals" in pg_sql
             or "INTO activity_logs" in pg_sql
             or "INTO historical_posts" in pg_sql
+            or "INTO admin_users" in pg_sql
+            or "INTO admin_sessions" in pg_sql
         )
         if needs_id:
             pg_sql = pg_sql.rstrip(";") + " RETURNING id"
@@ -271,6 +273,22 @@ def init_db() -> None:
             bucket TEXT NOT NULL,
             count INTEGER NOT NULL DEFAULT 0,
             PRIMARY KEY (usage_date, bucket)
+        );
+
+        CREATE TABLE IF NOT EXISTS admin_users (
+            id {pk_auto},
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS admin_sessions (
+            id {pk_auto},
+            user_id INTEGER NOT NULL,
+            token_hash TEXT UNIQUE NOT NULL,
+            created_at TEXT NOT NULL,
+            expires_at TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES admin_users(id) ON DELETE CASCADE
         );
     """
 

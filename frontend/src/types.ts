@@ -108,11 +108,19 @@ export interface ProposedAllocationItem {
   simulated_cost_inr: number;
   previous_score: number;
   adjusted_score: number;
+  prior_confidence?: number;
+  updated_confidence?: number;
   status_tag: string;
   explanation: string;
   has_test_data: boolean;
   recommended_reserved_inr: number;
   share_pct: number;
+}
+
+export interface AuthStatus {
+  admin_configured: boolean;
+  authenticated: boolean;
+  username: string | null;
 }
 
 export interface ReallocationProposal {

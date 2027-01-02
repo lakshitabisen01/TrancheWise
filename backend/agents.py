@@ -211,12 +211,35 @@ def run_campaign_auditor(
         else:
             risk_level = "low"
 
+        missing_ctr = float(c.get("historical_ctr") or 0.0) <= 0.0
+        uncertainty_reasons: List[str] = []
+        if missing_ctr:
+            uncertainty_reasons.append("Historical CTR is not available from public APIs")
+        if pred["uncertainty_pct"] > 35.0:
+            uncertainty_reasons.append(f"wide quantile spread (±{pred['uncertainty_pct']}%)")
+        if cv > 0.36 or c["engagement_volatility"] > 0.30:
+            uncertainty_reasons.append("high historical view/engagement dispersion")
+        uncertainty_explanation = (
+            "ML forecast reliability reduced due to " + "; ".join(uncertainty_reasons) + "."
+            if uncertainty_reasons
+            else "Consistent historical metrics support tighter ML quantile bounds."
+        )
+
         audits[c["id"]] = {
-            "brand_suitability": c["brand_safety_score"],
+            "display_name": c["display_name"],
+            "handle_anon": c["handle_anon"],
+            "platform": c["platform"],
+            "brand_suitability": round(float(c["brand_safety_score"]), 2),
             "risk_level": risk_level,
             "risk_score": round(min(1.0, risk_score), 2),
             "spike_ratio": spike_ratio,
             "coeff_variation": cv,
+            "engagement_volatility": round(float(c["engagement_volatility"]), 2),
+            "historical_reliability": round(float(c["historical_reliability"]), 2),
+            "historical_ctr": round(float(c["historical_ctr"]), 2) if not missing_ctr else None,
+            "uncertainty_pct": pred["uncertainty_pct"],
+            "model_confidence": pred["model_confidence"],
+            "uncertainty_explanation": uncertainty_explanation,
             "risk_flags": flags,
         }
 
@@ -500,6 +523,14 @@ def compute_reallocation_proposal(campaign_id: int) -> Dict[str, Any]:
             evidence_weight = 0.38 if r["uncertainty_pct"] < 28 else 0.25
             adjusted_score = base_score * (1.0 - evidence_weight) + (base_score * min(1.35, max(0.55, perf_ratio))) * evidence_weight
 
+            prior_conf = round(float(r["model_confidence"]) * 100.0, 1)
+            if abs(error_pct) <= 15.0:
+                updated_conf = min(96.0, round(prior_conf + 9.5, 1))
+            elif perf_ratio >= 1.10:
+                updated_conf = min(95.0, round(prior_conf + 7.0, 1))
+            else:
+                updated_conf = max(30.0, round(prior_conf - 6.0, 1))
+
             if perf_ratio >= 1.10:
                 status_tag = "Promising Outperformer (Evidence-Backed)"
                 explanation = (
@@ -520,6 +551,8 @@ def compute_reallocation_proposal(campaign_id: int) -> Dict[str, Any]:
                 )
         else:
             adjusted_score = base_score * 0.92  # slight discount for untested creators when proven ones exist
+            prior_conf = round(float(r["model_confidence"]) * 100.0, 1)
+            updated_conf = max(30.0, round(prior_conf - 3.0, 1))
             status_tag = "Untested Reserve Candidate"
             explanation = "No test-post data yet; held as secondary reserve option behind evidence-verified creators."
 
@@ -531,6 +564,8 @@ def compute_reallocation_proposal(campaign_id: int) -> Dict[str, Any]:
             "simulated_cost_inr": r["simulated_cost_inr"],
             "previous_score": base_score,
             "adjusted_score": round(adjusted_score, 1),
+            "prior_confidence": prior_conf,
+            "updated_confidence": updated_conf,
             "status_tag": status_tag,
             "explanation": explanation,
             "has_test_data": len(c_logs) > 0,

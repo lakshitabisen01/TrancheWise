@@ -1,11 +1,37 @@
-import type { Campaign, CampaignDashboardData, YouTubeChannelResult } from './types';
+import type { AuthStatus, Campaign, CampaignDashboardData, YouTubeChannelResult } from './types';
 
 const API_BASE = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : '/api';
+const SESSION_KEY = 'tw_admin_session';
 
+export function getSessionToken(): string {
+  try {
+    return sessionStorage.getItem(SESSION_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setSessionToken(token: string): void {
+  try {
+    sessionStorage.setItem(SESSION_KEY, token);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function clearSessionToken(): void {
+  try {
+    sessionStorage.removeItem(SESSION_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const token = getSessionToken();
+  const authHeader: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
   const res = await fetch(`${API_BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...(options?.headers || {}) },
+    headers: { 'Content-Type': 'application/json', ...authHeader, ...(options?.headers || {}) },
     ...options,
   });
   if (!res.ok) {
@@ -23,6 +49,30 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
 export const api = {
   health: () => request<{ status: string; model_loaded: boolean }>('/health'),
+  authStatus: () => request<AuthStatus>('/auth/status'),
+  authSetup: async (username: string, password: string) => {
+    const res = await request<{ username: string; token: string; expires_at: string }>('/auth/setup', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    });
+    setSessionToken(res.token);
+    return res;
+  },
+  authLogin: async (username: string, password: string) => {
+    const res = await request<{ username: string; token: string; expires_at: string }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    });
+    setSessionToken(res.token);
+    return res;
+  },
+  authLogout: async () => {
+    try {
+      await request<{ status: string }>('/auth/logout', { method: 'POST' });
+    } finally {
+      clearSessionToken();
+    }
+  },
   listCampaigns: (includeSample = false) =>
     request<Campaign[]>(`/campaigns?include_sample=${includeSample}`),
   getDashboard: (campaignId: number, includeSample = false) =>
@@ -122,49 +172,40 @@ export const api = {
     request<{ query: string; results: YouTubeChannelResult[]; cached_ttl_sec: number }>(
       `/youtube/search?q=${encodeURIComponent(q)}&max_results=${maxResults}`
     ),
-  importYouTubeCreator: (
-    payload: {
-      channel_id: string;
-      category: string;
-      location_focus: string;
-      quoted_cost_inr?: number;
-      campaign_id?: number;
-    },
-    adminToken: string
-  ) =>
+  importYouTubeCreator: (payload: {
+    channel_id: string;
+    category: string;
+    location_focus: string;
+    quoted_cost_inr?: number;
+    campaign_id?: number;
+  }) =>
     request<{ status: string; creator_id: string; title: string; agent_pipeline_ran: boolean }>(
       '/youtube/import',
       {
         method: 'POST',
-        headers: adminToken ? { 'X-Admin-Token': adminToken } : {},
         body: JSON.stringify(payload),
       }
     ),
-  createManualCreator: (
-    payload: {
-      display_name: string;
-      handle: string;
-      platform: 'Instagram' | 'YouTube';
-      category: string;
-      location_focus: string;
-      followers: number;
-      avg_views: number;
-      avg_engagement_rate: number;
-      quoted_cost_inr?: number;
-    },
-    adminToken: string
-  ) =>
+  createManualCreator: (payload: {
+    display_name: string;
+    handle: string;
+    platform: 'Instagram' | 'YouTube';
+    category: string;
+    location_focus: string;
+    followers: number;
+    avg_views: number;
+    avg_engagement_rate: number;
+    quoted_cost_inr?: number;
+  }) =>
     request<{ status: string; creator_id: string; source: string }>('/creators/manual', {
       method: 'POST',
-      headers: adminToken ? { 'X-Admin-Token': adminToken } : {},
       body: JSON.stringify(payload),
     }),
-  updateCreatorPrice: (creatorId: string, quotedCostInr: number | null, adminToken: string) =>
+  updateCreatorPrice: (creatorId: string, quotedCostInr: number | null) =>
     request<{ status: string; creator_id: string; quoted_cost_inr: number }>(
       `/creators/${encodeURIComponent(creatorId)}/price`,
       {
         method: 'PATCH',
-        headers: adminToken ? { 'X-Admin-Token': adminToken } : {},
         body: JSON.stringify({ quoted_cost_inr: quotedCostInr }),
       }
     ),
@@ -172,17 +213,15 @@ export const api = {
     request<{ has_sample_data: boolean; sample_campaigns: number; sample_creators: number }>(
       '/sample-data/status'
     ),
-  loadSampleData: (adminToken: string) =>
+  loadSampleData: () =>
     request<{ status: string; campaign_id: number }>('/sample-data/load', {
       method: 'POST',
-      headers: adminToken ? { 'X-Admin-Token': adminToken } : {},
     }),
-  clearSampleData: (adminToken: string) =>
+  clearSampleData: () =>
     request<{ status: string; campaigns_removed: number; creators_removed: number }>(
       '/sample-data/clear',
       {
         method: 'POST',
-        headers: adminToken ? { 'X-Admin-Token': adminToken } : {},
       }
     ),
 };

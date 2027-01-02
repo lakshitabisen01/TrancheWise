@@ -1,4 +1,5 @@
 import json
+import os
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -7,6 +8,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from agents import compute_reallocation_proposal, execute_full_agent_pipeline
+from auth import (
+    get_auth_status,
+    login_admin,
+    logout_admin,
+    setup_first_admin,
+    verify_admin_session,
+)
 from database import get_connection, init_db, log_activity, row_to_dict
 from ml_model import ml_engine
 from nl_parser import handle_copilot_query, parse_natural_language_campaign
@@ -17,14 +25,21 @@ from youtube_service import (
     get_client_ip,
     get_youtube_channel_details,
     search_youtube_channels,
-    verify_admin_token,
 )
 
-app = FastAPI(title="TrancheWise AI Investment Platform", version="1.0.0")
+app = FastAPI(title="TrancheWise AI Investment Platform", version="1.1.0")
+
+_default_origins = [
+    "https://tranche-wise.vercel.app",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+_env_origins = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=list(dict.fromkeys(_default_origins + _env_origins)),
+    allow_origin_regex=r"^https://tranche-wise(-[a-z0-9-]+)?\.vercel\.app$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -89,8 +104,34 @@ def get_ml_metrics() -> Dict[str, Any]:
     return ml_engine.metrics
 
 
+class AuthCredentialsRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=64)
+    password: str = Field(min_length=8, max_length=128)
+
+
+@app.get("/api/auth/status")
+def auth_status(request: Request) -> Dict[str, Any]:
+    return get_auth_status(request)
+
+
+@app.post("/api/auth/setup")
+def auth_setup(req: AuthCredentialsRequest) -> Dict[str, Any]:
+    return setup_first_admin(req.username, req.password)
+
+
+@app.post("/api/auth/login")
+def auth_login(req: AuthCredentialsRequest) -> Dict[str, Any]:
+    return login_admin(req.username, req.password)
+
+
+@app.post("/api/auth/logout")
+def auth_logout(request: Request) -> Dict[str, Any]:
+    return logout_admin(request)
+
+
 @app.post("/api/ml/retrain")
-def retrain_ml_model() -> Dict[str, Any]:
+def retrain_ml_model(request: Request) -> Dict[str, Any]:
+    verify_admin_session(request)
     metrics = ml_engine.train()
     return {"status": "retrained", "metrics": metrics}
 
@@ -552,7 +593,7 @@ def youtube_search(
 
 @app.post("/api/youtube/import", status_code=201)
 def youtube_import(request: Request, req: ImportYouTubeRequest) -> Dict[str, Any]:
-    verify_admin_token(request)
+    verify_admin_session(request)
     client_ip = get_client_ip(request)
     check_rate_limit(client_ip, "yt_import", max_requests=5, window_sec=60)
 
@@ -695,7 +736,7 @@ def sample_data_status() -> Dict[str, Any]:
 
 @app.post("/api/sample-data/load")
 def api_load_sample_data(request: Request) -> Dict[str, Any]:
-    verify_admin_token(request)
+    verify_admin_session(request)
     res = load_sample_data()
     conn = get_connection()
     existing_camp = conn.execute("SELECT id FROM campaigns WHERE is_sample = 1 ORDER BY id DESC LIMIT 1").fetchone()
@@ -739,14 +780,14 @@ def api_load_sample_data(request: Request) -> Dict[str, Any]:
 
 @app.post("/api/sample-data/clear")
 def api_clear_sample_data(request: Request) -> Dict[str, Any]:
-    verify_admin_token(request)
+    verify_admin_session(request)
     res = clear_sample_data()
     return {"status": "cleared", **res}
 
 
 @app.post("/api/creators/manual", status_code=201)
 def create_manual_creator(request: Request, req: ManualCreatorRequest) -> Dict[str, Any]:
-    verify_admin_token(request)
+    verify_admin_session(request)
     client_ip = get_client_ip(request)
     check_rate_limit(client_ip, "manual_creator", max_requests=20, window_sec=60)
 
@@ -796,7 +837,7 @@ def create_manual_creator(request: Request, req: ManualCreatorRequest) -> Dict[s
 
 @app.patch("/api/creators/{creator_id}/price")
 def update_creator_price(request: Request, creator_id: str, req: UpdateCreatorPriceRequest) -> Dict[str, Any]:
-    verify_admin_token(request)
+    verify_admin_session(request)
     cost = float(req.quoted_cost_inr) if req.quoted_cost_inr is not None else 0.0
     conn = get_connection()
     row = conn.execute("SELECT id FROM creators WHERE id = ?", (creator_id,)).fetchone()

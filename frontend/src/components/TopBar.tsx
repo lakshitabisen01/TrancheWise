@@ -1,6 +1,6 @@
 import React from 'react';
-import { Sparkles, RefreshCw, Menu, CheckCircle2, Database } from 'lucide-react';
-import type { Campaign, CampaignDashboardData, NavSection } from '../types';
+import { Sparkles, RefreshCw, Menu, CheckCircle2, Database, Lock, UserCheck } from 'lucide-react';
+import type { AuthStatus, Campaign, CampaignDashboardData, NavSection } from '../types';
 import { formatINR } from '../api';
 
 interface TopBarProps {
@@ -16,6 +16,8 @@ interface TopBarProps {
   onToggleMobileNav: () => void;
   includeSample?: boolean;
   onOpenSampleModal?: () => void;
+  authStatus?: AuthStatus;
+  onOpenAuthModal?: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -31,6 +33,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   onToggleMobileNav,
   includeSample = false,
   onOpenSampleModal,
+  authStatus,
+  onOpenAuthModal,
 }) => {
   const hasAgents = (dashboard?.agent_runs.length ?? 0) >= 3;
   const hasPerf = (dashboard?.performance_logs.length ?? 0) > 0;
@@ -96,6 +100,26 @@ export const TopBar: React.FC<TopBarProps> = ({
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
+        {onOpenAuthModal && (
+          <button
+            onClick={onOpenAuthModal}
+            title={authStatus?.authenticated ? `Signed in as ${authStatus.username}` : 'Brand Manager Sign In'}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs border transition whitespace-nowrap shrink-0 ${
+              authStatus?.authenticated
+                ? 'bg-emerald-500/12 text-emerald-400 border-emerald-500/30'
+                : 'bg-[#131720] text-[#9ca3af] border-[#232936] hover:text-white'
+            }`}
+          >
+            {authStatus?.authenticated ? (
+              <UserCheck className="w-3.5 h-3.5" />
+            ) : (
+              <Lock className="w-3.5 h-3.5" />
+            )}
+            <span className="hidden sm:inline">
+              {authStatus?.authenticated ? authStatus.username || 'Manager' : 'Sign In'}
+            </span>
+          </button>
+        )}
         {onOpenSampleModal && (
           <button
             onClick={onOpenSampleModal}

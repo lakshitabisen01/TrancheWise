@@ -1,7 +1,8 @@
 import React, { Suspense, lazy, useEffect, useState, useCallback } from 'react';
 import { Loader2, AlertTriangle, RefreshCw, PlusCircle, Database } from 'lucide-react';
-import type { Campaign, CampaignDashboardData, NavSection } from './types';
+import type { AuthStatus, Campaign, CampaignDashboardData, NavSection } from './types';
 import { api } from './api';
+import { AuthModal } from './components/AuthModal';
 import { HomePage } from './components/HomePage';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
@@ -68,9 +69,23 @@ export function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [includeSample, setIncludeSample] = useState(false);
   const [samplePromptOpen, setSamplePromptOpen] = useState(false);
-  const [sampleToken, setSampleToken] = useState('');
   const [sampleLoading, setSampleLoading] = useState(false);
   const [sampleError, setSampleError] = useState<string | null>(null);
+  const [authStatus, setAuthStatus] = useState<AuthStatus>({
+    admin_configured: true,
+    authenticated: false,
+    username: null,
+  });
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+
+  const refreshAuth = useCallback(async () => {
+    try {
+      const st = await api.authStatus();
+      setAuthStatus(st);
+    } catch {
+      // ignore if backend unavailable
+    }
+  }, []);
 
   const navigateToDashboard = (section: NavSection = 'overview') => {
     setView('dashboard');
@@ -132,20 +147,20 @@ export function App() {
   );
 
   const handleToggleSample = async (enable: boolean) => {
-    if (!sampleToken.trim()) {
-      setSampleError('Enter the Admin Token to load or clear sample data.');
+    if (!authStatus.authenticated) {
+      setAuthModalOpen(true);
       return;
     }
     setSampleLoading(true);
     setSampleError(null);
     try {
       if (enable) {
-        const res = await api.loadSampleData(sampleToken.trim());
+        const res = await api.loadSampleData();
         setIncludeSample(true);
         setSamplePromptOpen(false);
         await loadAll(res.campaign_id, true);
       } else {
-        await api.clearSampleData(sampleToken.trim());
+        await api.clearSampleData();
         setIncludeSample(false);
         setSamplePromptOpen(false);
         await loadAll(undefined, false);
@@ -159,6 +174,7 @@ export function App() {
 
   useEffect(() => {
     loadAll();
+    refreshAuth();
   }, []);
 
   const handleSelectCampaign = async (id: number) => {
@@ -254,6 +270,8 @@ export function App() {
             setSampleError(null);
             setSamplePromptOpen((v) => !v);
           }}
+          authStatus={authStatus}
+          onOpenAuthModal={() => setAuthModalOpen(true)}
         />
 
         <div className="flex-1 flex overflow-hidden">
@@ -292,20 +310,18 @@ export function App() {
                       {sampleError && <p className="text-[11px] text-rose-300">{sampleError}</p>}
                     </div>
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
-                      <input
-                        type="password"
-                        value={sampleToken}
-                        onChange={(e) => setSampleToken(e.target.value)}
-                        placeholder="Admin token"
-                        autoComplete="off"
-                        className="input-dark rounded-xl px-3 py-1.5 text-xs sm:w-44"
-                      />
                       <button
                         onClick={() => handleToggleSample(!includeSample)}
                         disabled={sampleLoading}
                         className="px-3.5 py-1.5 rounded-xl text-xs btn-primary whitespace-nowrap disabled:opacity-50"
                       >
-                        {sampleLoading ? 'Updating...' : includeSample ? 'Clear Sample Data' : 'Load Sample Data'}
+                        {sampleLoading
+                          ? 'Updating...'
+                          : !authStatus.authenticated
+                          ? 'Sign In to Manage Sample Data'
+                          : includeSample
+                          ? 'Clear Sample Data'
+                          : 'Load Sample Data'}
                       </button>
                     </div>
                   </div>
@@ -359,6 +375,8 @@ export function App() {
                     campaignId={dashboard.campaign.id}
                     recommendations={dashboard.recommendations}
                     onUpdated={() => loadAll(dashboard.campaign.id)}
+                    isAuthenticated={authStatus.authenticated}
+                    onRequireAuth={() => setAuthModalOpen(true)}
                   />
                 )}
 
@@ -368,6 +386,7 @@ export function App() {
                     agentRuns={dashboard.agent_runs}
                     mlMetrics={dashboard.ml_metrics}
                     onAgentsCompleted={() => loadAll(dashboard.campaign.id)}
+                    onRequireAuth={() => setAuthModalOpen(true)}
                     command3D={(statuses) => (
                       <Suspense fallback={ThreeFallback}>
                         <AICommandCentre3D statuses={statuses} />
@@ -400,6 +419,7 @@ export function App() {
                     proposals={dashboard.reallocation_proposals}
                     performanceLogs={dashboard.performance_logs}
                     onUpdated={() => loadAll(dashboard.campaign.id)}
+                    onNavigate={(s) => navigateToDashboard(s)}
                     performance3D={
                       <Suspense fallback={ThreeFallback}>
                         <PerformanceReallocation3D
@@ -435,6 +455,13 @@ export function App() {
           />
         </div>
       </div>
+
+      <AuthModal
+        open={authModalOpen}
+        authStatus={authStatus}
+        onClose={() => setAuthModalOpen(false)}
+        onAuthChanged={refreshAuth}
+      />
     </div>
   );
 }
