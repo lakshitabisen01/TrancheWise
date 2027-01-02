@@ -341,17 +341,27 @@ def handle_copilot_query(campaign_id: Optional[int], message: str) -> Dict[str, 
             "state_changed": False,
         }
 
-    # 6. Why recommended / Why rejected
+    # 6. Why recommended / Why rejected / Why not this creator
     if any(k in lower for k in ["why", "recommend", "reject", "flagged"]):
         matched = _find_creator_in_text(msg, recs)
         if not matched:
-            if "reject" in lower:
+            if any(k in lower for k in ["reject", "why not", "not ", "flagged", "skip", "exclude"]):
                 matched = [r for r in recs if r["allocation_tier"] == "rejected"][:2]
             else:
                 matched = [r for r in recs if r["allocation_tier"] == "testing"][:2]
+            if not matched:
+                matched = recs[:2]
         conn.close()
         if matched:
-            replies = [f"**{r['handle_anon']} ({r['display_name']})** [{r['allocation_tier'].upper()}]: {r['reasoning']}" for r in matched]
+            replies = []
+            for r in matched:
+                flags = json.loads(r["risk_flags"]) if isinstance(r.get("risk_flags"), str) else (r.get("risk_flags") or [])
+                flags_note = f" Risk flags: {'; '.join(flags)}." if flags else ""
+                replies.append(
+                    f"**{r['display_name']}** ({r['handle_anon']}) [{r['allocation_tier'].upper()} | Score {r['decision_score']}/100 | "
+                    f"Risk: {r['risk_level']} | Audience Fit: {int(r['audience_relevance']*100)}% | "
+                    f"ML Views: {r['pred_low']:,}–{r['pred_high']:,}]: {r['reasoning']}{flags_note}"
+                )
             return {
                 "reply": "\n\n".join(replies),
                 "action_taken": "explained_decision",

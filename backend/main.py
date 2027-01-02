@@ -624,9 +624,13 @@ def override_creator_tier(campaign_id: int, creator_id: str, req: OverrideCreato
 
     new_init = float(rec["simulated_cost_inr"]) if req.allocation_tier == "testing" else 0.0
     recommended = 0 if req.allocation_tier == "rejected" else 1
+    override_reason = (
+        f"Moved to {req.allocation_tier.upper()} by Brand Manager override "
+        f"(Score {rec['decision_score']}/100, Risk: {rec['risk_level']}, ML Central: {int(rec['pred_central']):,} views)."
+    )
     conn.execute(
-        "UPDATE creator_recommendations SET allocation_tier = ?, initial_allocation_inr = ?, recommended = ? WHERE campaign_id = ? AND creator_id = ?",
-        (req.allocation_tier, new_init, recommended, campaign_id, creator_id),
+        "UPDATE creator_recommendations SET allocation_tier = ?, initial_allocation_inr = ?, recommended = ?, reasoning = ? WHERE campaign_id = ? AND creator_id = ?",
+        (req.allocation_tier, new_init, recommended, override_reason, campaign_id, creator_id),
     )
     conn.commit()
     conn.close()
