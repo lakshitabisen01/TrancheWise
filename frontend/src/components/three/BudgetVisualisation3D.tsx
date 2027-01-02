@@ -85,18 +85,18 @@ const FallbackBudget2D: React.FC<BudgetVisualisation3DProps> = ({
   const initialAmt = totalBudget * (initialPct / 100);
   const reservedAmt = totalBudget - initialAmt;
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center p-5 text-center space-y-3">
-      <div className="text-xs text-slate-400 uppercase tracking-wider">Capital Allocation</div>
+    <div className="w-full h-full flex flex-col items-center justify-center p-5 text-center space-y-3 bg-[#0F172A]">
+      <div className="text-xs text-[#94A3B8] uppercase tracking-wider">Capital Allocation</div>
       <div className="text-xl font-display font-bold text-white tabular-nums">{formatINR(totalBudget)}</div>
-      <div className="w-full max-w-xs h-4 rounded-full bg-slate-800 overflow-hidden flex">
-        <div className="bg-cyan-500 h-full" style={{ width: `${initialPct}%` }} />
-        <div className="bg-purple-600 h-full" style={{ width: `${100 - initialPct}%` }} />
+      <div className="w-full max-w-xs h-4 rounded-full bg-[#1E293B] overflow-hidden flex">
+        <div className="bg-[#6366F1] h-full" style={{ width: `${initialPct}%` }} />
+        <div className="bg-[#10B981] h-full" style={{ width: `${100 - initialPct}%` }} />
       </div>
-      <div className="flex justify-between w-full max-w-xs text-[11px] text-slate-300 tabular-nums">
+      <div className="flex justify-between w-full max-w-xs text-[11px] text-[#CBD5E1] tabular-nums">
         <span>Testing: {formatINR(initialAmt)}</span>
         <span>Reserved: {formatINR(reservedAmt)}</span>
       </div>
-      <div className="text-[11px] text-emerald-400 tabular-nums">Actual Spent: {formatINR(spentBudget)}</div>
+      <div className="text-[11px] text-[#10B981] tabular-nums">Actual Spent: {formatINR(spentBudget)}</div>
     </div>
   );
 };

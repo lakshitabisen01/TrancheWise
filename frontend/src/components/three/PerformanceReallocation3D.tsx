@@ -62,7 +62,7 @@ const FallbackPerf2D: React.FC<PerformanceReallocation3DProps> = ({
               {prop ? formatINR(prop.recommended_reserved_inr) : log ? `${formatCompact(log.actual_views)} views` : 'Testing'}
             </div>
             <div
-              className={`w-10 rounded-t-lg ${log ? 'bg-cyan-500' : 'bg-purple-600/70'}`}
+              className={`w-10 rounded-t-lg ${log ? 'bg-[#6366F1]' : 'bg-[#475569]'}`}
               style={{ height: `${Math.min(150, Math.max(30, r.decision_score * 1.4))}px` }}
             />
             <div className="text-[11px] font-semibold text-white">

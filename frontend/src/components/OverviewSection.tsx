@@ -256,7 +256,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                 <button
                   key={c.creator_id}
                   onClick={() => onNavigate('creators')}
-                  className="w-full flex items-center justify-between p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#333c4f] transition text-left"
+                  className="w-full flex items-center justify-between p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#C7D2FE] transition text-left"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <CreatorAvatar name={c.display_name} photoUrl={c.photo_url} size="sm" />

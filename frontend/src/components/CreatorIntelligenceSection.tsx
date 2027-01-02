@@ -680,8 +680,8 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                       title="Compare creator"
                       className={`px-2 py-1 rounded-lg border text-[10px] font-medium shrink-0 transition ${
                         isCmp
-                          ? 'bg-[#4F46E5] border-green-400 text-[#07120b]'
-                          : 'border-[#333c4f] text-[#475569] hover:border-green-400'
+                          ? 'bg-[#4F46E5] border-[#4F46E5] text-white'
+                          : 'border-[#CBD5E1] text-[#475569] hover:border-[#4F46E5]'
                       }`}
                     >
                       {isCmp ? '✓ Cmp' : '+ Cmp'}
@@ -765,8 +765,8 @@ export const CreatorIntelligenceSection: React.FC<CreatorIntelligenceSectionProp
                           title="Compare creator"
                           className={`w-5 h-5 rounded border flex items-center justify-center transition ${
                             isCmp
-                              ? 'bg-[#4F46E5] border-green-400 text-[#07120b]'
-                              : 'border-[#333c4f] text-transparent hover:border-green-400'
+                              ? 'bg-[#4F46E5] border-[#4F46E5] text-white'
+                              : 'border-[#CBD5E1] text-transparent hover:border-[#4F46E5]'
                           }`}
                         >
                           ✓

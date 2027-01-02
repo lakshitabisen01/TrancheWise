@@ -136,7 +136,7 @@ const AgentNode: React.FC<{
         />
       </mesh>
       <Html position={[pos[0], pos[1] - 0.62, pos[2]]} center>
-        <div className="px-2.5 py-1 rounded-lg bg-slate-950/90 border border-white/15 text-[10px] text-center whitespace-nowrap shadow">
+        <div className="px-2.5 py-1 rounded-lg bg-[#0F172A]/95 border border-white/15 text-[10px] text-center whitespace-nowrap shadow">
           <div className="font-semibold text-white">{label}</div>
           <div className="uppercase tracking-wider text-[9px]" style={{ color }}>
             {status}
@@ -148,15 +148,15 @@ const AgentNode: React.FC<{
 };
 
 const FallbackCommand2D: React.FC<{ statuses: Record<string, AgentStatus> }> = ({ statuses }) => (
-  <div className="w-full h-full flex flex-col items-center justify-center p-6 bg-gradient-to-b from-[#070b1c] to-[#04060f]">
-    <div className="w-20 h-20 rounded-full bg-purple-600/30 border-2 border-cyan-400/60 flex items-center justify-center text-xs font-semibold text-white text-center mb-6 shadow-lg shadow-purple-500/20">
+  <div className="w-full h-full flex flex-col items-center justify-center p-6 bg-[#0F172A]">
+    <div className="w-20 h-20 rounded-full bg-[#4F46E5]/25 border-2 border-[#6366F1] flex items-center justify-center text-xs font-semibold text-white text-center mb-6 shadow-lg">
       Decision Engine
     </div>
     <div className="grid grid-cols-3 gap-4 w-full max-w-lg">
       {AGENTS.map((a) => {
         const s = statuses[a.key] || 'idle';
         return (
-          <div key={a.key} className="p-3 rounded-xl bg-slate-900/80 border border-white/10 text-center">
+          <div key={a.key} className="p-3 rounded-xl bg-[#1E293B] border border-white/10 text-center">
             <div className="text-xs font-semibold text-white">{a.label}</div>
             <div className="text-[11px] uppercase mt-1" style={{ color: statusColor(s) }}>
               {s}
